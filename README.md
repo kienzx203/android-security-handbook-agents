@@ -13,7 +13,22 @@
 | Expert agents | **81** (`ash-<nn>-<slug>-expert`) |
 | Ngôn ngữ nội dung | tiếng Anh (verbatim) · persona tiếng Anh |
 
+**Tài liệu:** [ROUTING.md](./ROUTING.md) (bảng định tuyến 81 chương) · [README_AI.md](./README_AI.md) (bootstrap cho AI agent) · [RESOURCES.md](./RESOURCES.md) (repo liên quan) · [ATTRIBUTION.md](./ATTRIBUTION.md)
+
 ---
+
+## 0. Cài nhanh bằng script ⚡
+
+```bash
+git clone https://github.com/kienzx203/android-security-handbook-agents.git
+cd android-security-handbook-agents
+./install.sh                         # cài tất cả vào ~/.claude (mọi project)
+# ./install.sh --scope project .     # chỉ project hiện tại
+# ./install.sh --what skills         # chỉ skills
+```
+Windows (PowerShell): `./install.ps1` · `-Scope project -Dir C:\app` · `-What skills`.
+
+Hoặc cài thủ công theo mục 2 dưới.
 
 ## 1. Yêu cầu
 
