@@ -2,14 +2,16 @@
 
 Other AI-agent skill packs for Android / mobile security & reverse engineering, with what
 this project borrows from each. Star counts are approximate (checked 2026-12-11).
+Packs marked **vendored** are bundled offline under [`vendor/`](./vendor/) — see
+[`vendor/VENDOR.md`](./vendor/VENDOR.md).
 
-| ★ | Project | Genre | What we take from it |
-|--:|---------|-------|----------------------|
-| 46k | [zhaoxuya520/reverse-skill](https://github.com/zhaoxuya520/reverse-skill) | Broad cybersecurity **skill router** (45+ domains, multi-client) | Multi-layer routing (`MASTER-ROUTING`), an `README_AI.md` agent bootstrap, on-demand toolchain idea |
-| 8.9k | [SimoneAvogadro/android-reverse-engineering-skill](https://github.com/SimoneAvogadro/android-reverse-engineering-skill) | Single Claude Code skill for Android RE | Tool-driven RE workflow (jadx/apktool/frida) |
-| 439 | [DragonJAR/Android-Pentesting-Skill](https://github.com/DragonJAR/Android-Pentesting-Skill) | Pro **APK pentest** mega-skill (v1.9) | `allowed-tools` discipline, progressive-disclosure `references/`, phased workflow, CVSS reporting, `benchmarks/` |
-| 61 | [dweinstein/mobile-security-skills](https://github.com/dweinstein/mobile-security-skills) | **MASVS-aligned** audit skills (Claude + Codex) | Action/audit skills mapped to OWASP MASVS v2 categories |
-| 15 | [krutikJain/android-agent-skills](https://github.com/krutikJain/android-agent-skills) | Android **dev** skills, multi-agent | Multi-client `install.sh` + `--scope user/project`, fixture apps, benchmarks |
+| ★ | Project | License | Bundled | What we take from it |
+|--:|---------|---------|---------|----------------------|
+| 46k | [zhaoxuya520/reverse-skill](https://github.com/zhaoxuya520/reverse-skill) | MIT | ✅ `vendor/reverse-skill/` | Multi-layer routing (`MASTER-ROUTING`), `README_AI.md` agent bootstrap, on-demand toolchain idea |
+| 8.9k | [SimoneAvogadro/android-reverse-engineering-skill](https://github.com/SimoneAvogadro/android-reverse-engineering-skill) | Apache-2.0 | ✅ `vendor/android-reverse-engineering-skill/` | Tool-driven RE workflow (jadx/apktool/frida) |
+| 439 | [DragonJAR/Android-Pentesting-Skill](https://github.com/DragonJAR/Android-Pentesting-Skill) | Apache-2.0 | ✅ `vendor/Android-Pentesting-Skill/` | `allowed-tools` discipline, progressive-disclosure `references/`, phased workflow, CVSS reporting, `benchmarks/` |
+| 15 | [krutikJain/android-agent-skills](https://github.com/krutikJain/android-agent-skills) | MIT | ✅ `vendor/android-agent-skills/` | Multi-client `install.sh` + `--scope user/project`, fixture apps, benchmarks |
+| 61 | [dweinstein/mobile-security-skills](https://github.com/dweinstein/mobile-security-skills) | **none** | ❌ link only | Action/audit skills mapped to OWASP MASVS v2 — not bundled (no license to redistribute) |
 
 ## How this project is positioned
 
