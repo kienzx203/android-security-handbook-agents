@@ -428,7 +428,20 @@
   .toast .ic{flex:none;color:var(--muted);} .toast .ic svg{width:15px;height:15px;}
   .toast.ok .ic{color:var(--run);} .toast.err .ic{color:var(--err);}
   .toast.out{opacity:0;transform:translateY(6px);transition:opacity .24s ease,transform .24s ease;}
+  .toast-m{flex:1;} .toast-act{margin-left:6px;background:transparent;border:none;color:var(--fg);font:inherit;font-size:12.5px;font-weight:650;cursor:pointer;padding:3px 7px;border-radius:var(--r-xs);}
+  .toast-act:hover{background:var(--elev);}
   @keyframes toastin{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  /* ===== alert dialog (shadcn AlertDialog) ===== */
+  .mbtn.danger-solid{background:var(--err);border-color:var(--err);color:#fff;}
+  .mbtn.danger-solid:hover{opacity:.9;}
+  .dlg-ov{position:fixed;inset:0;z-index:9998;background:oklch(0 0 0 / 0.45);display:grid;place-items:center;padding:20px;animation:ovin .15s ease;}
+  .dlg{width:min(430px,calc(100vw - 40px));background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh-lg);padding:20px 20px 16px;animation:dlgin .18s cubic-bezier(.2,.8,.2,1);}
+  .dlg-t{font-size:15px;font-weight:650;letter-spacing:-0.01em;}
+  .dlg-b{color:var(--muted);font-size:13px;margin-top:8px;line-height:1.5;}
+  .dlg-ft{display:flex;justify-content:flex-end;gap:9px;margin-top:18px;}
+  @keyframes ovin{from{opacity:0;}to{opacity:1;}}
+  @keyframes dlgin{from{opacity:0;transform:translateY(8px) scale(.985);}to{opacity:1;transform:none;}}
 </style>
 </head>
 <body>
@@ -472,7 +485,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-3";
+var AFV_BUILD="artex-4";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -603,7 +616,10 @@ Object.assign(I18N.en,{
   "dash.quick":"Quick actions","dash.open.chat":"Open Chat","dash.open.tasks":"New task","dash.recent":"Recent activity","dash.none":"No activity yet.",
   "fp.sub":"Confirmed findings across all tasks.","fp.empty":"No findings yet. Run a task to collect findings.","fp.task":"Task",
   "set.root":"Projects root","set.root.sub":"Folder scanned for projects.","set.appearance":"Appearance","set.theme":"Theme","set.language":"Language",
-  "set.about":"About","set.build":"Build","set.save":"Save","set.engine":"Claude executable"
+  "set.about":"About","set.build":"Build","set.save":"Save","set.engine":"Claude executable",
+  "dlg.cancel":"Cancel","dlg.confirm":"Confirm",
+  "proj.trash.title":"Move “{0}” to trash?","proj.trash.body":"The project folder is moved to .afv-trash and removed from the list. You can undo this right away.","proj.trash.ok":"Move to trash",
+  "proj.trashed":"“{0}” moved to trash","proj.undo":"Undo","proj.restored":"“{0}” restored","proj.created":"Project “{0}” created"
 });
 Object.assign(I18N.vi,{
   "nav.g.workspace":"Không gian","nav.g.system":"Hệ thống",
@@ -613,7 +629,10 @@ Object.assign(I18N.vi,{
   "dash.quick":"Thao tác nhanh","dash.open.chat":"Mở Trò chuyện","dash.open.tasks":"Nhiệm vụ mới","dash.recent":"Hoạt động gần đây","dash.none":"Chưa có hoạt động.",
   "fp.sub":"Các lỗ hổng đã xác nhận qua mọi nhiệm vụ.","fp.empty":"Chưa có lỗ hổng. Chạy một nhiệm vụ để thu thập.","fp.task":"Nhiệm vụ",
   "set.root":"Thư mục gốc dự án","set.root.sub":"Thư mục được quét để tìm dự án.","set.appearance":"Giao diện","set.theme":"Chủ đề","set.language":"Ngôn ngữ",
-  "set.about":"Giới thiệu","set.build":"Phiên bản","set.save":"Lưu","set.engine":"Claude executable"
+  "set.about":"Giới thiệu","set.build":"Phiên bản","set.save":"Lưu","set.engine":"Claude executable",
+  "dlg.cancel":"Hủy","dlg.confirm":"Xác nhận",
+  "proj.trash.title":"Chuyển “{0}” vào thùng rác?","proj.trash.body":"Thư mục dự án sẽ được chuyển vào .afv-trash và ẩn khỏi danh sách. Bạn có thể hoàn tác ngay.","proj.trash.ok":"Chuyển vào thùng rác",
+  "proj.trashed":"Đã chuyển “{0}” vào thùng rác","proj.undo":"Hoàn tác","proj.restored":"Đã khôi phục “{0}”","proj.created":"Đã tạo dự án “{0}”"
 });
 var LANG=(function(){ try{ return localStorage.getItem("afv-lang")||"en"; }catch(e){ return "en"; } })();
 function t(k){ var d=I18N[LANG]||I18N.en; var s=(d&&d[k]!=null)?d[k]:(I18N.en[k]!=null?I18N.en[k]:k);
@@ -687,14 +706,38 @@ function short(v,n){ n=n||70; if(v==null) return ""; var s=typeof v==="string"?v
 function ago(t){ if(!t) return ""; var s=Math.max(0,(Date.now()-t)/1000); return s<60?(s|0)+"s":s<3600?((s/60)|0)+"m":((s/3600)|0)+"h"; }
 function clr(n){ while(n.firstChild) n.removeChild(n.firstChild); }
 var _toastWrap=null;
-function toast(msg,kind){
+function toast(msg,kind,action){
   try{
     if(!_toastWrap){ _toastWrap=el("div",{class:"toast-wrap"}); document.body.appendChild(_toastWrap); }
     var ic=kind==="err"?"x":(kind==="ok"?"check":"info");
-    var tn=el("div",{class:"toast"+(kind?" "+kind:"")},icon(ic),el("span",{text:String(msg)}));
+    var tn;
+    var dismiss=function(){ if(!tn) return; tn.classList.add("out"); setTimeout(function(){ if(tn.parentNode&&tn.remove) tn.remove(); },260); };
+    var kids=[icon(ic),el("span",{class:"toast-m",text:String(msg)})];
+    if(action&&action.label) kids.push(el("button",{class:"toast-act",onclick:function(){ dismiss(); try{action.fn&&action.fn();}catch(e){} }},action.label));
+    tn=el("div",{class:"toast"+(kind?" "+kind:"")},kids);
     _toastWrap.appendChild(tn);
-    setTimeout(function(){ tn.classList.add("out"); setTimeout(function(){ if(tn.parentNode&&tn.remove) tn.remove(); },260); },3400);
+    setTimeout(dismiss, action?7000:3400);
   }catch(e){}
+}
+/* in-app confirm (shadcn AlertDialog) — native confirm() is suppressed in the embedded webview */
+function confirmDialog(opts){
+  opts=opts||{};
+  return new Promise(function(resolve){
+    var ov;
+    var done=function(v){ try{ if(ov&&ov.parentNode) ov.remove(); }catch(e){} document.removeEventListener("keydown",onkey); resolve(v); };
+    var onkey=function(e){ if(e.key==="Escape"){ e.preventDefault(); done(false); } else if(e.key==="Enter"){ e.preventDefault(); done(true); } };
+    var okBtn=el("button",{class:"mbtn"+(opts.danger?" danger-solid":""),onclick:function(){ done(true); }},opts.confirmLabel||t("dlg.confirm"));
+    var card=el("div",{class:"dlg",onclick:function(e){ e.stopPropagation(); }},
+      el("div",{class:"dlg-t"},opts.title||t("dlg.confirm")),
+      opts.body?el("div",{class:"dlg-b"},opts.body):null,
+      el("div",{class:"dlg-ft"},
+        el("button",{class:"mbtn ghost2",onclick:function(){ done(false); }},opts.cancelLabel||t("dlg.cancel")),
+        okBtn));
+    ov=el("div",{class:"dlg-ov",onclick:function(){ done(false); }},card);
+    document.body.appendChild(ov);
+    document.addEventListener("keydown",onkey);
+    setTimeout(function(){ try{ okBtn.focus(); }catch(e){} },30);
+  });
 }
 var AGENT_TOOLS={Agent:1,Task:1};
 
@@ -869,19 +912,33 @@ function renderProjects(){
   root.appendChild(el("div",{class:"rootbar"},icon("link"),el("span",{class:"p mono",text:d.root||"—"})));
   var rootIn=el("input",{placeholder:"change root path…",value:d.root||""});
   root.appendChild(el("div",{class:"newp"},rootIn,el("button",{class:"iconbtn",title:"set root",onclick:function(){
-    api("/api/settings",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({root:rootIn.value})}).then(function(r){ if(r.error) alert(r.error); loadProjects(); });
+    api("/api/settings",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({root:rootIn.value})}).then(function(r){ if(r&&r.error) toast(r.error,"err"); else toast(t("set.save")+" ✓","ok"); loadProjects(); }).catch(function(){ toast("request failed","err"); });
   }},icon("arrow"))));
   var nameIn=el("input",{placeholder:"new project name"});
   var create=function(){ var nm=nameIn.value.trim(); if(!nm) return;
-    api("/api/projects",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:nm,withClaude:true})}).then(function(r){ if(r.error) alert(r.error); nameIn.value=""; loadProjects(); }); };
+    api("/api/projects",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:nm,withClaude:true})}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); return; } nameIn.value=""; toast(t("proj.created",nm),"ok"); loadProjects(); }).catch(function(){ toast("request failed","err"); }); };
   nameIn.addEventListener("keydown",function(e){ if(e.key==="Enter") create(); });
   root.appendChild(el("div",{class:"newp"},nameIn,el("button",{class:"iconbtn grad",title:"create project",onclick:create},icon("plus"))));
   var list=el("div",{class:"plist"});
   if(!d.projects||!d.projects.length){ list.appendChild(el("div",{class:"empty"},icon("folder"),el("div",{},"No projects in root."))); }
   (d.projects||[]).forEach(function(p){
-    var trash=el("span",{class:"trash",title:"move to trash"},icon("trash"));
-    trash.addEventListener("click",function(e){ e.stopPropagation(); if(!confirm('Move "'+p.name+'" to trash?')) return;
-      api("/api/projects/"+encodeURIComponent(p.name),{method:"DELETE"}).then(function(r){ if(r.error) alert(r.error); if(S.sel&&S.sel.path===p.path){ S.sel=null; renderChat(); } loadProjects(); }); });
+    var trash=el("span",{class:"trash",title:t("proj.trash.ok")},icon("trash"));
+    trash.addEventListener("click",function(e){ e.stopPropagation();
+      confirmDialog({title:t("proj.trash.title",p.name),body:t("proj.trash.body"),confirmLabel:t("proj.trash.ok"),cancelLabel:t("dlg.cancel"),danger:true}).then(function(ok){
+        if(!ok) return;
+        api("/api/projects/"+encodeURIComponent(p.name),{method:"DELETE"}).then(function(r){
+          if(r&&r.error){ toast(r.error,"err"); return; }
+          if(S.sel&&S.sel.path===p.path){ S.sel=null; renderChat(); renderRight(); }
+          var trashed=r&&r.trashed;
+          toast(t("proj.trashed",p.name),"info",trashed?{label:t("proj.undo"),fn:function(){
+            api("/api/projects/restore",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({trash:trashed})})
+              .then(function(rr){ if(rr&&rr.error) toast(rr.error,"err"); else toast(t("proj.restored",rr.name||p.name),"ok"); loadProjects(); })
+              .catch(function(){ toast("restore failed","err"); });
+          }}:null);
+          loadProjects();
+        }).catch(function(){ toast("delete failed","err"); loadProjects(); });
+      });
+    });
     var card=el("div",{class:"pcard"+(S.sel&&S.sel.path===p.path?" sel":"")},
       el("div",{class:"top"},el("span",{class:"fico"},icon("folder")),el("span",{class:"nm",text:p.name})),
       el("div",{class:"badges"},
@@ -1208,7 +1265,7 @@ function renderMBar(p,ms,g){
   if(st==="running"||st==="paused"){
     if(st==="paused") bar.appendChild(el("button",{class:"mbtn",onclick:function(){sendWS({cmd:"mission.resume",project:p.name});}},icon("play"),t("btn.resume")));
     else bar.appendChild(el("button",{class:"mbtn ghost2",onclick:function(){sendWS({cmd:"mission.pause",project:p.name});}},icon("pause"),t("btn.pause")));
-    bar.appendChild(el("button",{class:"mbtn danger",onclick:function(){ if(confirm(t("m.confirm.stop"))) sendWS({cmd:"mission.stop",project:p.name}); }},icon("stop"),t("btn.stop")));
+    bar.appendChild(el("button",{class:"mbtn danger",onclick:function(){ confirmDialog({title:t("btn.stop"),body:t("m.confirm.stop"),confirmLabel:t("btn.stop"),cancelLabel:t("dlg.cancel"),danger:true}).then(function(ok){ if(ok) sendWS({cmd:"mission.stop",project:p.name}); }); }},icon("stop"),t("btn.stop")));
     bar.appendChild(labeled(t("f.cap"),capSel(ms.cap||3,function(v){sendWS({cmd:"mission.cap",project:p.name,cap:v});})));
     bar.appendChild(el("span",{class:"grow"}));
     var tk=ms.tokens||{};

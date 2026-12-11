@@ -43,6 +43,7 @@ const wrap = (fn) => async (req, res) => { try { res.json(await fn(req)); } catc
 app.get("/api/projects", wrap(() => projects.list()));
 app.post("/api/projects", wrap((req) => projects.create(req.body?.name, { withClaude: !!req.body?.withClaude })));
 app.delete("/api/projects/:name", wrap((req) => projects.remove(req.params.name)));
+app.post("/api/projects/restore", wrap((req) => projects.restore(req.body?.trash)));
 app.get("/api/settings", wrap(() => ({ root: projects.getRoot() })));
 app.post("/api/settings", wrap((req) => ({ root: projects.setRoot(req.body?.root) })));
 

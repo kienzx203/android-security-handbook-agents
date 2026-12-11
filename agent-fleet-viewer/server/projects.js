@@ -83,8 +83,39 @@ export function remove(name) {
   const trash = path.join(getRoot(), ".afv-trash");
   fs.mkdirSync(trash, { recursive: true });
   const dest = path.join(trash, `${n}-${Date.now()}`);
-  fs.renameSync(dir, dest);
-  return { trashed: dest };
+  try {
+    fs.renameSync(dir, dest);
+  } catch (e) {
+    // Cross-device or a locked handle on DrvFs (/mnt/c): fall back to copy+rm.
+    if (e && (e.code === "EXDEV" || e.code === "EPERM" || e.code === "EBUSY")) {
+      fs.cpSync(dir, dest, { recursive: true });
+      fs.rmSync(dir, { recursive: true, force: true });
+    } else throw e;
+  }
+  return { trashed: dest, name: n };
+}
+
+// Restore a soft-deleted project folder back under the root (Undo).
+export function restore(trashPath) {
+  if (!trashPath || typeof trashPath !== "string") throw new Error("trash path required");
+  const trashRoot = path.resolve(path.join(getRoot(), ".afv-trash"));
+  const abs = path.resolve(trashPath);
+  const rel = path.relative(trashRoot, abs);
+  if (rel.startsWith("..") || path.isAbsolute(rel)) throw new Error("not a trashed project");
+  if (!fs.existsSync(abs)) throw new Error("trashed item no longer exists");
+  // strip the -<timestamp> suffix we appended on delete
+  const base = path.basename(abs).replace(/-\d{10,}$/, "");
+  let name = base, dest = inRoot(path.join(getRoot(), name));
+  if (fs.existsSync(dest)) { name = `${base}-restored-${Date.now()}`; dest = inRoot(path.join(getRoot(), name)); }
+  try {
+    fs.renameSync(abs, dest);
+  } catch (e) {
+    if (e && (e.code === "EXDEV" || e.code === "EPERM" || e.code === "EBUSY")) {
+      fs.cpSync(abs, dest, { recursive: true });
+      fs.rmSync(abs, { recursive: true, force: true });
+    } else throw e;
+  }
+  return { name, path: dest };
 }
 
 export function resolveProjectPath(name) {
