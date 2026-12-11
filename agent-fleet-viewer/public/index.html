@@ -104,6 +104,8 @@
   .app[data-page="chat"] #pg-chat{display:grid;grid-template-columns:272px 1fr 384px;}
   .app[data-page="tasks"] #pg-tasks{display:flex;}
   .app[data-page="findings"] #pg-findings{display:block;overflow:auto;}
+  .app[data-page="toolexec"] #pg-toolexec{display:block;overflow:auto;}
+  .app[data-page="workspace"] #pg-workspace{display:block;overflow:auto;}
   .app[data-page="library"] #pg-library{display:block;overflow:auto;}
   .app[data-page="agent"] #pg-agent{display:block;overflow:auto;}
   .app[data-page="brains"] #pg-brains{display:block;overflow:auto;}
@@ -486,6 +488,47 @@
   .br-ta{font-family:"Geist Mono",ui-monospace,monospace;font-size:12px;line-height:1.5;resize:vertical;min-height:150px;}
   .br-card-ft{display:flex;gap:8px;justify-content:flex-end;}
 
+  /* ===== tool executions ===== */
+  .te-bar{display:flex;gap:9px;align-items:center;padding:0 24px 4px;flex-wrap:wrap;}
+  .te-q{flex:1;min-width:200px;} .te-bar select{width:170px;flex:none;}
+  .te-tbl{margin:10px 24px 0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface);}
+  .te-row{display:grid;grid-template-columns:76px 116px 90px 170px 1fr 78px;gap:10px;align-items:center;padding:8px 13px;font-size:12px;border-top:1px solid var(--border);}
+  .te-row:first-child{border-top:none;}
+  .te-row.te-hd{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);background:var(--elev);}
+  .te-row.click{cursor:pointer;} .te-row.click:hover{background:var(--elev);}
+  .te-t{color:var(--muted);} .te-p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .te-a{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .te-tool{font-size:11px;background:var(--acc-weak);color:var(--acc);border-radius:6px;padding:2px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;max-width:100%;}
+  .te-in{color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .te-st{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;border-radius:5px;padding:2px 7px;text-align:center;justify-self:start;}
+  .te-st.ok{color:var(--run);background:color-mix(in srgb,var(--run) 13%,transparent);}
+  .te-st.err{color:var(--err);background:color-mix(in srgb,var(--err) 13%,transparent);}
+  .te-st.run{color:var(--muted);background:var(--elev);}
+  .te-pager{display:flex;align-items:center;gap:10px;padding:12px 24px 24px;} .te-count{color:var(--muted);font-size:12px;margin-right:auto;}
+  .te-nav{min-width:36px;padding:6px 10px;} .te-pg{font-size:12px;color:var(--muted);min-width:56px;text-align:center;}
+  .te-pane-l{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);margin:6px 0 4px;}
+  .te-pre{background:var(--elev);border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto;margin:0;}
+  .te-pre.err{border-color:color-mix(in srgb,var(--err) 40%,var(--border));color:var(--err);}
+  .ts-sum{font-size:12px;color:var(--muted);margin:2px 0 12px;font-weight:600;}
+  .ts-row{display:grid;grid-template-columns:200px 1fr 70px;gap:10px;align-items:center;margin-bottom:7px;font-size:12px;}
+  .ts-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .ts-n{text-align:right;color:var(--muted);}
+  .ts-bar{height:8px;background:var(--elev);border-radius:999px;overflow:hidden;} .ts-fill{display:block;height:100%;background:var(--acc);border-radius:999px;} .ts-fill.has-err{background:linear-gradient(90deg,var(--acc),var(--err));}
+
+  /* ===== workspace ===== */
+  .ws-acts{display:flex;gap:8px;}
+  .ws-top{display:flex;align-items:center;gap:12px;padding:2px 24px 2px;flex-wrap:wrap;} .ws-proj{width:200px;flex:none;}
+  .ws-crumbs{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12.5px;}
+  .ws-cr{display:inline-flex;align-items:center;gap:5px;background:transparent;border:none;color:var(--acc);font-weight:600;cursor:pointer;padding:3px 5px;border-radius:6px;font-size:12.5px;} .ws-cr:hover{background:var(--elev);} .ws-cr svg{width:14px;height:14px;}
+  .ws-sep{color:var(--faint);}
+  .ws-tbl{margin:10px 24px 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface);}
+  .ws-row{display:grid;grid-template-columns:1fr 100px 110px 74px;gap:10px;align-items:center;padding:9px 13px;font-size:12.5px;border-top:1px solid var(--border);}
+  .ws-row:first-child{border-top:none;}
+  .ws-row.ws-hd{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);background:var(--elev);}
+  .ws-row.click{cursor:pointer;} .ws-row.click:hover{background:var(--elev);}
+  .ws-nm{display:flex;align-items:center;gap:9px;min-width:0;} .ws-nm svg{width:16px;height:16px;color:var(--muted);flex:none;} .ws-nm b{font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ws-sz,.ws-mt{color:var(--muted);} .ws-row-acts{display:flex;gap:4px;justify-content:flex-end;}
+  .ws-ic{width:28px;height:28px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--faint);cursor:pointer;display:grid;place-items:center;} .ws-ic svg{width:15px;height:15px;}
+  .ws-ic:hover{color:var(--fg);background:var(--elev);} .ws-ic.del:hover{color:var(--err);background:color-mix(in srgb,var(--err) 10%,transparent);}
+
   /* ===== toast ===== */
   .toast-wrap{position:fixed;right:18px;bottom:18px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
   .toast{display:flex;align-items:center;gap:9px;background:var(--surface);color:var(--fg);border:1px solid var(--border);border-radius:var(--r-sm);
@@ -543,6 +586,8 @@
       </div>
       <div class="page-view page-tasks" id="pg-tasks"><div class="col" id="mission"></div></div>
       <div class="page-view page-findings" id="pg-findings"><div id="findings-page"></div></div>
+      <div class="page-view page-toolexec" id="pg-toolexec"><div id="toolexec-page"></div></div>
+      <div class="page-view page-workspace" id="pg-workspace"><div id="workspace-page"></div></div>
       <div class="page-view page-library" id="pg-library"><div id="library-page"></div></div>
       <div class="page-view page-agent" id="pg-agent"><div id="agent-page"></div></div>
       <div class="page-view page-brains" id="pg-brains"><div id="brains-page"></div></div>
@@ -553,7 +598,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-8";
+var AFV_BUILD="artex-9";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -711,7 +756,16 @@ Object.assign(I18N.en,{
   "br.sub":"Edit the system prompt each role uses, per mission. Empty = inherit the built-in default.",
   "br.ph":"Leave empty to use the built-in default for this role…","br.custom":"Custom","br.inherit":"Inherit default",
   "br.saved":"Brain saved","br.save":"Save brain","br.reset":"Clear","br.loaddef":"Load default",
-  "br.role.planner":"How the planner decomposes the task into intents.","br.role.worker":"How a worker executes its assigned intent and records results."
+  "br.role.planner":"How the planner decomposes the task into intents.","br.role.worker":"How a worker executes its assigned intent and records results.",
+  "nav.toolexec":"Tool executions","nav.workspace":"Workspace",
+  "te.sub":"Every tool call any agent made — searchable, newest first.","te.search":"Search tool, input, output, agent…","te.allproj":"All projects",
+  "te.stats":"Statistics","te.refresh":"Refresh","te.empty":"No tool calls yet. Run a chat or task to populate this.","te.nomatch":"No tool calls match your filter.",
+  "te.col.time":"Time","te.col.proj":"Project","te.col.agent":"Agent","te.col.tool":"Tool","te.col.input":"Input","te.col.status":"Status",
+  "te.ok":"ok","te.err":"error","te.running":"running","te.input":"Input","te.output":"Output","te.count":"{0} calls","te.errs":"{0} errors",
+  "ws.sub":"Browse the files agents read and write in this project's workspace.","ws.noproj":"No project yet. Create one on the Chat page.",
+  "ws.newfolder":"New folder","ws.newfile":"New file","ws.name.ph":"name","ws.col.name":"Name","ws.col.size":"Size","ws.col.mtime":"Modified",
+  "ws.download":"Download","ws.save":"Save","ws.saved":"File saved","ws.created":"Created","ws.deleted":"Deleted","ws.empty":"This folder is empty.",
+  "ws.err":"Could not read this folder.","ws.binary":"Binary file — download to view.","ws.toolarge":"File too large to edit inline — download it.","ws.del.body":"Delete “{0}”? This cannot be undone."
 });
 Object.assign(I18N.vi,{
   "nav.g.workspace":"Không gian","nav.g.system":"Hệ thống",
@@ -748,7 +802,16 @@ Object.assign(I18N.vi,{
   "br.sub":"Sửa system-prompt mỗi vai trò dùng, theo từng mission. Để trống = dùng mặc định built-in.",
   "br.ph":"Để trống để dùng prompt mặc định built-in cho vai trò này…","br.custom":"Tùy chỉnh","br.inherit":"Dùng mặc định",
   "br.saved":"Đã lưu brain","br.save":"Lưu brain","br.reset":"Xóa","br.loaddef":"Nạp mặc định",
-  "br.role.planner":"Cách planner tách nhiệm vụ thành các intent.","br.role.worker":"Cách worker thực thi intent được giao và ghi kết quả."
+  "br.role.planner":"Cách planner tách nhiệm vụ thành các intent.","br.role.worker":"Cách worker thực thi intent được giao và ghi kết quả.",
+  "nav.toolexec":"Tool executions","nav.workspace":"Workspace",
+  "te.sub":"Mọi tool-call của mọi agent — tìm kiếm được, mới nhất lên đầu.","te.search":"Tìm tool, input, output, agent…","te.allproj":"Tất cả project",
+  "te.stats":"Thống kê","te.refresh":"Tải lại","te.empty":"Chưa có tool-call. Chạy chat hoặc task để có dữ liệu.","te.nomatch":"Không có tool-call khớp bộ lọc.",
+  "te.col.time":"Thời gian","te.col.proj":"Project","te.col.agent":"Agent","te.col.tool":"Tool","te.col.input":"Input","te.col.status":"Trạng thái",
+  "te.ok":"ok","te.err":"lỗi","te.running":"đang chạy","te.input":"Input","te.output":"Output","te.count":"{0} lần gọi","te.errs":"{0} lỗi",
+  "ws.sub":"Duyệt file agent đọc/ghi trong workspace của project này.","ws.noproj":"Chưa có project. Tạo một cái ở trang Chat.",
+  "ws.newfolder":"Thư mục mới","ws.newfile":"File mới","ws.name.ph":"tên","ws.col.name":"Tên","ws.col.size":"Kích thước","ws.col.mtime":"Sửa lúc",
+  "ws.download":"Tải về","ws.save":"Lưu","ws.saved":"Đã lưu file","ws.created":"Đã tạo","ws.deleted":"Đã xóa","ws.empty":"Thư mục trống.",
+  "ws.err":"Không đọc được thư mục này.","ws.binary":"File nhị phân — tải về để xem.","ws.toolarge":"File quá lớn để sửa trực tiếp — hãy tải về.","ws.del.body":"Xóa “{0}”? Không thể hoàn tác."
 });
 var LANG=(function(){ try{ return localStorage.getItem("afv-lang")||"en"; }catch(e){ return "en"; } })();
 function t(k){ var d=I18N[LANG]||I18N.en; var s=(d&&d[k]!=null)?d[k]:(I18N.en[k]!=null?I18N.en[k]:k);
@@ -801,7 +864,8 @@ var P={
   home:'<path d="M3 11.5 12 4l9 7.5M5 10v10h14V10"/>',
   layers:'<path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/>',
   download:'<path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/>',
-  brain:'<path d="M12 5a3 3 0 0 0-5.9-.8A2.5 2.5 0 0 0 4 9a2.5 2.5 0 0 0 1 4.5 2.5 2.5 0 0 0 4 2.5 2.5 2.5 0 0 0 3 0V5z"/><path d="M12 5a3 3 0 0 1 5.9-.8A2.5 2.5 0 0 1 20 9a2.5 2.5 0 0 1-1 4.5 2.5 2.5 0 0 1-4 2.5 2.5 2.5 0 0 1-3 0"/>'
+  brain:'<path d="M12 5a3 3 0 0 0-5.9-.8A2.5 2.5 0 0 0 4 9a2.5 2.5 0 0 0 1 4.5 2.5 2.5 0 0 0 4 2.5 2.5 2.5 0 0 0 3 0V5z"/><path d="M12 5a3 3 0 0 1 5.9-.8A2.5 2.5 0 0 1 20 9a2.5 2.5 0 0 1-1 4.5 2.5 2.5 0 0 1-4 2.5 2.5 2.5 0 0 1-3 0"/>',
+  file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'
 };
 function svg(name){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(P[name]||"")+'</svg>'; }
 function icon(name,cls){ var s=document.createElement("span"); s.className="ic"+(cls?" "+cls:""); s.innerHTML=svg(name); return s; }
@@ -889,7 +953,8 @@ function md(src){
 /* ---------- state ---------- */
 var S={ conn:"connecting", agents:[], events:[], chat:{}, sess:{}, sel:null, projects:null, boards:{}, rtab:"fleet", models:{}, _mlive:{}, _mfetch:{},
   page:(function(){ try{ return localStorage.getItem("afv-page")||"dashboard"; }catch(e){ return "dashboard"; } })(),
-  missions:{}, mgraphs:{}, mtab:"session", mlane:"planner", mlog:{}, library:null, brains:null, mission:"pentest" };
+  missions:{}, mgraphs:{}, mtab:"session", mlane:"planner", mlog:{}, library:null, brains:null, mission:"pentest",
+  te:{q:"",project:"",page:1,size:50,data:null}, ws:{path:"",data:null} };
 var MODELS=[
   {value:"",lk:"model.default.label",dk:"model.default.desc"},
   {value:"opus",lk:"model.opus.label",dk:"model.opus.desc"},
@@ -933,7 +998,9 @@ var NAV=[
     {id:"dashboard", icon:"home",      title:"nav.dashboard"},
     {id:"chat",      icon:"msg",       title:"nav.chat"},
     {id:"tasks",     icon:"crosshair", title:"nav.tasks"},
-    {id:"findings",  icon:"shield",    title:"nav.findings"}
+    {id:"findings",  icon:"shield",    title:"nav.findings"},
+    {id:"toolexec",  icon:"activity",  title:"nav.toolexec"},
+    {id:"workspace", icon:"folder",    title:"nav.workspace"}
   ]},
   {group:"nav.g.system", items:[
     {id:"agent",     icon:"bot",       title:"nav.agent"},
@@ -1611,6 +1678,8 @@ function renderAll(){
     if(S.page==="tasks") renderMission();
     else if(S.page==="dashboard") renderDashboard();
     else if(S.page==="findings") renderFindingsPage();
+    else if(S.page==="toolexec") renderToolExec();
+    else if(S.page==="workspace") renderWorkspace();
     else if(S.page==="library") renderLibrary();
     else if(S.page==="agent") renderAgents();
     else if(S.page==="brains") renderBrains();
@@ -1858,6 +1927,174 @@ function renderBrains(){
   });
   root.appendChild(wrap);
 }
+/* ---------- Tool executions (searchable tool-call log) ---------- */
+function fmtBytes(n){ n=Number(n)||0; if(n<1024) return n+" B"; if(n<1048576) return (n/1024).toFixed(1)+" KB"; return (n/1048576).toFixed(1)+" MB"; }
+function projNameByPath(p){ if(!p) return "—"; var l=projList(); for(var i=0;i<l.length;i++) if(l[i].path===p) return l[i].name; return p.split("/").pop(); }
+function teStatus(s){ return el("span",{class:"te-st "+(s==="error"?"err":s==="ok"?"ok":"run")},s==="error"?t("te.err"):s==="ok"?t("te.ok"):t("te.running")); }
+function loadToolExec(){
+  var te=S.te; var qs="?page="+te.page+"&size="+te.size+(te.project?"&project="+encodeURIComponent(te.project):"")+(te.q?"&q="+encodeURIComponent(te.q):"");
+  return api("/api/tool-execs"+qs).then(function(d){ te.data=d||{items:[],total:0,page:1,pages:1}; if(S.page==="toolexec") renderToolExec(); }).catch(function(){});
+}
+function renderToolExec(){
+  var root=document.getElementById("toolexec-page"); if(!root) return; clr(root);
+  var te=S.te;
+  root.appendChild(el("div",{class:"pg-hd"},el("div",{class:"pg-t"},t("nav.toolexec")),el("div",{class:"pg-sub"},t("te.sub"))));
+  var qin=el("input",{class:"inp te-q",placeholder:t("te.search")}); qin.value=te.q;
+  var deb; qin.addEventListener("input",function(){ clearTimeout(deb); deb=setTimeout(function(){ te.q=qin.value.trim(); te.page=1; loadToolExec(); },300); });
+  var psel=el("select",{class:"inp"}); var oAll=el("option",{value:""}); oAll.textContent=t("te.allproj"); psel.appendChild(oAll);
+  projList().forEach(function(p){ var o=el("option",{value:p.path}); o.textContent=p.name; psel.appendChild(o); });
+  psel.value=te.project; psel.addEventListener("change",function(){ te.project=psel.value; te.page=1; loadToolExec(); });
+  var refresh=el("button",{class:"mbtn ghost2",title:t("te.refresh"),onclick:function(){ loadToolExec(); }},icon("activity"));
+  var statsBtn=el("button",{class:"mbtn ghost2",onclick:function(){ openToolStats(); }},t("te.stats"));
+  root.appendChild(el("div",{class:"te-bar"},qin,psel,refresh,statsBtn));
+  if(!te.data){ loadToolExec(); root.appendChild(el("div",{class:"empty",style:"margin-top:24px"},icon("activity"),el("div",{},t("lib.loading")))); return; }
+  var d=te.data;
+  if(!d.items.length){ root.appendChild(el("div",{class:"empty",style:"margin-top:40px"},icon("activity"),el("div",{},te.q||te.project?t("te.nomatch"):t("te.empty")))); return; }
+  var tbl=el("div",{class:"te-tbl"});
+  tbl.appendChild(el("div",{class:"te-row te-hd"},el("span",{},t("te.col.time")),el("span",{},t("te.col.proj")),el("span",{},t("te.col.agent")),el("span",{},t("te.col.tool")),el("span",{},t("te.col.input")),el("span",{},t("te.col.status"))));
+  d.items.forEach(function(r){
+    tbl.appendChild(el("div",{class:"te-row click",onclick:function(){ openToolExecDetail(r); }},
+      el("span",{class:"mono te-t",text:new Date(r.ts).toLocaleTimeString().slice(0,8)}),
+      el("span",{class:"te-p",text:projNameByPath(r.project)}),
+      el("span",{class:"te-a mono",text:r.agent||"—"}),
+      el("span",{},el("span",{class:"te-tool mono",text:r.tool||"—"})),
+      el("span",{class:"te-in mono",text:(r.input||"").replace(/\s+/g," ").slice(0,140)}),
+      teStatus(r.status)));
+  });
+  root.appendChild(tbl);
+  root.appendChild(el("div",{class:"te-pager"},
+    el("span",{class:"te-count"},t("te.count",String(d.total))),
+    el("button",{class:"mbtn ghost2 te-nav",onclick:function(){ if(te.page>1){te.page--; loadToolExec();} }},"‹"),
+    el("span",{class:"te-pg"},d.page+" / "+d.pages),
+    el("button",{class:"mbtn ghost2 te-nav",onclick:function(){ if(te.page<d.pages){te.page++; loadToolExec();} }},"›")));
+}
+function openToolExecDetail(r){
+  var ov=el("div",{class:"sheet-ov",onclick:function(e){ if(e.target===ov) close(); }});
+  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+  var sheet=el("div",{class:"sheet wide"},
+    el("div",{class:"sheet-hd"},el("div",{class:"sheet-t mono"},r.tool||"tool"),el("button",{class:"sheet-x",onclick:close},icon("x"))),
+    el("div",{class:"sheet-sub"},[projNameByPath(r.project),r.agent,new Date(r.ts).toLocaleString()].filter(Boolean).join(" · ")+(r.durMs!=null?(" · "+r.durMs+"ms"):"")),
+    el("div",{class:"sheet-body"},
+      el("div",{class:"te-pane-l"},t("te.input")),
+      el("pre",{class:"te-pre mono",text:r.input||"—"}),
+      el("div",{class:"te-pane-l"},t("te.output")),
+      el("pre",{class:"te-pre mono"+(r.isError?" err":""),text:r.output||(r.status==="running"?t("te.running"):"—")})));
+  ov.appendChild(sheet); document.body.appendChild(ov);
+}
+function openToolStats(){
+  var te=S.te; var qs="?"+(te.project?"project="+encodeURIComponent(te.project)+"&":"")+(te.q?"q="+encodeURIComponent(te.q):"");
+  var ov=el("div",{class:"sheet-ov",onclick:function(e){ if(e.target===ov) close(); }});
+  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+  var body=el("div",{class:"sheet-body"},el("div",{class:"empty",style:"padding:24px"},t("lib.loading")));
+  var sheet=el("div",{class:"sheet wide"},el("div",{class:"sheet-hd"},el("div",{class:"sheet-t"},t("te.stats")),el("button",{class:"sheet-x",onclick:close},icon("x"))),body);
+  ov.appendChild(sheet); document.body.appendChild(ov);
+  api("/api/tool-execs/stats"+qs).then(function(d){ clr(body); d=d||{tools:[],total:0,errors:0};
+    if(!d.tools.length){ body.appendChild(el("div",{class:"empty",style:"padding:24px"},t("te.empty"))); return; }
+    var max=d.tools[0].total||1;
+    body.appendChild(el("div",{class:"ts-sum"},t("te.count",String(d.total))+" · "+t("te.errs",String(d.errors))));
+    d.tools.forEach(function(s){
+      body.appendChild(el("div",{class:"ts-row"},
+        el("span",{class:"ts-nm mono",text:s.tool},null),
+        el("span",{class:"ts-bar"},el("span",{class:"ts-fill"+(s.errors?" has-err":""),style:"width:"+Math.max(4,Math.round(s.total/max*100))+"%"})),
+        el("span",{class:"ts-n mono"},String(s.total)+(s.errors?(" · "+s.errors+"✕"):""))));
+    });
+  }).catch(function(){ clr(body); body.appendChild(el("div",{class:"empty",style:"padding:24px"},t("lib.import.fail"))); });
+}
+
+/* ---------- Workspace (per-project file manager) ---------- */
+function wsJoin(a,b){ return a?(a+"/"+b):b; }
+function askName(title,ph){ return new Promise(function(res){
+  var ov=el("div",{class:"sheet-ov",onclick:function(e){ if(e.target===ov) done(null); }});
+  function done(v){ if(ov.parentNode) ov.parentNode.removeChild(ov); res(v); }
+  var inp=el("input",{class:"inp",placeholder:ph||""});
+  inp.addEventListener("keydown",function(e){ if(e.key==="Enter") done(inp.value.trim()||null); else if(e.key==="Escape") done(null); });
+  var sheet=el("div",{class:"sheet"},
+    el("div",{class:"sheet-hd"},el("div",{class:"sheet-t"},title),el("button",{class:"sheet-x",onclick:function(){done(null);}},icon("x"))),
+    el("div",{class:"sheet-body"},el("label",{class:"sheet-f"},el("span",{class:"sheet-lbl"},title),inp)),
+    el("div",{class:"sheet-ft"},el("button",{class:"mbtn ghost2",onclick:function(){done(null);}},t("dlg.cancel")),el("button",{class:"mbtn",onclick:function(){done(inp.value.trim()||null);}},t("dlg.confirm"))));
+  ov.appendChild(sheet); document.body.appendChild(ov); setTimeout(function(){ try{inp.focus();}catch(e){} },30);
+}); }
+function loadWorkspace(){
+  if(!S.sel) return Promise.resolve();
+  var ws=S.ws, proj=S.sel.name;
+  return api("/api/workspace/list?project="+encodeURIComponent(proj)+"&path="+encodeURIComponent(ws.path||"")).then(function(d){
+    if(d&&d.error){ ws.data={path:ws.path,entries:[],error:d.error}; } else { ws.data=d||{path:"",entries:[]}; if(d&&d.path!=null) ws.path=d.path; }
+    if(S.page==="workspace") renderWorkspace();
+  }).catch(function(){ ws.data={path:ws.path,entries:[],error:"request failed"}; if(S.page==="workspace") renderWorkspace(); });
+}
+function renderWorkspace(){
+  var root=document.getElementById("workspace-page"); if(!root) return; clr(root);
+  if(!S.sel){ var l=projList(); if(l.length){ S.sel=l[0]; } }
+  root.appendChild(el("div",{class:"pg-hd pg-hd-row"},
+    el("div",{},el("div",{class:"pg-t"},t("nav.workspace")),el("div",{class:"pg-sub"},t("ws.sub"))),
+    S.sel?el("div",{class:"ws-acts"},
+      el("button",{class:"mbtn ghost2",onclick:wsNewFolder},icon("plus"),t("ws.newfolder")),
+      el("button",{class:"mbtn",onclick:wsNewFile},icon("plus"),t("ws.newfile"))):null));
+  if(!S.sel){ root.appendChild(el("div",{class:"empty",style:"margin-top:40px"},icon("folder"),el("div",{},t("ws.noproj")))); return; }
+  var ws=S.ws;
+  var psel=el("select",{class:"inp ws-proj"}); projList().forEach(function(p){ var o=el("option",{value:p.name}); o.textContent=p.name; psel.appendChild(o); });
+  psel.value=S.sel.name; psel.addEventListener("change",function(){ var p=projList().find(function(x){return x.name===psel.value;}); if(p){ S.sel=p; ws.path=""; ws.data=null; loadWorkspace(); } });
+  var crumbs=el("div",{class:"ws-crumbs"});
+  crumbs.appendChild(el("button",{class:"ws-cr",onclick:function(){ ws.path=""; ws.data=null; loadWorkspace(); }},icon("folder"),el("b",{text:S.sel.name})));
+  var acc=""; (ws.path?ws.path.split("/"):[]).forEach(function(seg){ if(!seg) return; acc=acc?(acc+"/"+seg):seg; var cur=acc;
+    crumbs.appendChild(el("span",{class:"ws-sep"},"/")); crumbs.appendChild(el("button",{class:"ws-cr",onclick:function(){ ws.path=cur; ws.data=null; loadWorkspace(); }},seg)); });
+  root.appendChild(el("div",{class:"ws-top"},psel,crumbs));
+  if(!ws.data){ loadWorkspace(); root.appendChild(el("div",{class:"empty",style:"margin-top:24px"},icon("folder"),el("div",{},t("lib.loading")))); return; }
+  var d=ws.data;
+  if(d.error){ root.appendChild(el("div",{class:"empty",style:"margin-top:24px"},icon("folder"),el("div",{},t("ws.err")))); return; }
+  if(!d.entries.length){ root.appendChild(el("div",{class:"empty",style:"margin-top:40px"},icon("folder"),el("div",{},t("ws.empty")))); return; }
+  var tbl=el("div",{class:"ws-tbl"});
+  tbl.appendChild(el("div",{class:"ws-row ws-hd"},el("span",{},t("ws.col.name")),el("span",{},t("ws.col.size")),el("span",{},t("ws.col.mtime")),el("span",{})));
+  d.entries.forEach(function(e){
+    var acts=el("span",{class:"ws-row-acts"});
+    if(!e.dir) acts.appendChild(el("a",{class:"ws-ic",href:"/api/workspace/download?project="+encodeURIComponent(S.sel.name)+"&path="+encodeURIComponent(e.path),title:t("ws.download"),onclick:function(ev){ ev.stopPropagation(); }},icon("download")));
+    acts.appendChild(el("button",{class:"ws-ic del",title:t("lib.remove"),onclick:function(ev){ ev.stopPropagation(); wsDelete(e); }},icon("trash")));
+    tbl.appendChild(el("div",{class:"ws-row click",onclick:function(){ if(e.dir){ ws.path=e.path; ws.data=null; loadWorkspace(); } else wsOpenFile(e); }},
+      el("span",{class:"ws-nm"},icon(e.dir?"folder":"file"),el("b",{text:e.name})),
+      el("span",{class:"ws-sz mono"},e.dir?"—":fmtBytes(e.size)),
+      el("span",{class:"ws-mt mono"},ago(e.mtime)),
+      acts));
+  });
+  root.appendChild(tbl);
+}
+function wsOpenFile(e){
+  api("/api/workspace/read?project="+encodeURIComponent(S.sel.name)+"&path="+encodeURIComponent(e.path)).then(function(d){
+    if(d&&d.error){ toast(d.error,"err"); return; } openWsEditor(e,d||{});
+  }).catch(function(){ toast("read failed","err"); });
+}
+function openWsEditor(e,d){
+  var ov=el("div",{class:"sheet-ov",onclick:function(ev){ if(ev.target===ov) close(); }});
+  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+  var dl=el("a",{class:"mbtn ghost2",href:"/api/workspace/download?project="+encodeURIComponent(S.sel.name)+"&path="+encodeURIComponent(e.path)},icon("download"),t("ws.download"));
+  var bodyNode, footNodes;
+  if(d.binary||d.tooLarge){
+    bodyNode=el("div",{class:"empty",style:"padding:30px"},icon("file"),el("div",{},d.binary?t("ws.binary"):t("ws.toolarge")));
+    footNodes=[dl,el("button",{class:"mbtn",onclick:close},t("dlg.cancel"))];
+  } else {
+    var ta=el("textarea",{class:"inp ta br-ta",rows:"18"}); ta.value=d.content||"";
+    bodyNode=ta;
+    footNodes=[dl,el("button",{class:"mbtn ghost2",onclick:close},t("dlg.cancel")),
+      el("button",{class:"mbtn",onclick:function(){
+        api("/api/workspace/write",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({project:S.sel.name,path:e.path,content:ta.value})}).then(function(r){ if(r&&r.error){toast(r.error,"err");return;} toast(t("ws.saved"),"ok"); close(); }).catch(function(){ toast("save failed","err"); });
+      }},icon("download"),t("ws.save"))];
+  }
+  var sheet=el("div",{class:"sheet wide"},
+    el("div",{class:"sheet-hd"},el("div",{class:"sheet-t"},e.name),el("button",{class:"sheet-x",onclick:close},icon("x"))),
+    el("div",{class:"sheet-sub mono"},e.path+" · "+fmtBytes(d.size)),
+    el("div",{class:"sheet-body"},bodyNode),
+    el("div",{class:"sheet-ft"},footNodes));
+  ov.appendChild(sheet); document.body.appendChild(ov);
+}
+function wsNewFolder(){ askName(t("ws.newfolder"),t("ws.name.ph")).then(function(nm){ if(!nm) return;
+  api("/api/workspace/mkdir",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({project:S.sel.name,path:wsJoin(S.ws.path,nm)})}).then(function(r){ if(r&&r.error){toast(r.error,"err");return;} toast(t("ws.created"),"ok"); S.ws.data=null; loadWorkspace(); }).catch(function(){ toast("failed","err"); });
+}); }
+function wsNewFile(){ askName(t("ws.newfile"),t("ws.name.ph")).then(function(nm){ if(!nm) return;
+  api("/api/workspace/write",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({project:S.sel.name,path:wsJoin(S.ws.path,nm),content:""})}).then(function(r){ if(r&&r.error){toast(r.error,"err");return;} toast(t("ws.created"),"ok"); S.ws.data=null; loadWorkspace(); }).catch(function(){ toast("failed","err"); });
+}); }
+function wsDelete(e){ confirmDialog({title:t("lib.remove"),body:t("ws.del.body",e.name),confirmLabel:t("lib.remove"),cancelLabel:t("dlg.cancel"),danger:true}).then(function(ok){ if(!ok) return;
+  api("/api/workspace/delete?project="+encodeURIComponent(S.sel.name)+"&path="+encodeURIComponent(e.path),{method:"DELETE"}).then(function(r){ if(r&&r.error){toast(r.error,"err");return;} toast(t("ws.deleted"),"ok"); S.ws.data=null; loadWorkspace(); }).catch(function(){ toast("failed","err"); });
+}); }
+
 function renderSettings(){
   var root=document.getElementById("settings"); if(!root) return; clr(root);
   root.appendChild(el("div",{class:"pg-hd"},el("div",{class:"pg-t"},t("nav.settings")),el("div",{class:"pg-sub"},"")));

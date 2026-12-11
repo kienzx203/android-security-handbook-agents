@@ -16,6 +16,8 @@ import * as engine from "./engine.js";
 import * as graph from "./graph.js";
 import * as library from "./library.js";
 import * as brains from "./brains.js";
+import * as toolexec from "./toolexec.js";
+import * as workspace from "./workspace.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.AFV_PORT ? Number(process.env.AFV_PORT) : 4317;
@@ -62,6 +64,21 @@ app.post("/api/library/import", wrap((req) => { const r = library.importItems(re
 // mission brains (editable system prompts per mission/role)
 app.get("/api/brains", wrap(() => brains.list()));
 app.put("/api/brains/:mission/:role", wrap((req) => brains.setBrain(req.params.mission, req.params.role, req.body?.body ?? "")));
+
+// tool executions (searchable log of every tool call)
+app.get("/api/tool-execs", wrap((req) => toolexec.list({ project: req.query.project || "", q: req.query.q || "", page: Number(req.query.page) || 1, size: Number(req.query.size) || 50 })));
+app.get("/api/tool-execs/stats", wrap((req) => toolexec.stats({ project: req.query.project || "", q: req.query.q || "" })));
+
+// workspace file manager (per-project, path-confined)
+app.get("/api/workspace/list", wrap((req) => workspace.list(req.query.project, req.query.path || "")));
+app.get("/api/workspace/read", wrap((req) => workspace.read(req.query.project, req.query.path || "")));
+app.post("/api/workspace/write", wrap((req) => workspace.write(req.body?.project, req.body?.path, req.body?.content)));
+app.post("/api/workspace/mkdir", wrap((req) => workspace.mkdir(req.body?.project, req.body?.path)));
+app.delete("/api/workspace/delete", wrap((req) => workspace.remove(req.query.project, req.query.path || "")));
+app.get("/api/workspace/download", (req, res) => {
+  try { const { abs, name } = workspace.resolveDownload(req.query.project, req.query.path || ""); res.download(abs, name); }
+  catch (e) { res.status(400).json({ error: String(e.message || e) }); }
+});
 
 // mission board
 app.get("/api/board", wrap((req) => board.get(projects.resolveProjectPath(req.query.project))));

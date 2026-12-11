@@ -8,6 +8,7 @@ import { execSync } from "node:child_process";
 import fs from "node:fs";
 import * as fleet from "./fleet.js";
 import * as board from "./board.js";
+import * as toolexec from "./toolexec.js";
 
 // In-process MCP "mission" server — the shared blackboard tools. Bound to one project path so
 // every agent/subagent in that session coordinates through the same board.
@@ -53,6 +54,14 @@ function missionServer(cwd) {
         async () => ok(board.get(cwd))),
     ],
   });
+}
+
+// Flatten a tool_result's content (string | array of blocks) into plain text for the log.
+function toolResultText(c) {
+  if (c == null) return "";
+  if (typeof c === "string") return c;
+  if (Array.isArray(c)) return c.map((b) => (typeof b === "string" ? b : (b && b.type === "text" ? b.text : (b && b.type === "image" ? "[image]" : "")))).filter(Boolean).join("\n");
+  return typeof c === "object" ? (c.text || JSON.stringify(c)) : String(c);
 }
 
 export const bus = new EventEmitter();
@@ -159,6 +168,7 @@ class ChatSession {
             this.toolUseName.set(b.id, b.input?.subagent_type || b.input?.description || null);
           }
           this.emit({ sub: "tool", tool: b.name, input: b.input, agentId, toolUseId: b.id });
+          toolexec.recordUse({ project: this.cwd, agent: agentId || "main", tool: b.name, toolUseId: b.id, input: b.input });
         }
       }
       return;
@@ -179,9 +189,12 @@ class ChatSession {
       const content = m.message && m.message.content;
       if (Array.isArray(content)) {
         for (const b of content) {
-          if (b && b.type === "tool_result" && b.tool_use_id && this.spawnChild.has(b.tool_use_id)) {
-            fleet.ingest({ session_id: this.sdkSessionId, agent_id: this.spawnChild.get(b.tool_use_id) },
-              { event: "SubagentStop", source: "chat" });
+          if (b && b.type === "tool_result" && b.tool_use_id) {
+            toolexec.recordResult({ toolUseId: b.tool_use_id, output: toolResultText(b.content), isError: !!b.is_error });
+            if (this.spawnChild.has(b.tool_use_id)) {
+              fleet.ingest({ session_id: this.sdkSessionId, agent_id: this.spawnChild.get(b.tool_use_id) },
+                { event: "SubagentStop", source: "chat" });
+            }
           }
         }
       }
