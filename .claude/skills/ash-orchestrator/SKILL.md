@@ -45,6 +45,16 @@ phòng thủ). Nếu không rõ ủy quyền → chỉ làm phần tĩnh/giải 
 - **Pipeline:** lấy output expert A → nhét vào prompt gọi expert B (kèm đủ ngữ cảnh).
 - Khuôn brief & định dạng trả về chuẩn: xem `references/delegation-protocol.md`.
 
+### 4b. Mission Board — blackboard dùng chung (khi chạy trong Agent Fleet Console)
+*Nếu* có các tool `mcp__mission__*` (console inject sẵn; chạy ngoài console thì bỏ qua mục này),
+hãy **phối hợp qua bảng đen dùng chung** thay vì chỉ truyền tay giữa các agent:
+- **Mở đầu:** `mission_set_goals` — đặt các mục tiêu/deliverable cụ thể (không phải bước).
+- **Trước khi giao việc:** `mission_get_board` để xem goals/findings/coverage/hypotheses đã có → **tránh làm trùng**; brief cho expert biết phần đã kiểm.
+- **Mỗi phát hiện xác nhận:** `mission_add_finding` (title, severity, evidence) — cả bạn lẫn expert đều ghi vào cùng board.
+- **Mỗi vùng đã kiểm:** `mission_record_coverage` kể cả **kết quả âm** (`tested_safe`/`no_issue`) → "không có finding" ≠ "an toàn".
+- **Lead chưa chắc:** `mission_add_hypothesis`; đóng lead chết bằng `mission_close_hypothesis` để không ai đuổi lại.
+- **Chốt mục tiêu:** `mission_prove_goal` khi một goal đã xong. Nhắc expert cũng ghi vào board (họ thấy cùng tool).
+
 ## 5. Chuẩn bằng chứng (bắt buộc)
 Mọi phát hiện phải có: **vị trí** (file/offset/API) · **bằng chứng verbatim** · **mức độ** (CVSS) ·
 **độ tin cậy** (confirmed / needs-dynamic) · **PoC** (lệnh adb / hook Frida / intent) · **khắc phục**.

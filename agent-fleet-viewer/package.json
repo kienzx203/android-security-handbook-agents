@@ -1,8 +1,8 @@
 {
   "name": "agent-fleet-viewer",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "Claude Code control plane: manage projects, chat in-browser via the Agent SDK, and watch the live agent fleet (hooks + SDK stream).",
+  "description": "Claude Code control plane: manage projects, chat in-browser via the Agent SDK, watch the live agent fleet, and coordinate agents through a shared Mission Board (blackboard).",
   "type": "module",
   "bin": {
     "afv-hook": "hooks/forward.js"
@@ -16,7 +16,8 @@
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.3.341",
     "express": "^4.22.3",
-    "ws": "^8.23.2"
+    "ws": "^8.23.2",
+    "zod": "^4.6.7"
   },
   "engines": {
     "node": ">=18"

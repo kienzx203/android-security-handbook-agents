@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import * as fleet from "./fleet.js";
 import * as chat from "./chat.js";
 import * as projects from "./projects.js";
+import * as board from "./board.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.AFV_PORT ? Number(process.env.AFV_PORT) : 4317;
@@ -31,7 +32,7 @@ app.post("/ingest", (req, res) => {
   res.json({ ok: true });
 });
 
-app.get("/api/state", (_req, res) => res.json({ ...fleet.snapshot(), chat: chat.status(), chatLog }));
+app.get("/api/state", (_req, res) => res.json({ ...fleet.snapshot(), chat: chat.status(), chatLog, boards: board.all() }));
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
 app.post("/api/reset", (_req, res) => { fleet.reset(); chatLog.length = 0; res.json({ ok: true }); });
 
@@ -42,6 +43,10 @@ app.post("/api/projects", wrap((req) => projects.create(req.body?.name, { withCl
 app.delete("/api/projects/:name", wrap((req) => projects.remove(req.params.name)));
 app.get("/api/settings", wrap(() => ({ root: projects.getRoot() })));
 app.post("/api/settings", wrap((req) => ({ root: projects.setRoot(req.body?.root) })));
+
+// mission board
+app.get("/api/board", wrap((req) => board.get(projects.resolveProjectPath(req.query.project))));
+app.post("/api/board/reset", wrap((req) => board.reset(projects.resolveProjectPath(req.body.project))));
 
 // chat (also available over WS)
 app.post("/api/chat/send", wrap((req) => chat.send(projects.resolveProjectPath(req.body.project), String(req.body.text || ""))));
@@ -58,6 +63,7 @@ function broadcast(msg) {
   for (const c of wss.clients) if (c.readyState === 1) c.send(data);
 }
 fleet.bus.on("fleet", broadcast);
+board.bus.on("board", broadcast);
 chat.bus.on("event", (m) => {
   // delta/delta_stop are live-only streaming frames — don't persist them (history keeps the
   // full replayOnly assistant message instead).
@@ -67,7 +73,7 @@ chat.bus.on("event", (m) => {
 });
 
 wss.on("connection", (ws) => {
-  ws.send(JSON.stringify({ ...fleet.snapshot(), chatLog }));
+  ws.send(JSON.stringify({ ...fleet.snapshot(), chatLog, boards: board.all() }));
   ws.on("message", (buf) => {
     let m; try { m = JSON.parse(buf.toString()); } catch { return; }
     try {

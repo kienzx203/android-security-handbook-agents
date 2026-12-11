@@ -154,6 +154,27 @@
   .bub a{color:var(--acc2);text-decoration:none;} .bub a:hover{text-decoration:underline;}
   .bub strong{color:#f0f4ff;}
 
+  /* right-panel tabs + mission board */
+  .rtabs{display:flex;gap:6px;margin-bottom:12px;position:sticky;top:-14px;padding-top:4px;background:var(--surface2);z-index:3;}
+  .rtab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 8px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;font-size:12px;font-weight:600;transition:.15s;}
+  .rtab:hover{color:var(--fg);border-color:var(--border2);} .rtab .ic svg{width:14px;height:14px;}
+  .rtab.on{color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;box-shadow:0 3px 12px var(--glow);}
+  .tbadge{background:rgba(0,0,0,.28);border-radius:999px;padding:0 6px;font-size:10px;font-weight:700;}
+  .bcard{border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:7px;background:var(--surface);animation:fade .2s ease;}
+  .bcard .t{font-weight:620;font-size:12.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .bcard .d{color:var(--muted);font-size:11px;margin-top:5px;word-break:break-word;line-height:1.5;}
+  .sev{font-size:9.5px;font-weight:800;text-transform:uppercase;border-radius:5px;padding:2px 7px;letter-spacing:.6px;flex:none;}
+  .sev.critical{background:rgba(248,81,73,.18);color:#ff6b63;} .sev.high{background:rgba(251,133,0,.16);color:#fb8f3b;}
+  .sev.medium{background:rgba(210,153,34,.16);color:#e3b341;} .sev.low{background:rgba(63,185,80,.16);color:#56d364;} .sev.info{background:var(--surface2);color:var(--muted);}
+  .fstat{font-size:10px;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:1px 6px;margin-left:auto;}
+  .fstat.verified{color:#56d364;border-color:rgba(63,185,80,.3);} .fstat.unverified{color:var(--warn);border-color:rgba(251,191,36,.3);}
+  .brow{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid #121a2c;font-size:12px;}
+  .brow .s{margin-left:auto;flex:none;}
+  .ochip{font-size:10px;border-radius:5px;padding:1px 7px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);flex:none;}
+  .ochip.found{color:#ff6b63;border-color:rgba(248,81,73,.3);}
+  .ochip.tested_safe,.ochip.no_issue,.ochip.ruled_out{color:#56d364;border-color:rgba(63,185,80,.25);}
+  .gtext.done{color:var(--done);text-decoration:line-through;}
+
   /* fleet */
   .acard{position:relative;border:1px solid var(--border);border-radius:11px;padding:9px 11px;margin-bottom:8px;background:var(--surface);transition:.15s;}
   .acard:hover{border-color:var(--border2);}
@@ -191,7 +212,7 @@
 <main>
   <div class="col proj" id="projects"></div>
   <div class="col chat" id="chat"></div>
-  <div class="col fleet" id="fleet"></div>
+  <div class="col fleet" id="right"></div>
 </main>
 
 <script>
@@ -265,7 +286,7 @@ function md(src){
 }
 
 /* ---------- state ---------- */
-var S={ conn:"connecting", agents:[], events:[], chat:{}, sess:{}, sel:null, projects:null };
+var S={ conn:"connecting", agents:[], events:[], chat:{}, sess:{}, sel:null, projects:null, boards:{}, rtab:"fleet" };
 var ws=null;
 
 /* ---------- static icons ---------- */
@@ -283,14 +304,16 @@ function connect(){
   ws.onmessage=function(e){
     var m; try{ m=JSON.parse(e.data); }catch(err){ return; }
     if(m.type==="snapshot"){
-      S.agents=m.agents||[]; S.events=m.events||[]; S.chat={}; S.sess={};
+      S.agents=m.agents||[]; S.events=m.events||[]; S.chat={}; S.sess={}; S.boards={};
+      (m.boards||[]).forEach(function(b){ S.boards[b.project]=b; });
       (m.chatLog||[]).forEach(function(c){
         if(c.type==="chat"){ (S.chat[c.project]=S.chat[c.project]||[]).push(c); }
         else if(c.type==="session"){ S.sess[c.project]=Object.assign(S.sess[c.project]||{},c); }
       });
       renderAll();
-    } else if(m.type==="reset"){ S.agents=[]; S.events=[]; renderHeader(); renderFleet(); }
-    else if(m.type==="event"){ S.agents=m.agents||S.agents; if(m.event){ S.events.push(m.event); if(S.events.length>500) S.events.shift(); } renderHeader(); renderFleet(); }
+    } else if(m.type==="reset"){ S.agents=[]; S.events=[]; renderHeader(); renderRight(); }
+    else if(m.type==="event"){ S.agents=m.agents||S.agents; if(m.event){ S.events.push(m.event); if(S.events.length>500) S.events.shift(); } renderHeader(); renderRight(); }
+    else if(m.type==="board"){ S.boards[m.project]=m.board; renderRight(); }
     else if(m.type==="chat"){
       if(m.sub==="delta"||m.sub==="delta_stop"){ if(S.sel&&S.sel.path===m.project) streamLive(m); return; }
       (S.chat[m.project]=S.chat[m.project]||[]).push(m);
@@ -344,7 +367,7 @@ function renderProjects(){
         p.hasClaude? el("span",{class:"tag ok"},icon("bolt"),p.skills+" skills · "+p.agents+" agents") : el("span",{class:"tag"},"no .claude"),
         el("span",{class:"tag"},ago(p.mtime))),
       trash);
-    card.addEventListener("click",function(){ S.sel=p; renderProjects(); renderChat(); });
+    card.addEventListener("click",function(){ S.sel=p; renderProjects(); renderChat(); renderRight(); });
     list.appendChild(card);
   });
   root.appendChild(list);
@@ -374,9 +397,11 @@ function msgNode(m){
     return el("div",{class:"row msg-asst"+(isSub?" sub":"")},el("span",{class:"avatar sm"+(isSub?" sub":"")},icon("bot")),col);
   }
   if(m.sub==="thinking") return el("div",{class:"think"},"💭 "+m.text);
-  if(m.sub==="tool"){ var ag=AGENT_TOOLS[m.tool]; var inp=m.input&&(m.input.subagent_type||m.input.description||m.input.command||m.input.file_path||m.input.pattern||m.input.prompt||m.input);
-    return el("div",{class:"tool"+(ag?" agent":"")+(isSub?" sub":"")},el("span",{class:"ti"},icon(ag?"users":"bolt")),
-      el("span",{class:"tn"},ag?("delegate → "+short(m.input&&m.input.subagent_type||"agent",28)):m.tool),el("span",{class:"ta mono"},short(inp,56))); }
+  if(m.sub==="tool"){ var ag=AGENT_TOOLS[m.tool]; var mis=/^mcp__mission__/.test(m.tool||"");
+    var inp=m.input&&(m.input.subagent_type||m.input.title||m.input.surface||m.input.text||m.input.description||m.input.command||m.input.file_path||m.input.pattern||m.input.prompt||m.input);
+    var label=ag?("delegate → "+short(m.input&&m.input.subagent_type||"agent",28)):mis?("📋 "+m.tool.replace("mcp__mission__mission_","").replace(/_/g," ")):m.tool;
+    return el("div",{class:"tool"+(ag?" agent":"")+(isSub?" sub":"")},el("span",{class:"ti"},icon(ag?"users":mis?"activity":"bolt")),
+      el("span",{class:"tn"},label),el("span",{class:"ta mono"},short(inp,56))); }
   if(m.sub==="system") return el("div",{class:"think",style:"color:var(--warn);border-color:rgba(251,191,36,.3)"},"⚠ "+m.text);
   if(m.sub==="result") return el("div",{class:"result"},icon("bolt"),"turn done · $"+Number(m.cost||0).toFixed(4)+" · "+(m.numTurns||0)+" turns");
   return null;
@@ -430,8 +455,8 @@ function agentCard(a,child){
       a.isRoot?el("span",{class:"role"},"main"):el("span",{class:"role"},"subagent")),
     el("div",{class:"mt"},el("span",{},icon("bolt"),(a.toolCalls||0)+" tools"),a.lastTool?el("span",{},a.lastTool):null,a.lastTs?el("span",{},ago(a.lastTs)):null));
 }
-function renderFleet(){
-  var col=document.getElementById("fleet"); clr(col); var ags=S.agents;
+function renderFleet(col){
+  var ags=S.agents;
   col.appendChild(el("div",{class:"sec"},icon("users"),"Fleet"));
   if(!ags.length) col.appendChild(el("div",{class:"empty"},icon("bot"),el("div",{},"Chưa có agent. Gửi một câu hỏi để Claude Code bắt đầu làm việc.")));
   var roots=ags.filter(function(a){ return !a.parentId||!ags.some(function(x){return x.id===a.parentId;}); });
@@ -459,11 +484,70 @@ function renderFleet(){
   });
 }
 
-function renderAll(){ renderHeader(); renderProjects(); renderChat(); renderFleet(); }
+/* ---------- mission board ---------- */
+function timerow(ts){ return el("span",{class:"s",style:"color:var(--faint);font-size:10px"},ago(ts)); }
+function renderBoard(col){
+  if(!S.sel){ col.appendChild(el("div",{class:"empty",style:"margin-top:20px"},icon("bolt"),el("div",{},"Chọn project để xem Mission Board."))); return; }
+  var b=S.boards[S.sel.path]||{goals:[],findings:[],coverage:[],hypotheses:[],notes:[]};
+  // goals
+  col.appendChild(el("div",{class:"sec"},icon("activity"),"Goals"));
+  if(!(b.goals&&b.goals.length)) col.appendChild(el("div",{class:"empty",style:"padding:12px"},"Agent sẽ đặt goal khi nhận nhiệm vụ (mission_set_goals)."));
+  (b.goals||[]).forEach(function(g){
+    col.appendChild(el("div",{class:"brow"},
+      el("span",{class:"dot "+(g.status!=="open"?"done":"run")}),
+      el("span",{class:"gtext"+(g.status!=="open"?" done":"")},g.text),
+      g.vulnClass?el("span",{class:"ochip"},g.vulnClass):null));
+  });
+  // findings
+  var fs=b.findings||[];
+  col.appendChild(el("div",{class:"sec mt"},icon("bolt"),"Findings",el("span",{class:"tbadge",style:"background:var(--surface)"},fs.length)));
+  if(!fs.length) col.appendChild(el("div",{class:"empty",style:"padding:12px"},"Chưa có finding nào được ghi."));
+  fs.forEach(function(f){
+    col.appendChild(el("div",{class:"bcard"},
+      el("div",{class:"t"},el("span",{class:"sev "+(f.severity||"info")},f.severity||"info"),f.title,
+        el("span",{class:"fstat "+(f.status==="verified"?"verified":"unverified")},f.status||"unverified")),
+      f.evidence?el("div",{class:"d"},short(f.evidence,220)):null));
+  });
+  // coverage
+  var cv=b.coverage||[];
+  col.appendChild(el("div",{class:"sec mt"},icon("users"),"Coverage",el("span",{class:"tbadge",style:"background:var(--surface)"},cv.length)));
+  if(!cv.length) col.appendChild(el("div",{class:"empty",style:"padding:12px"},"Chưa ghi vùng nào đã kiểm (kể cả kết quả âm)."));
+  cv.forEach(function(c){
+    col.appendChild(el("div",{class:"brow"},
+      el("span",{},c.surface+(c.area?" · "+c.area:"")),
+      el("span",{class:"ochip "+(c.outcome||"")},(c.outcome||"in_progress").replace(/_/g," "))));
+  });
+  // hypotheses
+  var hy=b.hypotheses||[];
+  if(hy.length){ col.appendChild(el("div",{class:"sec mt"},icon("link"),"Hypotheses"));
+    hy.forEach(function(h){ col.appendChild(el("div",{class:"brow"},
+      el("span",{class:"dot "+(h.status==="closed"?"done":"run")}),
+      el("span",{class:(h.status==="closed"?"gtext done":"")},h.text),
+      h.status==="closed"?el("span",{class:"ochip"},"closed"):null)); });
+  }
+  // notes
+  var nt=b.notes||[];
+  if(nt.length){ col.appendChild(el("div",{class:"sec mt"},icon("activity"),"Notes"));
+    nt.slice(0,10).forEach(function(n){ col.appendChild(el("div",{class:"ev"},
+      el("span",{class:"t mono"},new Date(n.ts).toLocaleTimeString().slice(0,8)),
+      el("span",{class:"a"},n.text))); });
+  }
+}
+function renderRight(){
+  var host=document.getElementById("right"); clr(host);
+  var fcount=(S.sel&&S.boards[S.sel.path]&&S.boards[S.sel.path].findings.length)||0;
+  var mk=function(key,label,ic,badge){ var t=el("div",{class:"rtab"+(S.rtab===key?" on":"")},icon(ic),label,badge?el("span",{class:"tbadge"},badge):null);
+    t.addEventListener("click",function(){ S.rtab=key; renderRight(); }); return t; };
+  host.appendChild(el("div",{class:"rtabs"},mk("fleet","Fleet","users"),mk("board","Mission Board","bolt",fcount||null)));
+  var content=el("div",{}); host.appendChild(content);
+  if(S.rtab==="board") renderBoard(content); else renderFleet(content);
+}
+
+function renderAll(){ renderHeader(); renderProjects(); renderChat(); renderRight(); }
 
 /* ---------- boot ---------- */
 renderAll(); loadProjects(); connect();
-setInterval(function(){ if(S.agents.length) renderFleet(); },5000); // refresh "age" labels
+setInterval(function(){ if(S.agents.length) renderRight(); },5000); // refresh "age" labels
 </script>
 </body>
 </html>

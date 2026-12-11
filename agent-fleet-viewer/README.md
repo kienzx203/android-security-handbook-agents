@@ -3,8 +3,9 @@
 A local **control plane for Claude Code**. One browser window lets you:
 
 - **Projects** — browse / create / soft-delete project folders under a root directory.
-- **Chat** — talk to Claude Code *in a chosen project*, right in the browser (multi-turn), driven by the **Claude Agent SDK**.
-- **Fleet** — watch the live agent tree (main → subagents) and tool/event timeline, built straight from the chat stream (and, optionally, from Claude Code hooks for external sessions).
+- **Chat** — talk to Claude Code *in a chosen project*, right in the browser (multi-turn), driven by the **Claude Agent SDK**. Answers stream token-by-token and render as markdown.
+- **Fleet** — watch the live agent tree (main → subagents), **handoffs** (delegation edges), and a tool/event timeline, built straight from the chat stream (and, optionally, from Claude Code hooks for external sessions).
+- **Mission Board** — a shared *blackboard* (goals · findings · coverage · hypotheses · notes) that the main agent **and its subagents** read/write through in-process MCP tools, so they coordinate through shared state instead of ad-hoc messages (the ScopeWeaver/ARTEX pattern). Right panel → **Mission Board** tab.
 
 ```
                          ┌─────────── browser (React, 3-pane) ───────────┐
@@ -58,6 +59,26 @@ AFV_PERMISSION_MODE=acceptEdits npm start   # default | acceptEdits | plan | byp
 ```
 (`bypassPermissions` refuses to run as root/sudo; run the server as a normal user.)
 
+## Mission Board (shared blackboard)
+Instead of agents messaging each other, they coordinate through one **per-project board** — the
+lightweight version of ScopeWeaver/ARTEX's exploration graph. `chat.js` attaches an in-process
+**MCP server `mission`** (SDK `createSdkMcpServer`) to every session; its tools are auto-approved
+(`allowedTools: ["mcp__mission"]`) and its instructions nudge every agent to use it:
+
+| tool | purpose |
+|---|---|
+| `mission_set_goals` | set concrete deliverables at the start |
+| `mission_get_board` | read current goals/findings/coverage/hypotheses **before** working (avoid duplication) |
+| `mission_add_finding` / `mission_update_finding` | record/verify a finding (severity + evidence) |
+| `mission_record_coverage` | record what was examined, **including negatives** (`tested_safe`/`no_issue`) |
+| `mission_add_hypothesis` / `mission_close_hypothesis` | share/kill leads |
+| `mission_note` / `mission_prove_goal` | coordination note / close a goal |
+
+Because the server is session-scoped and bound to the project `cwd`, **the main agent and all its
+subagents write to the same board** — verified: a `Task`-spawned subagent's `mission_add_finding`
+lands on the shared board. Boards persist to `data/boards/<hash>.json` and stream to the UI live.
+`ash-orchestrator` is instructed to drive this board when the tools are present.
+
 ## Projects
 - Root directory is `AFV_PROJECTS_ROOT`, or set it live in the UI (persisted to `data/settings.json`).
 - **Create** makes a new folder (optionally scaffolds an empty `.claude/skills` + `.claude/agents`).
@@ -91,6 +112,7 @@ Notification, SubagentStart, SubagentStop, Stop, SessionEnd` as `async` (fire-an
 |---|---|
 | `GET /api/projects` · `POST /api/projects` · `DELETE /api/projects/:name` | list / create / trash projects |
 | `GET /api/settings` · `POST /api/settings` | get / set the projects root |
+| `GET /api/board?project=` · `POST /api/board/reset` | read / clear a project's Mission Board |
 | `POST /api/chat/send` · `/api/chat/interrupt` · `/api/chat/stop` | chat control (also over WS) |
 | `POST /ingest?event=<Name>` | hook sink (external sessions) |
 | `GET /api/state` · `GET /api/health` · `POST /api/reset` | snapshot / liveness / clear |

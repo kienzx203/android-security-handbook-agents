@@ -1,11 +1,59 @@
 // Chat sessions backed by the Claude Agent SDK. One long-lived query() per project folder,
 // driven by a streaming (async-generator) prompt so the browser can send many turns.
 // Maps SDK messages to chat events (bus) and feeds the fleet view (fleet.ingest).
-import { query } from "@anthropic-ai/claude-agent-sdk";
+import { query, createSdkMcpServer, tool } from "@anthropic-ai/claude-agent-sdk";
+import { z } from "zod";
 import { EventEmitter } from "node:events";
 import { execSync } from "node:child_process";
 import fs from "node:fs";
 import * as fleet from "./fleet.js";
+import * as board from "./board.js";
+
+// In-process MCP "mission" server — the shared blackboard tools. Bound to one project path so
+// every agent/subagent in that session coordinates through the same board.
+function missionServer(cwd) {
+  const ok = (o) => ({ content: [{ type: "text", text: typeof o === "string" ? o : JSON.stringify(o) }] });
+  return createSdkMcpServer({
+    name: "mission",
+    version: "1.0.0",
+    instructions:
+      "Shared Mission Board (blackboard) for coordinating ALL agents and subagents on this task. " +
+      "At the START call mission_set_goals with the concrete deliverables. Before deep work call " +
+      "mission_get_board to see goals/findings/coverage/hypotheses already recorded and AVOID DUPLICATE work. " +
+      "Record every confirmed issue with mission_add_finding (severity + evidence); record every area you " +
+      "examined with mission_record_coverage INCLUDING negative results (tested_safe/no_issue); share leads " +
+      "with mission_add_hypothesis and close dead ones. This board is shared across every agent on this project.",
+    tools: [
+      tool("mission_set_goals", "Set the task's concrete goals/deliverables (replaces existing).",
+        { goals: z.array(z.object({ text: z.string(), vuln_class: z.string().optional() })) },
+        async (a) => ok({ goals: board.setGoals(cwd, a.goals) })),
+      tool("mission_prove_goal", "Mark a goal done/closed by id or exact text.",
+        { id: z.string(), outcome: z.string().optional() },
+        async (a) => ok(board.proveGoal(cwd, a.id, a.outcome) || "not found")),
+      tool("mission_add_finding", "Record a confirmed finding on the shared board.",
+        { title: z.string(), severity: z.enum(["critical", "high", "medium", "low", "info"]).optional(), evidence: z.string().optional(), status: z.string().optional() },
+        async (a) => ok(board.addFinding(cwd, a))),
+      tool("mission_update_finding", "Update a finding's status/severity/evidence by id.",
+        { id: z.string(), status: z.string().optional(), severity: z.string().optional(), evidence: z.string().optional() },
+        async (a) => ok(board.updateFinding(cwd, a.id, a) || "not found")),
+      tool("mission_record_coverage", "Record which surface/area was examined and the outcome (include negatives).",
+        { surface: z.string(), area: z.string().optional(), outcome: z.enum(["in_progress", "tested_safe", "no_issue", "found", "ruled_out"]).optional(), note: z.string().optional() },
+        async (a) => ok(board.recordCoverage(cwd, a))),
+      tool("mission_add_hypothesis", "Record a lead/hypothesis for other agents to pick up.",
+        { text: z.string(), direction: z.string().optional() },
+        async (a) => ok(board.addHypothesis(cwd, a))),
+      tool("mission_close_hypothesis", "Close a hypothesis by id with a reason.",
+        { id: z.string(), reason: z.string().optional() },
+        async (a) => ok(board.closeHypothesis(cwd, a.id, a.reason) || "not found")),
+      tool("mission_note", "Append a short coordination note to the board.",
+        { text: z.string() },
+        async (a) => ok(board.note(cwd, a.text))),
+      tool("mission_get_board", "Read the current shared Mission Board (goals/findings/coverage/hypotheses/notes).",
+        {},
+        async () => ok(board.get(cwd))),
+    ],
+  });
+}
 
 export const bus = new EventEmitter();
 const AGENT_TOOLS = new Set(["Agent", "Task"]);
@@ -61,6 +109,8 @@ class ChatSession {
           permissionMode: process.env.AFV_PERMISSION_MODE || "bypassPermissions",
           includePartialMessages: true,
           settingSources: ["user", "project", "local"],
+          mcpServers: { mission: missionServer(this.cwd) },
+          allowedTools: ["mcp__mission"],
           ...(CLAUDE_BIN ? { pathToClaudeCodeExecutable: CLAUDE_BIN } : {}),
         },
       });
