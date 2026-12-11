@@ -837,7 +837,7 @@
       <button class="tb-search" id="tb-search" title="Search"><span class="ic" id="ic-search"></span><span class="tb-search-ph" id="tb-search-ph">Search…</span><kbd class="tb-kbd">Ctrl K</kbd></button>
       <span class="grow"></span>
       <span class="tb-conn" id="st-conn" title="connection"><span class="ic" id="ic-conn"></span></span>
-      <span class="tb-ver" id="tb-ver">Version · artex-26</span>
+      <span class="tb-ver" id="tb-ver">Version · artex-27</span>
       <button class="tb-ic" id="btn-theme" title="Theme"><span class="ic" id="ic-theme"></span></button>
       <button class="tb-ic" id="btn-reset" title="Reset"><span class="ic" id="ic-reset"></span></button>
       <span class="tb-account" id="tb-account" title="Operator"><span class="nu-av sm">OP</span></span>
@@ -863,7 +863,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-26";
+var AFV_BUILD="artex-27";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -935,7 +935,7 @@ var I18N={
 Object.assign(I18N.en,{
   "mtab.session":"Session","mtab.overview":"Overview","mtab.paths":"Exploration paths","mtab.findings":"Findings","mtab.coverage":"Pentest coverage",
   "eng.idle":"Idle","eng.exploring":"Exploring","eng.paused":"Paused","eng.done":"Completed","eng.stopped":"Stopped","eng.failed":"Failed",
-  "tl.search":"Search task name / description…","tl.allstatus":"All statuses","tl.col.name":"Task","tl.col.status":"Status","tl.col.findings":"Findings","tl.col.findings.t":"Critical / High / Medium / Low","tl.col.workers":"Workers","tl.col.tokens":"Token","tl.empty":"No tasks yet. Click “New task” at the top right to start.","tl.nomatch":"No matching tasks.","tl.back":"Back to tasks","tl.name.req":"Enter a task name.",
+  "tl.search":"Search task name / description…","tl.allstatus":"All statuses","tl.col.name":"Task","tl.col.status":"Status","tl.col.findings":"Findings","tl.col.findings.t":"Critical / High / Medium / Low","tl.col.workers":"Workers","tl.col.tokens":"Token","tl.empty":"No tasks yet. Click “New task” at the top right to start.","tl.nomatch":"No matching tasks.","tl.back":"Back to tasks","tl.name.req":"Enter a task name.","tl.col.actions":"Actions","tl.open":"Open task","tl.del":"Delete task","tl.del.body":"Delete task “{0}” — its mission, conversations and workspace are removed. This cannot be undone.","tl.deleted":"Task deleted",
   "se.sessions":"Sessions","se.tasktotal":"Task total","se.mainagent":"Main Agent","se.planner":"Planner","se.sysaudit":"System audit","se.workers":"Workers","se.new":"New",
   "se.main.title":"Main Agent · Session #1","se.planner.title":"Planner · Situation assessment","se.sys.title":"System events · LLM failover","se.interactive":"Interactive",
   "se.main.empty":"No conversation yet. Message the main Agent below to guide exploration or intervene in the workflow.","se.main.ph":"Message the main Agent; use @ to reference findings, assets, and more…",
@@ -970,7 +970,7 @@ Object.assign(I18N.en,{
 Object.assign(I18N.vi,{
   "mtab.session":"Phiên","mtab.overview":"Tổng quan","mtab.paths":"Đường khám phá","mtab.findings":"Lỗ hổng","mtab.coverage":"Độ phủ pentest",
   "eng.idle":"Nghỉ","eng.exploring":"Đang khám phá","eng.paused":"Tạm dừng","eng.done":"Hoàn tất","eng.stopped":"Đã dừng","eng.failed":"Thất bại",
-  "tl.search":"Tìm tên/ mô tả task…","tl.allstatus":"Tất cả trạng thái","tl.col.name":"Task","tl.col.status":"Trạng thái","tl.col.findings":"Lỗ hổng","tl.col.findings.t":"Critical / High / Medium / Low","tl.col.workers":"Workers","tl.col.tokens":"Token","tl.empty":"Chưa có task. Bấm “New task” góc phải để bắt đầu.","tl.nomatch":"Không có task khớp.","tl.back":"Về danh sách task","tl.name.req":"Nhập tên task.",
+  "tl.search":"Tìm tên/ mô tả task…","tl.allstatus":"Tất cả trạng thái","tl.col.name":"Task","tl.col.status":"Trạng thái","tl.col.findings":"Lỗ hổng","tl.col.findings.t":"Critical / High / Medium / Low","tl.col.workers":"Workers","tl.col.tokens":"Token","tl.empty":"Chưa có task. Bấm “New task” góc phải để bắt đầu.","tl.nomatch":"Không có task khớp.","tl.back":"Về danh sách task","tl.name.req":"Nhập tên task.","tl.col.actions":"Thao tác","tl.open":"Mở task","tl.del":"Xóa task","tl.del.body":"Xóa task “{0}” — mission, hội thoại và workspace sẽ bị xóa. Không thể hoàn tác.","tl.deleted":"Đã xóa task",
   "se.sessions":"Phiên","se.tasktotal":"Tổng task","se.mainagent":"Main Agent","se.planner":"Planner","se.sysaudit":"System audit","se.workers":"Workers","se.new":"Mới",
   "se.main.title":"Main Agent · Session #1","se.planner.title":"Planner · Đánh giá tình hình","se.sys.title":"Sự kiện hệ thống · LLM failover","se.interactive":"Tương tác",
   "se.main.empty":"Chưa có hội thoại. Nhắn cho main Agent bên dưới để định hướng khám phá hoặc can thiệp.","se.main.ph":"Nhắn cho main Agent; dùng @ để tham chiếu finding, asset…",
@@ -2019,6 +2019,15 @@ function renderTaskDetail(col,p){
   renderMissionBody();
 }
 function taskSev(g){ var sc={}; (g.nodes||[]).filter(function(n){return n.kind==="finding";}).forEach(function(f){ var s=(f.severity||"info").toLowerCase(); sc[s]=(sc[s]||0)+1; }); return sc; }
+function deleteTask(p){
+  confirmDialog({title:t("tl.del"),body:t("tl.del.body",p.name),confirmLabel:t("tl.del"),cancelLabel:t("dlg.cancel"),danger:true}).then(function(ok){ if(!ok) return;
+    api("/api/projects/"+encodeURIComponent(p.id||p.name),{method:"DELETE"}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); return; }
+      if(S.sel&&S.sel.path===p.path){ S.sel=null; S.taskView="list"; }
+      try{ delete S.missions[p.path]; delete S.mgraphs[p.path]; delete S.mlog[p.path]; }catch(e){}
+      toast(t("tl.deleted"),"ok"); loadProjects().then(function(){ if(S.page==="tasks") renderMission(); });
+    }).catch(function(){ toast("delete failed","err"); });
+  });
+}
 function renderTaskList(col){
   var root=el("div",{class:"u-page"});
   var q=(S.taskQ||"").toLowerCase(), filt=S.taskFilter||"";
@@ -2043,9 +2052,10 @@ function renderTaskList(col){
     el("th",{style:"width:120px",text:t("tl.col.status")}),
     el("th",{style:"width:130px",title:t("tl.col.findings.t"),text:t("tl.col.findings")}),
     el("th",{style:"width:88px;text-align:center",text:t("tl.col.workers")}),
-    el("th",{style:"width:150px",text:t("tl.col.tokens")}))));
+    el("th",{style:"width:150px",text:t("tl.col.tokens")}),
+    el("th",{style:"width:80px;text-align:right",text:t("tl.col.actions")}))));
   var tbody=el("tbody");
-  if(!rows.length) tbody.appendChild(el("tr",{},el("td",{colspan:"5"},el("div",{class:"u-empty",text:q||filt?t("tl.nomatch"):t("tl.empty")}))));
+  if(!rows.length) tbody.appendChild(el("tr",{},el("td",{colspan:"6"},el("div",{class:"u-empty",text:q||filt?t("tl.nomatch"):t("tl.empty")}))));
   rows.forEach(function(r){
     var ms=r.ms, c=(r.g.counts)||{}, sevc=taskSev(r.g), tk=ms.tokens||{};
     var runW=(ms.workers||[]).filter(function(w){return w.status==="running";}).length;
@@ -2059,7 +2069,10 @@ function renderTaskList(col){
       el("td",{},engineBadge(ms.state||"idle")),
       el("td",{},findCell),
       el("td",{style:"text-align:center"},runW?el("span",{class:"u-num",style:"font-weight:500",text:String(runW)}):el("span",{style:"color:var(--faint)",text:"0"})),
-      el("td",{},(tk.in||tk.out)?tokMeter(tk):el("span",{style:"color:var(--faint)",text:"—"}))));
+      el("td",{},(tk.in||tk.out)?tokMeter(tk):el("span",{style:"color:var(--faint)",text:"—"})),
+      el("td",{},el("div",{class:"u-row",style:"justify-content:flex-end;gap:1px"},
+        el("button",{class:"u-ic sm",title:t("tl.open"),onclick:function(ev){ ev.stopPropagation(); S.sel=r.p; S.taskView="detail"; renderMission(); }},icon("search")),
+        el("button",{class:"u-ic sm del",title:t("tl.del"),onclick:function(ev){ ev.stopPropagation(); deleteTask(r.p); }},icon("trash"))))));
   });
   tb.appendChild(tbody);
   root.appendChild(el("div",{class:"u-tablewrap"},tb));

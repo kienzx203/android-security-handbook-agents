@@ -50,6 +50,7 @@ const wrap = (fn) => async (req, res) => { try { res.json(await fn(req)); } catc
 app.get("/api/projects", wrap(() => projects.list()));
 app.post("/api/projects", wrap((req) => { const p = projects.create(req.body?.name, { withClaude: !!req.body?.withClaude }); library.applyTo(p.path); return p; }));
 app.delete("/api/projects/:name", wrap((req) => {
+  try { engine.stopMission(projects.resolveProjectPath(req.params.name)); } catch {}
   try { for (const c of conversations.list(req.params.name)) { try { chat.stop(c.id); } catch {} } conversations.removeByProject(req.params.name); } catch {}
   return projects.remove(req.params.name);
 }));
