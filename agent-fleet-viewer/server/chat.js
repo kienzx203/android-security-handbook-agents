@@ -59,7 +59,7 @@ class ChatSession {
         options: {
           cwd: this.cwd,
           permissionMode: process.env.AFV_PERMISSION_MODE || "bypassPermissions",
-          includePartialMessages: false,
+          includePartialMessages: true,
           settingSources: ["user", "project", "local"],
           ...(CLAUDE_BIN ? { pathToClaudeCodeExecutable: CLAUDE_BIN } : {}),
         },
@@ -85,7 +85,13 @@ class ChatSession {
     if (m.type === "assistant") {
       const agentId = m.agent_id || null;
       for (const b of (m.message?.content || [])) {
-        if (b.type === "text" && b.text) this.emit({ sub: "assistant", text: b.text, agentId });
+        if (b.type === "text" && b.text) {
+          // Main-thread text is streamed live via `delta`; emit the full block as replayOnly
+          // (stored for history/reconnect, ignored by already-streaming clients). Subagent text
+          // isn't streamed, so render it in full.
+          if (agentId) this.emit({ sub: "assistant", text: b.text, agentId });
+          else this.emit({ sub: "assistant", text: b.text, replayOnly: true });
+        }
         if (b.type === "thinking" && b.thinking) this.emit({ sub: "thinking", text: b.thinking, agentId });
         if (b.type === "tool_use") {
           fleet.ingest({ session_id: this.sdkSessionId, agent_id: agentId || undefined, tool_name: b.name, tool_use_id: b.id },
@@ -121,6 +127,14 @@ class ChatSession {
           }
         }
       }
+      return;
+    }
+    if (m.type === "stream_event") {
+      const ev = m.event;
+      if (ev && ev.type === "content_block_delta" && ev.delta && ev.delta.type === "text_delta" && ev.delta.text)
+        this.emit({ sub: "delta", text: ev.delta.text });
+      else if (ev && ev.type === "content_block_stop")
+        this.emit({ sub: "delta_stop" });
       return;
     }
     if (m.type === "result") {

@@ -58,7 +58,13 @@ function broadcast(msg) {
   for (const c of wss.clients) if (c.readyState === 1) c.send(data);
 }
 fleet.bus.on("fleet", broadcast);
-chat.bus.on("event", (m) => { chatLog.push(m); if (chatLog.length > CHATLOG_MAX) chatLog.shift(); broadcast(m); });
+chat.bus.on("event", (m) => {
+  // delta/delta_stop are live-only streaming frames — don't persist them (history keeps the
+  // full replayOnly assistant message instead).
+  const ephemeral = m.type === "chat" && (m.sub === "delta" || m.sub === "delta_stop");
+  if (!ephemeral) { chatLog.push(m); if (chatLog.length > CHATLOG_MAX) chatLog.shift(); }
+  broadcast(m);
+});
 
 wss.on("connection", (ws) => {
   ws.send(JSON.stringify({ ...fleet.snapshot(), chatLog }));

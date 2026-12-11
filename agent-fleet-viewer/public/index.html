@@ -139,6 +139,21 @@
     background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 4px 14px var(--glow);transition:.15s;}
   .sendbtn:hover{filter:brightness(1.1);transform:translateY(-1px);}
 
+  /* markdown inside bubbles */
+  .bub p{margin:0 0 9px;} .bub p:last-child{margin-bottom:0;}
+  .bub .mdh{font-weight:700;margin:12px 0 6px;line-height:1.3;}
+  .bub .mdh:first-child{margin-top:0;}
+  .bub .mdh.h1{font-size:16.5px;} .bub .mdh.h2{font-size:14.5px;color:#dbe4ff;} .bub .mdh.h3{font-size:13.5px;color:var(--acc2);}
+  .bub code{background:#070c16;border:1px solid var(--border);border-radius:5px;padding:1px 5px;font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace;}
+  .bub pre{background:#060a12;border:1px solid var(--border);border-radius:10px;padding:11px 13px;overflow:auto;margin:9px 0;}
+  .bub pre code{background:none;border:none;padding:0;font-size:12.5px;line-height:1.5;}
+  .bub ul,.bub ol{margin:6px 0;padding-left:20px;} .bub li{margin:3px 0;}
+  .bub table{border-collapse:collapse;margin:9px 0;width:100%;font-size:12.5px;}
+  .bub th,.bub td{border:1px solid var(--border);padding:5px 10px;text-align:left;vertical-align:top;}
+  .bub th{background:var(--surface2);font-weight:650;color:#cfd8ef;}
+  .bub a{color:var(--acc2);text-decoration:none;} .bub a:hover{text-decoration:underline;}
+  .bub strong{color:#f0f4ff;}
+
   /* fleet */
   .acard{position:relative;border:1px solid var(--border);border-radius:11px;padding:9px 11px;margin-bottom:8px;background:var(--surface);transition:.15s;}
   .acard:hover{border-color:var(--border2);}
@@ -223,6 +238,32 @@ function ago(t){ if(!t) return ""; var s=Math.max(0,(Date.now()-t)/1000); return
 function clr(n){ while(n.firstChild) n.removeChild(n.firstChild); }
 var AGENT_TOOLS={Agent:1,Task:1};
 
+/* ---------- tiny safe markdown ---------- */
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function mdInline(s){ return s
+  .replace(/`([^`]+)`/g,'<code>$1</code>')
+  .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+  .replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>')
+  .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>'); }
+function cells(ln){ var a=ln.split("|").map(function(c){return c.trim();}); if(a.length&&a[0]==="")a.shift(); if(a.length&&a[a.length-1]==="")a.pop(); return a; }
+function md(src){
+  var L=esc(src).split("\n"), out=[], i=0, bl=/^(#{1,6}\s|```|\s*[-*]\s+|\s*\d+\.\s+)/;
+  while(i<L.length){ var ln=L[i];
+    if(/^```/.test(ln)){ var b=[]; i++; while(i<L.length&&!/^```/.test(L[i])){ b.push(L[i]); i++; } i++; out.push("<pre><code>"+b.join("\n")+"</code></pre>"); continue; }
+    if(/\|/.test(ln)&&i+1<L.length&&/^\s*\|?[\s:\-|]+\|?\s*$/.test(L[i+1])&&/-/.test(L[i+1])){
+      var h=cells(ln); i+=2; var rows=[]; while(i<L.length&&/\|/.test(L[i])){ rows.push(cells(L[i])); i++; }
+      out.push("<table><tr>"+h.map(function(c){return "<th>"+mdInline(c)+"</th>";}).join("")+"</tr>"+
+        rows.map(function(r){return "<tr>"+r.map(function(c){return "<td>"+mdInline(c)+"</td>";}).join("")+"</tr>";}).join("")+"</table>"); continue; }
+    var hd=ln.match(/^(#{1,6})\s+(.*)$/); if(hd){ out.push('<div class="mdh h'+Math.min(3,hd[1].length)+'">'+mdInline(hd[2])+"</div>"); i++; continue; }
+    if(/^\s*[-*]\s+/.test(ln)){ var it=[]; while(i<L.length&&/^\s*[-*]\s+/.test(L[i])){ it.push("<li>"+mdInline(L[i].replace(/^\s*[-*]\s+/,""))+"</li>"); i++; } out.push("<ul>"+it.join("")+"</ul>"); continue; }
+    if(/^\s*\d+\.\s+/.test(ln)){ var oi=[]; while(i<L.length&&/^\s*\d+\.\s+/.test(L[i])){ oi.push("<li>"+mdInline(L[i].replace(/^\s*\d+\.\s+/,""))+"</li>"); i++; } out.push("<ol>"+oi.join("")+"</ol>"); continue; }
+    if(/^\s*$/.test(ln)){ i++; continue; }
+    var pa=[ln]; i++; while(i<L.length&&!/^\s*$/.test(L[i])&&!bl.test(L[i])&&!/\|/.test(L[i])){ pa.push(L[i]); i++; }
+    out.push("<p>"+mdInline(pa.join("<br>"))+"</p>");
+  }
+  return out.join("");
+}
+
 /* ---------- state ---------- */
 var S={ conn:"connecting", agents:[], events:[], chat:{}, sess:{}, sel:null, projects:null };
 var ws=null;
@@ -250,7 +291,14 @@ function connect(){
       renderAll();
     } else if(m.type==="reset"){ S.agents=[]; S.events=[]; renderHeader(); renderFleet(); }
     else if(m.type==="event"){ S.agents=m.agents||S.agents; if(m.event){ S.events.push(m.event); if(S.events.length>500) S.events.shift(); } renderHeader(); renderFleet(); }
-    else if(m.type==="chat"){ (S.chat[m.project]=S.chat[m.project]||[]).push(m); if(S.sel&&S.sel.path===m.project) appendMsg(m); }
+    else if(m.type==="chat"){
+      if(m.sub==="delta"||m.sub==="delta_stop"){ if(S.sel&&S.sel.path===m.project) streamLive(m); return; }
+      (S.chat[m.project]=S.chat[m.project]||[]).push(m);
+      if(S.sel&&S.sel.path===m.project){
+        if(m.sub==="assistant"&&m.replayOnly){ if(liveBubble){ liveBubble.innerHTML=md(m.text); liveBubble=null; } else appendMsg(m); }
+        else appendMsg(m);
+      }
+    }
     else if(m.type==="session"){ S.sess[m.project]=Object.assign(S.sess[m.project]||{},m); if(S.sel&&S.sel.path===m.project){ renderChatHead(); updateWorking(); } }
   };
 }
@@ -303,12 +351,26 @@ function renderProjects(){
 }
 
 /* ---------- chat ---------- */
-var chatBody=null, working=null;
+var chatBody=null, working=null, liveBubble=null, emptyHint=null;
+function dropHint(){ if(emptyHint&&emptyHint.parentNode){ emptyHint.parentNode.removeChild(emptyHint); } emptyHint=null; }
+function streamLive(m){
+  if(!chatBody) return;
+  if(m.sub==="delta_stop"){ liveBubble=null; return; }
+  dropHint(); setWorking(false);
+  if(!liveBubble){
+    var bub=el("div",{class:"bub"});
+    var row=el("div",{class:"row msg-asst"},el("span",{class:"avatar sm"},icon("bot")),el("div",{},bub));
+    if(working) chatBody.insertBefore(row,working); else chatBody.appendChild(row);
+    liveBubble=bub;
+  }
+  liveBubble.appendChild(document.createTextNode(m.text));
+  chatBody.scrollTop=chatBody.scrollHeight;
+}
 function msgNode(m){
   var isSub=!!m.agentId;
   if(m.sub==="user") return el("div",{class:"msg-user"},el("div",{class:"bub"},m.text));
   if(m.sub==="assistant"){
-    var col=el("div",{},isSub?el("div",{class:"who"},icon("bot"),m.agentId):null,el("div",{class:"bub"},m.text));
+    var col=el("div",{},isSub?el("div",{class:"who"},icon("bot"),m.agentId):null,el("div",{class:"bub",html:md(m.text)}));
     return el("div",{class:"row msg-asst"+(isSub?" sub":"")},el("span",{class:"avatar sm"+(isSub?" sub":"")},icon("bot")),col);
   }
   if(m.sub==="thinking") return el("div",{class:"think"},"💭 "+m.text);
@@ -319,7 +381,13 @@ function msgNode(m){
   if(m.sub==="result") return el("div",{class:"result"},icon("bolt"),"turn done · $"+Number(m.cost||0).toFixed(4)+" · "+(m.numTurns||0)+" turns");
   return null;
 }
-function appendMsg(m){ if(!chatBody) return; var n=msgNode(m); if(n){ if(working) chatBody.insertBefore(n,working); else chatBody.appendChild(n); if(m.sub==="result") setWorking(false); else if(m.sub==="user") setWorking(true); chatBody.scrollTop=chatBody.scrollHeight; } }
+function appendMsg(m){ if(!chatBody) return; dropHint();
+  if(m.sub==="user"||m.sub==="tool"||m.sub==="result") liveBubble=null;
+  var n=msgNode(m); if(!n) return;
+  if(working) chatBody.insertBefore(n,working); else chatBody.appendChild(n);
+  if(m.sub==="result") setWorking(false); else if(m.sub==="user") setWorking(true);
+  chatBody.scrollTop=chatBody.scrollHeight;
+}
 function setWorking(on){ if(!working) return; working.style.display=on?"inline-flex":"none"; if(on) chatBody.scrollTop=chatBody.scrollHeight; }
 function updateWorking(){ if(!working||!S.sel) return; var st=(S.sess[S.sel.path]||{}).status; setWorking(st==="running"); }
 function renderChatHead(){
@@ -339,9 +407,9 @@ function renderChat(){
     el("span",{class:"spill"},el("span",{class:"dot "+(st==="error"?"err":st==="running"?"run":"done")}),el("span",{class:"lbl",text:st}),el("span",{class:"mdl",text:se.model?" · "+se.model:""})),
     el("button",{class:"iconbtn",title:"interrupt",onclick:function(){ sendWS({cmd:"chat.interrupt",project:p.name}); }},icon("pause")),
     el("button",{class:"iconbtn",title:"stop session",onclick:function(){ sendWS({cmd:"chat.stop",project:p.name}); }},icon("stop")));
-  chatBody=el("div",{class:"cbody"});
+  chatBody=el("div",{class:"cbody"}); liveBubble=null; emptyHint=null;
   var hist=S.chat[p.path]||[];
-  if(!hist.length) chatBody.appendChild(el("div",{class:"empty"},icon("send"),el("div",{},"Gửi tin nhắn đầu tiên. Claude Code chạy trong thư mục này.")));
+  if(!hist.length){ emptyHint=el("div",{class:"empty"},icon("send"),el("div",{},"Gửi tin nhắn đầu tiên. Claude Code chạy trong thư mục này.")); chatBody.appendChild(emptyHint); }
   hist.forEach(function(m){ var n=msgNode(m); if(n) chatBody.appendChild(n); });
   working=el("div",{class:"working",style:"display:none"},el("i"),el("i"),el("i"));
   chatBody.appendChild(working);
