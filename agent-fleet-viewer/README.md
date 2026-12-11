@@ -25,15 +25,21 @@ npm start                       # serves http://127.0.0.1:4317  (set AFV_PORT to
 Open **http://127.0.0.1:4317** in a browser.
 
 ### Wire up the hooks (one time)
-Write the hook config into your Claude Code settings (user scope = all projects):
 
+**Linux / macOS / WSL Claude Code** (hook runs `node forward.js`):
 ```bash
-node scripts/print-hooks-config.js --merge ~/.claude/settings.json
+node scripts/print-hooks-config.js --merge ~/.claude/settings.json   # or `npm run hooks:print`
 ```
-Or print it and paste manually:
+
+**Windows Claude Code** (hook runs built-in `curl.exe` — no Node-on-PATH needed). Run from WSL
+editing the Windows file, or from Windows Node:
 ```bash
-npm run hooks:print
+# from WSL, targeting the Windows user settings:
+node scripts/merge-hooks-windows.js --settings /mnt/c/Users/<you>/.claude/settings.json
 ```
+This writes `curl.exe … POST /ingest?event=<E>` hooks (async, fire-and-forget) and a `.bak`.
+The viewer server can run in WSL or on Windows; Windows reaches a WSL server at `127.0.0.1`
+via WSL2 localhost forwarding.
 Then start Claude Code normally (or `claude --agent ash-orchestrator`) and ask a multi-expert
 question — agents and events appear live.
 
