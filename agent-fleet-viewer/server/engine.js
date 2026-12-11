@@ -13,6 +13,7 @@ import { execSync } from "node:child_process";
 import fs from "node:fs";
 import * as G from "./graph.js";
 import * as fleet from "./fleet.js";
+import * as brains from "./brains.js";
 
 export const bus = new EventEmitter();
 const missions = new Map(); // projectPath -> Mission
@@ -106,6 +107,7 @@ class Mission {
     this.maxIntents = opts.maxIntents || DEFAULTS.maxIntents;
     this.maxWorkerRuns = opts.maxWorkerRuns || DEFAULTS.maxWorkerRuns;
     this.task = opts.task || "";
+    this.mission = opts.mission || "pentest"; // selects which Mission Brain the planner/worker use
     this.state = "idle"; this.paused = false; this.plannerDone = false; this.plannerBusy = false;
     this.plannerRuns = 0; this.workerRuns = 0; this.workerSeq = 0;
     this.active = new Map(); // workerId -> {intentId, title, status, sessionId}
@@ -116,7 +118,7 @@ class Mission {
   log(text, level) { const e = { t: Date.now(), text, level: level || "info" }; this.sys.push(e); if (this.sys.length > 200) this.sys.shift(); this.emit({ type: "system", text, level: e.level }); }
   snap() {
     return {
-      project: this.project, state: this.state, paused: this.paused, cap: this.cap,
+      project: this.project, state: this.state, paused: this.paused, cap: this.cap, mission: this.mission,
       plannerModel: this.plannerModel, workerModel: this.workerModel, effort: this.effort,
       plannerBusy: this.plannerBusy, plannerDone: this.plannerDone,
       plannerRuns: this.plannerRuns, workerRuns: this.workerRuns,
@@ -159,10 +161,11 @@ class Mission {
     this.emit({ type: "planner", sub: "start" });
     this.push();
     const prompt =
-      "Task:\n" + this.task + "\n\n" +
-      "You are the planner. Call plan_get_board first. Set goals if not set. Then queue the next concrete, " +
-      "parallelisable units of work with plan_add_intent (aim for " + Math.min(this.cap * 2, 8) + " at a time; avoid " +
-      "duplicating existing open/done intents). If goals are covered and no leads remain, call plan_finish. Be concise.";
+      brains.effectiveBrain(this.mission, "planner") + "\n\n" +
+      "--- Mission task ---\n" + this.task + "\n\n" +
+      "Call plan_get_board first. Set goals if not set. Then queue the next concrete, parallelisable units of work " +
+      "with plan_add_intent (aim for " + Math.min(this.cap * 2, 8) + " at a time; avoid duplicating existing open/done " +
+      "intents). If goals are covered and no leads remain, call plan_finish. Be concise.";
     try {
       const r = await runAgent({
         project: this.project, cwd: this.cwd, prompt, model: this.plannerModel, effort: this.effort, mcp: plannerServer(this.project),
@@ -210,9 +213,10 @@ class Mission {
     this.push();
     const hb = setInterval(() => G.heartbeat(this.project, intent.id, id, token), 30_000);
     const prompt =
+      brains.effectiveBrain(this.mission, "worker") + "\n\n" +
       "You are worker " + id + ". Your assigned intent:\n\n" + intent.title +
       (intent.body ? "\n\n" + intent.body : "") +
-      "\n\nMission task for context:\n" + this.task +
+      "\n\n--- Mission task (context) ---\n" + this.task +
       "\n\nDo the work, then record results with the work_* tools (findings with severity+evidence, coverage " +
       "including negatives, hints for leads). Then stop.";
     runAgent({
@@ -268,7 +272,7 @@ class Mission {
 export function startMission(project, cwd, opts) {
   let m = missions.get(project);
   if (!m) { m = new Mission(project, cwd, opts || {}); missions.set(project, m); }
-  else { Object.assign(m, { cap: opts?.cap || m.cap, workerModel: opts?.model || m.workerModel, plannerModel: opts?.plannerModel || m.plannerModel, effort: opts?.effort ?? m.effort, task: opts?.task || m.task }); }
+  else { Object.assign(m, { cap: opts?.cap || m.cap, workerModel: opts?.model || m.workerModel, plannerModel: opts?.plannerModel || m.plannerModel, effort: opts?.effort ?? m.effort, task: opts?.task || m.task, mission: opts?.mission || m.mission }); }
   m.start();
   return m.snap();
 }

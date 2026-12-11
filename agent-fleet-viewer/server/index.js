@@ -15,6 +15,7 @@ import * as board from "./board.js";
 import * as engine from "./engine.js";
 import * as graph from "./graph.js";
 import * as library from "./library.js";
+import * as brains from "./brains.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.AFV_PORT ? Number(process.env.AFV_PORT) : 4317;
@@ -57,6 +58,10 @@ app.delete("/api/library/skill/:id", wrap((req) => { const r = library.removeSki
 app.delete("/api/library/agent/:id", wrap((req) => { const r = library.removeAgent(req.params.id); syncLibraryToAll(); return r; }));
 app.get("/api/library/sources", wrap(() => library.scanSources()));
 app.post("/api/library/import", wrap((req) => { const r = library.importItems(req.body || {}); syncLibraryToAll(); return r; }));
+
+// mission brains (editable system prompts per mission/role)
+app.get("/api/brains", wrap(() => brains.list()));
+app.put("/api/brains/:mission/:role", wrap((req) => brains.setBrain(req.params.mission, req.params.role, req.body?.body ?? "")));
 
 // mission board
 app.get("/api/board", wrap((req) => board.get(projects.resolveProjectPath(req.query.project))));
