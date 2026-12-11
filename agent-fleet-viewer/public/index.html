@@ -445,6 +445,7 @@
   .fnd-tm{font-size:11px;color:var(--muted);flex:none;}
   .fnd-exp{background:color-mix(in srgb,var(--elev) 35%,transparent);padding:10px 14px 14px 40px;border-bottom:1px solid var(--border);} .fnd-exp-l{font-size:11px;font-weight:500;color:var(--muted);margin-bottom:6px;}
   .fnd-pre{border:1px solid var(--border);background:var(--bg);border-radius:8px;padding:10px;font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap;word-break:break-word;margin:0;max-height:300px;overflow:auto;}
+  .fp-stats{display:grid;gap:12px;grid-template-columns:repeat(2,1fr);} @media(min-width:640px){.fp-stats{grid-template-columns:repeat(3,1fr);}} @media(min-width:1024px){.fp-stats{grid-template-columns:repeat(6,1fr);}}
   .lane-g:first-child{margin-top:2px;} .lane-g svg{width:13px;height:13px;}
   .lane{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:9px;border:1px solid transparent;cursor:pointer;font-size:12.5px;margin-bottom:3px;transition:.12s ease;}
   .lane:hover{background:var(--elev);}
@@ -773,7 +774,8 @@
   .mtabs-row{flex:none;padding:10px 18px;border-bottom:1px solid var(--border);overflow-x:auto;}
   .m-detail-hd{flex:none;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px;padding:10px 18px 0;background:var(--bg);}
   .m-ctl{display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
-  .m-ti{font-size:14px;font-weight:600;max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-0.01em;}
+  .m-ti{font-size:14px;font-weight:600;max-width:34ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-0.01em;}
+  .m-id{font-family:ui-monospace,monospace;font-size:11px;background:var(--elev);color:var(--muted);border-radius:5px;padding:2px 7px;flex:none;}
   .m-goal{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .m-detail-hd .mtabs-row{padding:6px 0 0;border-bottom:none;}
   .u-idchip{font-family:ui-monospace,monospace;font-size:10px;background:var(--elev);color:var(--muted);border-radius:4px;padding:1px 5px;flex:none;font-variant-numeric:tabular-nums;}
@@ -817,7 +819,7 @@
       <button class="tb-search" id="tb-search" title="Search"><span class="ic" id="ic-search"></span><span class="tb-search-ph" id="tb-search-ph">Search…</span><kbd class="tb-kbd">Ctrl K</kbd></button>
       <span class="grow"></span>
       <span class="tb-conn" id="st-conn" title="connection"><span class="ic" id="ic-conn"></span></span>
-      <span class="tb-ver" id="tb-ver">Version · artex-22</span>
+      <span class="tb-ver" id="tb-ver">Version · artex-23</span>
       <button class="tb-ic" id="btn-theme" title="Theme"><span class="ic" id="ic-theme"></span></button>
       <button class="tb-ic" id="btn-reset" title="Reset"><span class="ic" id="ic-reset"></span></button>
       <span class="tb-account" id="tb-account" title="Operator"><span class="nu-av sm">OP</span></span>
@@ -843,7 +845,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-22";
+var AFV_BUILD="artex-23";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -915,11 +917,13 @@ var I18N={
 Object.assign(I18N.en,{
   "mtab.session":"Session","mtab.overview":"Overview","mtab.paths":"Exploration paths","mtab.findings":"Findings","mtab.coverage":"Pentest coverage",
   "eng.idle":"Idle","eng.exploring":"Exploring","eng.paused":"Paused","eng.done":"Completed","eng.stopped":"Stopped","eng.failed":"Failed",
+  "tl.search":"Search task name / description…","tl.allstatus":"All statuses","tl.col.name":"Task","tl.col.status":"Status","tl.col.findings":"Findings","tl.col.findings.t":"Critical / High / Medium / Low","tl.col.workers":"Workers","tl.col.tokens":"Token","tl.empty":"No tasks yet. Click “New task” at the top right to start.","tl.nomatch":"No matching tasks.","tl.back":"Back to tasks","tl.name.req":"Enter a task name.",
   "se.sessions":"Sessions","se.tasktotal":"Task total","se.mainagent":"Main Agent","se.planner":"Planner","se.sysaudit":"System audit","se.workers":"Workers","se.new":"New",
   "se.main.title":"Main Agent · Session #1","se.planner.title":"Planner · Situation assessment","se.sys.title":"System events · LLM failover","se.interactive":"Interactive",
   "se.main.empty":"No conversation yet. Message the main Agent below to guide exploration or intervene in the workflow.","se.main.ph":"Message the main Agent; use @ to reference findings, assets, and more…",
   "ov.summary":"Task","ov.goal":"Objective","ov.desc":"Description","ov.status":"Status","ov.engine":"Engine","ov.progress":"Target progress","ov.findings":"Findings","ov.coverage":"Coverage","ov.workers":"Workers","ov.tokens":"Token usage","ov.nogoal":"No objective set.","ov.none":"—",
-  "fnd.vuln":"Vulnerability","fnd.discovered":"Discovered at","fnd.status.open":"Open","fnd.status.resolved":"Resolved","fnd.verified":"Verified","fnd.uncat":"Uncategorized","fnd.evidence":"Evidence / PoC",
+  "fnd.vuln":"Vulnerability","fnd.discovered":"Time","fnd.sev":"Severity","fnd.task":"Task","fnd.status":"Status","fnd.status.open":"Open","fnd.status.resolved":"Resolved","fnd.verified":"Verified","fnd.uncat":"Uncategorized","fnd.evidence":"Evidence / PoC",
+  "fp.total":"Total findings","fp.open":"Open","fp.search":"Search vulnerability content","fp.allsev":"All","fp.alltask":"All tasks","fp.sort.sev":"By severity","fp.sort.time":"By time","fp.nomatch":"No matching findings.",
   "lane.main":"Main Agent","lane.planner":"Planner","lane.worker":"Worker","lane.workers":"Workers","lane.system":"System",
   "st.idle":"Idle","st.running":"Running","st.paused":"Paused","st.done":"Completed","st.stopped":"Stopped","st.failed":"Failed","st.live":"Live",
   "btn.create":"Create","btn.creating":"Creating","btn.newtask":"New task","btn.pause":"Pause","btn.resume":"Resume","btn.stop":"Stop","btn.cancel":"Cancel",
@@ -948,11 +952,13 @@ Object.assign(I18N.en,{
 Object.assign(I18N.vi,{
   "mtab.session":"Phiên","mtab.overview":"Tổng quan","mtab.paths":"Đường khám phá","mtab.findings":"Lỗ hổng","mtab.coverage":"Độ phủ pentest",
   "eng.idle":"Nghỉ","eng.exploring":"Đang khám phá","eng.paused":"Tạm dừng","eng.done":"Hoàn tất","eng.stopped":"Đã dừng","eng.failed":"Thất bại",
+  "tl.search":"Tìm tên/ mô tả task…","tl.allstatus":"Tất cả trạng thái","tl.col.name":"Task","tl.col.status":"Trạng thái","tl.col.findings":"Lỗ hổng","tl.col.findings.t":"Critical / High / Medium / Low","tl.col.workers":"Workers","tl.col.tokens":"Token","tl.empty":"Chưa có task. Bấm “New task” góc phải để bắt đầu.","tl.nomatch":"Không có task khớp.","tl.back":"Về danh sách task","tl.name.req":"Nhập tên task.",
   "se.sessions":"Phiên","se.tasktotal":"Tổng task","se.mainagent":"Main Agent","se.planner":"Planner","se.sysaudit":"System audit","se.workers":"Workers","se.new":"Mới",
   "se.main.title":"Main Agent · Session #1","se.planner.title":"Planner · Đánh giá tình hình","se.sys.title":"Sự kiện hệ thống · LLM failover","se.interactive":"Tương tác",
   "se.main.empty":"Chưa có hội thoại. Nhắn cho main Agent bên dưới để định hướng khám phá hoặc can thiệp.","se.main.ph":"Nhắn cho main Agent; dùng @ để tham chiếu finding, asset…",
   "ov.summary":"Task","ov.goal":"Mục tiêu","ov.desc":"Mô tả","ov.status":"Trạng thái","ov.engine":"Engine","ov.progress":"Tiến độ mục tiêu","ov.findings":"Lỗ hổng","ov.coverage":"Độ phủ","ov.workers":"Workers","ov.tokens":"Token","ov.nogoal":"Chưa đặt mục tiêu.","ov.none":"—",
-  "fnd.vuln":"Lỗ hổng","fnd.discovered":"Phát hiện lúc","fnd.status.open":"Mở","fnd.status.resolved":"Đã xử lý","fnd.verified":"Đã xác minh","fnd.uncat":"Chưa phân loại","fnd.evidence":"Bằng chứng / PoC",
+  "fnd.vuln":"Lỗ hổng","fnd.discovered":"Lúc","fnd.sev":"Mức độ","fnd.task":"Task","fnd.status":"Trạng thái","fnd.status.open":"Mở","fnd.status.resolved":"Đã xử lý","fnd.verified":"Đã xác minh","fnd.uncat":"Chưa phân loại","fnd.evidence":"Bằng chứng / PoC",
+  "fp.total":"Tổng lỗ hổng","fp.open":"Đang mở","fp.search":"Tìm nội dung lỗ hổng","fp.allsev":"Tất cả","fp.alltask":"Tất cả task","fp.sort.sev":"Theo mức độ","fp.sort.time":"Theo thời gian","fp.nomatch":"Không có lỗ hổng khớp.",
   "lane.main":"Agent chính","lane.planner":"Planner","lane.worker":"Worker","lane.workers":"Workers","lane.system":"Hệ thống",
   "st.idle":"Nghỉ","st.running":"Đang chạy","st.paused":"Tạm dừng","st.done":"Hoàn tất","st.stopped":"Đã dừng","st.failed":"Thất bại","st.live":"Trực tiếp",
   "btn.create":"Tạo","btn.creating":"Đang tạo","btn.newtask":"Nhiệm vụ mới","btn.pause":"Tạm dừng","btn.resume":"Tiếp tục","btn.stop":"Dừng","btn.cancel":"Huỷ",
@@ -1171,6 +1177,7 @@ var P={
   chevron:'<path d="M9 6l6 6-6 6"/>',
   dotsh:'<circle cx="5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.2" fill="currentColor" stroke="none"/>',
   arrowup:'<path d="M12 19V5M5 12l7-7 7 7"/>',
+  arrowleft:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
   spinner:'<path d="M21 12a9 9 0 1 1-6.2-8.5"/>',
   clip:'<path d="M21.44 11.05 12.25 20.24a5 5 0 0 1-7.07-7.07l9.19-9.19a3 3 0 0 1 4.24 4.24l-9.2 9.19a1 1 0 0 1-1.41-1.41l8.49-8.49"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
@@ -1266,7 +1273,7 @@ function md(src){
 /* ---------- state ---------- */
 var S={ conn:"connecting", agents:[], events:[], chat:{}, sess:{}, sel:null, projects:null, boards:{}, rtab:"fleet", models:{}, _mlive:{}, _mfetch:{},
   page:(function(){ try{ return localStorage.getItem("afv-page")||"dashboard"; }catch(e){ return "dashboard"; } })(),
-  missions:{}, mgraphs:{}, mtab:"session", mlane:"main", mlog:{}, library:null, brains:null, mission:"pentest",
+  missions:{}, mgraphs:{}, mtab:"session", mlane:"main", mlog:{}, library:null, brains:null, mission:"pentest", taskView:"list", taskQ:"", taskFilter:"",
   ws:{path:"",data:null}, llm:null, tools:null,
   conv:null, convs:{}, convFilter:"", convCollapsed:{}, convRename:null, draft:null, convSelMode:false, convSel:{}, convShown:100, att:{}, _carryInput:"" };
 var MODELS=[
@@ -1981,16 +1988,64 @@ function tok(name,val){ return el("span",{class:"mtok"},name+" ",el("b",{text:va
 
 function renderMission(){
   var col=document.getElementById("mission"); if(!col) return;
-  var dr=col.querySelector(".mtask"); if(dr) S._taskDraft=dr.value;
   clr(col);
-  var p=missionP();
-  if(!p){ if(!ensureChatProject()){ col.appendChild(el("div",{class:"u-empty",style:"margin:auto"},t("lib.loading"))); return; } p=missionP(); if(!p){ col.appendChild(el("div",{class:"u-empty",style:"margin:auto"},t("m.pick"))); return; } }
+  if(S.taskView==="detail" && S.sel){ renderTaskDetail(col,S.sel); return; }
+  renderTaskList(col);
+}
+function renderTaskDetail(col,p){
   if(S.models[p.path]===undefined) loadModels(p);
   var ms=S.missions[p.path]||{state:"idle",workers:[],tokens:{},sys:[],counts:{}};
   var g=S.mgraphs[p.path]||{counts:{}};
   col.appendChild(renderMHeader(p,ms,g));
   col.appendChild(el("div",{class:"mview",id:"mview"}));
   renderMissionBody();
+}
+function taskSev(g){ var sc={}; (g.nodes||[]).filter(function(n){return n.kind==="finding";}).forEach(function(f){ var s=(f.severity||"info").toLowerCase(); sc[s]=(sc[s]||0)+1; }); return sc; }
+function renderTaskList(col){
+  var root=el("div",{class:"u-page"});
+  var q=(S.taskQ||"").toLowerCase(), filt=S.taskFilter||"";
+  var searchIn=el("input",{class:"u-in",placeholder:t("tl.search")}); searchIn.value=S.taskQ||"";
+  searchIn.addEventListener("input",function(){ S.taskQ=searchIn.value; clearTimeout(S._tlT); S._tlT=setTimeout(function(){ if(S.page==="tasks") renderMission(); },180); });
+  var statusSel=el("select",{class:"u-sel",style:"width:auto;min-width:130px"});
+  [["","tl.allstatus"],["idle","eng.idle"],["running","st.running"],["paused","st.paused"],["done","st.done"],["stopped","st.stopped"],["failed","st.failed"]].forEach(function(o){ var op=el("option",{value:o[0]}); op.textContent=t(o[1]); statusSel.appendChild(op); });
+  statusSel.value=filt; statusSel.addEventListener("change",function(){ S.taskFilter=statusSel.value; renderMission(); });
+  var rows=projList().map(function(p){ return {p:p,ms:S.missions[p.path]||{state:"idle",tokens:{},workers:[]},g:S.mgraphs[p.path]||{counts:{},nodes:[]}}; });
+  var total=rows.length;
+  if(q) rows=rows.filter(function(r){ return (r.p.name+" "+(r.ms.task||"")+" "+(r.ms.name||"")).toLowerCase().indexOf(q)>=0; });
+  if(filt) rows=rows.filter(function(r){ return (r.ms.state||"idle")===filt; });
+  root.appendChild(el("div",{class:"u-head"},
+    el("div",{class:"u-h1"},icon("crosshair"),el("span",{text:t("nav.tasks")}),el("span",{class:"u-badge sec tiny u-num",text:rows.length+(total!==rows.length?("/"+total):"")})),
+    el("div",{class:"u-head-act"},
+      el("div",{class:"u-search",style:"width:240px"},icon("search"),searchIn),
+      statusSel,
+      el("button",{class:"u-btn sm",onclick:openNewTaskSheet},icon("plus"),t("btn.newtask")))));
+  var tb=el("table",{class:"u-table"});
+  tb.appendChild(el("thead",{},el("tr",{},
+    el("th",{text:t("tl.col.name")}),
+    el("th",{style:"width:120px",text:t("tl.col.status")}),
+    el("th",{style:"width:130px",title:t("tl.col.findings.t"),text:t("tl.col.findings")}),
+    el("th",{style:"width:88px;text-align:center",text:t("tl.col.workers")}),
+    el("th",{style:"width:150px",text:t("tl.col.tokens")}))));
+  var tbody=el("tbody");
+  if(!rows.length) tbody.appendChild(el("tr",{},el("td",{colspan:"5"},el("div",{class:"u-empty",text:q||filt?t("tl.nomatch"):t("tl.empty")}))));
+  rows.forEach(function(r){
+    var ms=r.ms, c=(r.g.counts)||{}, sevc=taskSev(r.g), tk=ms.tokens||{};
+    var runW=(ms.workers||[]).filter(function(w){return w.status==="running";}).length;
+    var findCell=el("span",{class:"u-mono",style:"font-size:12px;font-variant-numeric:tabular-nums"});
+    if(c.findings){ ["critical","high","medium","low"].forEach(function(s,i){ if(i) findCell.appendChild(el("span",{style:"color:var(--faint)",text:" / "})); findCell.appendChild(el("span",{style:"color:"+(sevc[s]?SEV[s]:"var(--faint)"),text:String(sevc[s]||0)})); }); }
+    else findCell.appendChild(el("span",{style:"color:var(--faint)",text:"0"}));
+    tbody.appendChild(el("tr",{class:"click",onclick:function(){ S.sel=r.p; S.taskView="detail"; renderMission(); }},
+      el("td",{},el("div",{style:"display:flex;flex-direction:column;gap:2px;min-width:0"},
+        el("span",{style:"font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap",text:ms.name||r.p.name}),
+        ms.task?el("span",{style:"font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46ch",text:trunc(String(ms.task).replace(/\s+/g," "),90)}):el("span",{class:"u-mono",style:"font-size:10px;color:var(--faint)",text:r.p.path.split(/[\\/]/).pop()}))),
+      el("td",{},engineBadge(ms.state||"idle")),
+      el("td",{},findCell),
+      el("td",{style:"text-align:center"},runW?el("span",{class:"u-num",style:"font-weight:500",text:String(runW)}):el("span",{style:"color:var(--faint)",text:"0"})),
+      el("td",{},(tk.in||tk.out)?tokMeter(tk):el("span",{style:"color:var(--faint)",text:"—"}))));
+  });
+  tb.appendChild(tbody);
+  root.appendChild(el("div",{class:"u-tablewrap"},tb));
+  col.appendChild(root);
 }
 var STTONE={running:"blue",paused:"amber",done:"green",stopped:"slate",failed:"red",idle:"neutral"};
 function statusBadge(st){
@@ -2003,7 +2058,9 @@ function renderMHeader(p,ms,g){
   var st=ms.state||"idle", running=(st==="running"), paused=(st==="paused");
   var hd=el("div",{class:"m-detail-hd"});
   var ctl=el("div",{class:"m-ctl"});
+  ctl.appendChild(el("button",{class:"u-ic",title:t("tl.back"),onclick:function(){ S.taskView="list"; renderMission(); }},icon("arrowleft")));
   ctl.appendChild(el("span",{class:"m-ti",title:ms.name||ms.task||p.name,text:mTaskTitle(ms,p)}));
+  ctl.appendChild(el("code",{class:"m-id",text:p.name}));
   ctl.appendChild(projectPicker());
   if(ms.plannerModel) ctl.appendChild(el("span",{class:"u-badge out tiny",style:"flex:none",text:ms.plannerModel}));
   ctl.appendChild(el("span",{class:"grow"}));
@@ -2047,8 +2104,9 @@ function renderMBar(p,ms,g){
   return bar;
 }
 /* ARTEX "New task" right-side Sheet */
+function openNewTaskSheet(){ openTaskSheet(null,null); }
 function openTaskSheet(p,ms){
-  if(S.models[p.path]===undefined) loadModels(p);
+  if(p&&S.models[p.path]===undefined) loadModels(p);
   var ov=el("div",{class:"sheet-ov",onclick:function(e){ if(e.target===ov) close(); }});
   function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
   var nameIn=el("input",{class:"inp",placeholder:t("f.name.ph")});
@@ -2084,9 +2142,16 @@ function openTaskSheet(p,ms){
         if(targetIn.value.trim()) parts.push("Target / objective: "+targetIn.value.trim());
         if(coverage.checked) parts.push("Record coverage for every area examined, including negative (no_issue) results.");
         if(firstIntent.checked) parts.push("You may dispatch the first intent directly.");
-        sendWS({cmd:"mission.start",project:p.name,name:nameIn.value.trim()||undefined,task:parts.join("\n"),mission:missionSel.value,
-          plannerModel:pm.value,model:wm.value,cap:Number(cap.value),maxPlannerRuns:Number(rounds.value)||8});
-        close();
+        var nm=nameIn.value.trim();
+        var start=function(projName){ sendWS({cmd:"mission.start",project:projName,name:nm||undefined,task:parts.join("\n"),mission:missionSel.value,plannerModel:pm.value,model:wm.value,cap:Number(cap.value),maxPlannerRuns:Number(rounds.value)||8}); };
+        if(p){ S.sel=p; S.taskView="detail"; start(p.name); close(); if(S.page==="tasks") renderMission(); }
+        else {
+          if(!nm){ nameIn.focus(); toast(t("tl.name.req"),"err"); return; }
+          api("/api/projects",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:nm,withClaude:true})}).then(function(r){
+            if(r&&r.error){ toast(r.error,"err"); return; }
+            loadProjects().then(function(){ var np=projList().find(function(x){return x.name===nm;}); if(np){ S.sel=np; S.taskView="detail"; } start(nm); close(); if(S.page==="tasks") renderMission(); });
+          }).catch(function(){ toast("request failed","err"); });
+        }
       }},icon("play"),t("btn.create"))));
   ov.appendChild(sheet);
   (document.getElementById("mission")||document.body).appendChild(ov);
@@ -2365,26 +2430,69 @@ function renderDashboard(){
         el("button",{class:"u-btn out sm",onclick:function(){ setPage("chat"); }},icon("msg"),t("dash.open.chat")))),
     el("div",{class:"u-card-c"},feed)));
 }
+function sevLabel(s){ return (I18N[LANG]&&I18N[LANG]["sev."+s])||I18N.en["sev."+s]||s; }
+function fpStat(label,val,color,ic){
+  return el("div",{class:"u-card",style:"padding:12px 14px;display:flex;flex-direction:column;gap:3px"},
+    el("div",{style:"font-size:11px;color:var(--muted)",text:label}),
+    el("div",{class:"u-num",style:"font-size:22px;font-weight:600;line-height:1.1;display:flex;align-items:center;gap:7px"},
+      el("span",{class:"u-tile-ic",style:"color:"+(color||"var(--muted)")},icon(ic)),el("span",{style:color?("color:"+color):"",text:String(val)})));
+}
 function renderFindingsPage(){
   var root=document.getElementById("findings-page"); if(!root) return; clr(root); root.className="u-page";
-  var all=[]; for(var k in S.mgraphs){ var g=S.mgraphs[k]; if(!g||!g.nodes) continue;
-    var pname=k.split(/[\\\/]/).pop();
-    g.nodes.filter(function(x){return x.kind==="finding";}).forEach(function(f){ all.push({f:f,task:pname}); }); }
-  all.sort(function(a,b){ return SEV_ORDER.indexOf(a.f.severity||"info")-SEV_ORDER.indexOf(b.f.severity||"info"); });
-  root.appendChild(el("div",{class:"u-head"},
-    el("div",{class:"u-h1"},icon("shield"),el("span",{text:t("nav.findings")}),el("span",{class:"u-badge sec tiny u-num",text:String(all.length)}))));
-  if(!all.length){ root.appendChild(el("div",{class:"u-card"},el("div",{class:"u-empty",text:t("fp.empty")}))); return; }
-  var cnt={}; all.forEach(function(x){ var s=(x.f.severity||"info").toLowerCase(); cnt[s]=(cnt[s]||0)+1; });
-  var sum=el("div",{class:"fsum",style:"padding:0 2px 2px"});
-  SEV_ORDER.forEach(function(s){ if(cnt[s]) sum.appendChild(el("span",{class:"fsum-c",style:"color:"+SEV[s]},el("span",{class:"sdot",style:"background:"+SEV[s]}),cnt[s]+" "+((I18N[LANG]&&I18N[LANG]["sev."+s])||s))); });
-  root.appendChild(sum);
-  var list=el("div",{style:"display:flex;flex-direction:column;gap:10px"});
-  all.forEach(function(x){ var n=x.f; list.appendChild(el("div",{class:"fcard"},
-    el("div",{class:"t"},sevBadge(n.severity),el("span",{class:"fttl"},n.title||"(finding)"),
-      el("span",{class:"fstat "+(n.resolved?"resolved":"open")},n.resolved?t("find.resolved"):t("find.open")),
-      el("span",{class:"by",text:t("fp.task")+" · "+x.task})),
-    n.body?el("div",{class:"e",text:n.body}):null)); });
-  root.appendChild(list);
+  var all=[]; for(var k in S.mgraphs){ var g=S.mgraphs[k]; if(!g||!g.nodes) continue; var pname=k.split(/[\\\/]/).pop();
+    g.nodes.filter(function(x){return x.kind==="finding";}).forEach(function(f){ all.push({f:f,task:pname,key:k}); }); }
+  var cnt={total:all.length,open:0,critical:0,high:0,medium:0,low:0};
+  all.forEach(function(x){ var s=(x.f.severity||"info").toLowerCase(); if(cnt[s]!==undefined) cnt[s]++; if(!x.f.resolved) cnt.open++; });
+  root.appendChild(el("div",{class:"u-head"},el("div",{},el("div",{class:"u-h1"},t("nav.findings")),el("div",{class:"u-sub",text:t("fp.sub")}))));
+  root.appendChild(el("div",{class:"fp-stats"},
+    fpStat(t("fp.total"),cnt.total,null,"shield"),
+    fpStat(t("fp.open"),cnt.open,"#d97706","bolt"),
+    fpStat(sevLabel("critical"),cnt.critical,SEV.critical,"shield"),
+    fpStat(sevLabel("high"),cnt.high,SEV.high,"shield"),
+    fpStat(sevLabel("medium"),cnt.medium,SEV.medium,"shield"),
+    fpStat(sevLabel("low"),cnt.low,SEV.low,"shield")));
+  // toolbar
+  var q=(S.fpQ||"").toLowerCase(), sev=S.fpSev||"", tf=S.fpTask||"", sort=S.fpSort||"sev";
+  var searchIn=el("input",{class:"u-in",placeholder:t("fp.search")}); searchIn.value=S.fpQ||"";
+  searchIn.addEventListener("input",function(){ S.fpQ=searchIn.value; clearTimeout(S._fpT); S._fpT=setTimeout(function(){ if(S.page==="findings") renderFindingsPage(); },180); });
+  var sevTog=el("div",{class:"u-tabs"});
+  [["","fp.allsev"],["critical","sev.critical"],["high","sev.high"],["medium","sev.medium"],["low","sev.low"]].forEach(function(o){
+    sevTog.appendChild(el("button",{class:"u-tab"+(sev===o[0]?" on":""),onclick:function(){ S.fpSev=o[0]; renderFindingsPage(); }},o[0]?sevLabel(o[0]):t("fp.allsev")));
+  });
+  var tasks={}; all.forEach(function(x){ tasks[x.task]=(tasks[x.task]||0)+1; });
+  var taskSel=el("select",{class:"u-sel",style:"width:auto;min-width:140px"}); var oAll=el("option",{value:""}); oAll.textContent=t("fp.alltask"); taskSel.appendChild(oAll);
+  Object.keys(tasks).forEach(function(tn){ var o=el("option",{value:tn}); o.textContent=tn+" ("+tasks[tn]+")"; taskSel.appendChild(o); });
+  taskSel.value=tf; taskSel.addEventListener("change",function(){ S.fpTask=taskSel.value; renderFindingsPage(); });
+  var sortSel=el("select",{class:"u-sel",style:"width:auto;min-width:120px"});
+  [["sev","fp.sort.sev"],["time","fp.sort.time"]].forEach(function(o){ var op=el("option",{value:o[0]}); op.textContent=t(o[1]); sortSel.appendChild(op); });
+  sortSel.value=sort; sortSel.addEventListener("change",function(){ S.fpSort=sortSel.value; renderFindingsPage(); });
+  root.appendChild(el("div",{class:"u-row",style:"gap:8px"},
+    el("div",{class:"u-search",style:"flex:1;max-width:300px"},icon("search"),searchIn), sevTog, taskSel, sortSel));
+  // filter + sort
+  var rows=all.filter(function(x){
+    if(sev&&(x.f.severity||"info").toLowerCase()!==sev) return false;
+    if(tf&&x.task!==tf) return false;
+    if(q&&((x.f.title||"")+" "+(x.f.body||"")+" "+x.task).toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+  if(sort==="time") rows.sort(function(a,b){ return (b.f.t||0)-(a.f.t||0); });
+  else rows.sort(function(a,b){ return SEV_ORDER.indexOf((a.f.severity||"info").toLowerCase())-SEV_ORDER.indexOf((b.f.severity||"info").toLowerCase()); });
+  // table
+  var card=el("div",{class:"u-card",style:"overflow:hidden"});
+  if(!rows.length){ card.appendChild(el("div",{class:"u-empty",text:all.length?t("fp.nomatch"):t("fp.empty")})); root.appendChild(card); return; }
+  card.appendChild(el("div",{class:"fnd-hd"},el("span",{style:"width:22px"}),el("span",{style:"width:92px",text:t("fnd.sev")}),el("span",{style:"flex:1",text:t("fnd.vuln")}),el("span",{style:"width:130px",text:t("fnd.task")}),el("span",{style:"width:96px",text:t("fnd.status")}),el("span",{style:"width:70px",text:t("fnd.discovered")})));
+  S._fopen=S._fopen||{};
+  rows.forEach(function(x){ var n=x.f, id=x.key+":"+(n.id||n.title), open=!!S._fopen[id];
+    card.appendChild(el("div",{class:"fnd-row",onclick:function(){ S._fopen[id]=!open; renderFindingsPage(); }},
+      el("span",{class:"fnd-chev"+(open?" open":"")},icon("chevron")),
+      el("span",{style:"width:92px;flex:none"},sevBadge(n.severity)),
+      el("div",{class:"fnd-main"},el("div",{class:"fnd-ttl",text:n.title||t("fnd.uncat")}),n.body?el("div",{class:"fnd-sum",text:short(n.body,120)}):null),
+      el("span",{style:"width:130px;flex:none;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap",text:x.task}),
+      el("span",{style:"width:96px;flex:none"},el("span",{class:"u-sb "+(n.resolved?"green":"red"),style:"padding:1px 8px;font-size:11px"},el("span",{class:"u-sb-dot"}),n.resolved?t("fnd.status.resolved"):t("fnd.status.open"))),
+      el("span",{style:"width:70px;flex:none;font-size:11px;color:var(--muted)",text:n.t?hhmm(n.t):""})));
+    if(open&&n.body) card.appendChild(el("div",{class:"fnd-exp"},el("div",{class:"fnd-exp-l",text:t("fnd.evidence")}),el("pre",{class:"fnd-pre",text:n.body})));
+  });
+  root.appendChild(card);
 }
 /* ---------- system-wide skill/agent library ---------- */
 function loadLibrary(){ return api("/api/library").then(function(d){ S.library=d||{skills:[],agents:[]}; if(typeof renderNav==="function") renderNav(); if(S.page==="library") renderLibrary(); if(S.page==="agent") renderAgents(); }).catch(function(){}); }
