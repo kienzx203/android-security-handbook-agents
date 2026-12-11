@@ -630,7 +630,7 @@ function loadModels(p){
         r.models.filter(function(m){return m.value&&m.value!=="default";}).map(function(m){
           return {value:m.value,label:m.displayName||m.value,desc:m.description||""}; }));
       S._mlive[p.path]=true;
-      if(S.sel&&S.sel.path===p.path) renderChat();
+      if(S.sel&&S.sel.path===p.path){ if(S.mode==="mission") renderMission(); else renderChat(); }
     }
   }).catch(function(){ S._mfetch[p.path]=false; });
 }
@@ -807,7 +807,13 @@ function projectPicker(){
   return s;
 }
 function capSel(cur,onch){ var s=el("select",{class:"mdlsel"}); [2,3,5,8,12].forEach(function(v){ var o=el("option",{value:v}); o.textContent=v+" worker"; if(v===cur)o.selected=true; s.appendChild(o); }); if(onch)s.addEventListener("change",function(){onch(Number(s.value));}); return s; }
-function modelMini(cur){ var s=el("select",{class:"mdlsel"}); [["opus","Opus"],["sonnet","Sonnet"],["haiku","Haiku"],["fable","Fable"]].forEach(function(m){ var o=el("option",{value:m[0]}); o.textContent=m[1]; if(m[0]===cur)o.selected=true; s.appendChild(o); }); return s; }
+function modelMini(p,cur){
+  var list=(p&&S.models[p.path]&&S.models[p.path].length)?S.models[p.path]:MODELS;
+  var s=el("select",{class:"mdlsel",title:"Chọn model (danh sách đầy đủ từ tài khoản)"}), seen=false;
+  list.forEach(function(o){ var op=el("option",{value:o.value}); op.textContent=o.label; if(o.desc)op.title=o.desc; if(o.value===cur){op.selected=true;seen=true;} s.appendChild(op); });
+  if(!seen&&cur){ var op=el("option",{value:cur}); op.textContent=cur; op.selected=true; s.insertBefore(op,s.firstChild); }
+  return s;
+}
 function labeled(lbl,node){ return el("span",{class:"mlbl",style:"gap:6px;white-space:nowrap"},lbl,node); }
 function tok(name,val){ return el("span",{class:"mtok"},name+" ",el("b",{text:val||"0"})); }
 
@@ -817,6 +823,7 @@ function renderMission(){
   clr(col);
   var p=missionP();
   if(!p){ col.appendChild(el("div",{class:"empty",style:"margin:auto;max-width:360px"},icon("crosshair"),el("div",{},"Chọn một project để chạy Mission (planner + worker pool)."),el("div",{style:"margin-top:12px"},projectPicker()))); return; }
+  if(S.models[p.path]===undefined) loadModels(p);
   var ms=S.missions[p.path]||{state:"idle",workers:[],tokens:{},sys:[],counts:{}};
   var g=S.mgraphs[p.path]||{counts:{}};
   col.appendChild(renderMBar(p,ms,g));
@@ -838,7 +845,7 @@ function renderMBar(p,ms,g){
     bar.appendChild(el("span",{class:"mtoks"},tok("In",fmtNum(t.in)),tok("Cache",fmtNum(t.cache)),tok("Out",fmtNum(t.out)),tok("$",Number(t.cost||0).toFixed(3))));
   } else {
     var task=el("input",{class:"mtask",placeholder:"Mô tả nhiệm vụ cho mission — planner sẽ chia thành intents cho worker…",value:S._taskDraft||ms.task||""});
-    var pm=modelMini(ms.plannerModel||"opus"), wm=modelMini(ms.workerModel||"sonnet"), cap=capSel(ms.cap||3);
+    var pm=modelMini(p,ms.plannerModel||"opus"), wm=modelMini(p,ms.workerModel||"sonnet"), cap=capSel(ms.cap||3);
     bar.appendChild(task);
     bar.appendChild(labeled("Planner",pm)); bar.appendChild(labeled("Worker",wm)); bar.appendChild(cap);
     bar.appendChild(el("button",{class:"mbtn",onclick:function(){

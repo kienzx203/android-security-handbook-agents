@@ -255,9 +255,35 @@ export function setEffort(projectPath, effort) {
   return { ok: true, effort: e };
 }
 // List models the account can use (live session only); null → client uses its static fallback.
+// Fetch the account's supported models WITHOUT running a turn or needing a chat session.
+// A never-yielding async-generator prompt keeps the query in streaming mode (so supportedModels
+// is available) but sends nothing, so it costs no tokens. Cached for the process lifetime.
+let _modelCache = null, _modelProbe = null;
+export async function probeModels() {
+  if (_modelCache) return _modelCache;
+  if (_modelProbe) return _modelProbe;
+  _modelProbe = (async () => {
+    let q;
+    try {
+      q = query({
+        prompt: (async function* () { await new Promise(() => {}); })(),
+        options: {
+          permissionMode: "bypassPermissions",
+          ...(CLAUDE_BIN ? { pathToClaudeCodeExecutable: CLAUDE_BIN } : {}),
+        },
+      });
+      const a = await q.supportedModels?.();
+      if (Array.isArray(a) && a.length) _modelCache = a;
+      return a && a.length ? a : null;
+    } catch { return null; }
+    finally { try { q?.interrupt?.(); } catch {} _modelProbe = null; }
+  })();
+  return _modelProbe;
+}
 export async function listModels(projectPath) {
   const s = sessions.get(projectPath);
-  const models = s ? await s.models() : null;
+  let models = s ? await s.models() : null;
+  if (!models || !models.length) models = await probeModels();
   const current = desiredModel.has(projectPath) ? desiredModel.get(projectPath) : (s ? s.model : null);
   const effort = desiredEffort.has(projectPath) ? desiredEffort.get(projectPath) : (s ? s.effort : null);
   return { current: current || "", effort: effort || "", models };
