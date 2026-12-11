@@ -9,9 +9,13 @@
 
 | | |
 |---|---|
-| Skills | **82** (81 chương `ash-01`…`ash-81` + router `ash-handbook`) |
-| Expert agents | **81** (`ash-<nn>-<slug>-expert`) |
+| Skills | **83** (81 chương + router `ash-handbook` + điều phối `ash-orchestrator`) |
+| Expert agents | **82** (81 × `ash-<nn>-<slug>-expert` + `ash-orchestrator`) |
 | Ngôn ngữ nội dung | tiếng Anh (verbatim) · persona tiếng Anh |
+
+**Điều phối đa chuyên gia:** hỏi một vấn đề trải nhiều chủ đề (vd *"audit APK này toàn diện"*) →
+`ash-orchestrator` tự phân rã, gọi đúng các expert `ash-<nn>-<slug>-expert`, chuyền kết quả giữa
+chúng rồi tổng hợp. Chạy chắc chắn nhất khi làm agent chính: `claude --agent ash-orchestrator`.
 
 **Tài liệu:** [ROUTING.md](./ROUTING.md) (bảng định tuyến 81 chương) · [README_AI.md](./README_AI.md) (bootstrap cho AI agent) · [RESOURCES.md](./RESOURCES.md) (repo liên quan) · [ATTRIBUTION.md](./ATTRIBUTION.md)
 
