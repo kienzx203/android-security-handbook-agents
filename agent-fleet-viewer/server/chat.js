@@ -9,6 +9,7 @@ import fs from "node:fs";
 import * as fleet from "./fleet.js";
 import * as board from "./board.js";
 import * as toolexec from "./toolexec.js";
+import * as llm from "./llm.js";
 
 // In-process MCP "mission" server — the shared blackboard tools. Bound to one project path so
 // every agent/subagent in that session coordinates through the same board.
@@ -81,6 +82,7 @@ function detectClaude() {
 }
 const CLAUDE_BIN = detectClaude();
 if (CLAUDE_BIN) console.log("chat: using claude executable", CLAUDE_BIN);
+export function claudeBin() { return CLAUDE_BIN || ""; }
 
 class ChatSession {
   constructor(cwd, model, effort) {
@@ -241,7 +243,7 @@ class ChatSession {
 
 export function send(projectPath, text) {
   let s = sessions.get(projectPath);
-  if (!s) { s = new ChatSession(projectPath, desiredModel.get(projectPath) || null, desiredEffort.get(projectPath) || null); sessions.set(projectPath, s); }
+  if (!s) { const lc = llm.getConfig(); s = new ChatSession(projectPath, desiredModel.get(projectPath) || lc.chatModel || null, desiredEffort.get(projectPath) || lc.effort || null); sessions.set(projectPath, s); }
   s.push(text);
   return { ok: true };
 }

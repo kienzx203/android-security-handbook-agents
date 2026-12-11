@@ -15,6 +15,7 @@ import * as G from "./graph.js";
 import * as fleet from "./fleet.js";
 import * as brains from "./brains.js";
 import * as toolexec from "./toolexec.js";
+import * as llm from "./llm.js";
 
 // Flatten a tool_result's content (string | array of blocks) into plain text for the log.
 function toolResultText(c) {
@@ -108,10 +109,11 @@ async function runAgent({ project, cwd, prompt, model, effort, mcp, label, onMsg
 class Mission {
   constructor(project, cwd, opts = {}) {
     this.project = project; this.cwd = cwd;
+    const lc = llm.getConfig();
     this.cap = Math.max(1, Math.min(24, opts.cap || DEFAULTS.cap));
-    this.plannerModel = opts.plannerModel || DEFAULTS.plannerModel;
-    this.workerModel = opts.workerModel || opts.model || DEFAULTS.workerModel;
-    this.effort = opts.effort || DEFAULTS.effort;
+    this.plannerModel = opts.plannerModel || lc.plannerModel || DEFAULTS.plannerModel;
+    this.workerModel = opts.workerModel || opts.model || lc.workerModel || DEFAULTS.workerModel;
+    this.effort = opts.effort || lc.effort || DEFAULTS.effort;
     this.maxPlannerRuns = opts.maxPlannerRuns || DEFAULTS.maxPlannerRuns;
     this.maxIntents = opts.maxIntents || DEFAULTS.maxIntents;
     this.maxWorkerRuns = opts.maxWorkerRuns || DEFAULTS.maxWorkerRuns;

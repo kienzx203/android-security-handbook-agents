@@ -18,6 +18,8 @@ import * as library from "./library.js";
 import * as brains from "./brains.js";
 import * as toolexec from "./toolexec.js";
 import * as workspace from "./workspace.js";
+import * as llm from "./llm.js";
+import * as toolcat from "./tools.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.AFV_PORT ? Number(process.env.AFV_PORT) : 4317;
@@ -79,6 +81,18 @@ app.get("/api/workspace/download", (req, res) => {
   try { const { abs, name } = workspace.resolveDownload(req.query.project, req.query.path || ""); res.download(abs, name); }
   catch (e) { res.status(400).json({ error: String(e.message || e) }); }
 });
+
+// LLM defaults (model per role + effort) — drives engine + new-chat defaults
+app.get("/api/llm", wrap(async () => {
+  let models = null;
+  try { models = await chat.probeModels(); } catch {}
+  const norm = Array.isArray(models) ? models.filter((m) => m && m.value && m.value !== "default").map((m) => ({ value: m.value, label: m.displayName || m.value, desc: m.description || "" })) : null;
+  return { config: llm.getConfig(), models: norm, claudeBin: chat.claudeBin ? chat.claudeBin() : "" };
+}));
+app.post("/api/llm", wrap((req) => llm.setConfig(req.body || {})));
+
+// tool catalog (System built-ins + MCP mission tools) with usage counts
+app.get("/api/tools", wrap(() => toolcat.catalog()));
 
 // mission board
 app.get("/api/board", wrap((req) => board.get(projects.resolveProjectPath(req.query.project))));

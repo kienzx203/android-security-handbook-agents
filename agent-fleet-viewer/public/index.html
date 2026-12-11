@@ -109,6 +109,8 @@
   .app[data-page="library"] #pg-library{display:block;overflow:auto;}
   .app[data-page="agent"] #pg-agent{display:block;overflow:auto;}
   .app[data-page="brains"] #pg-brains{display:block;overflow:auto;}
+  .app[data-page="llm"] #pg-llm{display:block;overflow:auto;}
+  .app[data-page="tool"] #pg-tool{display:block;overflow:auto;}
   .app[data-page="settings"] #pg-settings{display:block;overflow:auto;}
   #pg-chat,#pg-tasks{height:100%;}
   #mission{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);min-width:0;}
@@ -529,6 +531,16 @@
   .ws-ic{width:28px;height:28px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--faint);cursor:pointer;display:grid;place-items:center;} .ws-ic svg{width:15px;height:15px;}
   .ws-ic:hover{color:var(--fg);background:var(--elev);} .ws-ic.del:hover{color:var(--err);background:color-mix(in srgb,var(--err) 10%,transparent);}
 
+  /* ===== LLM + tool catalog ===== */
+  .llm-note{display:flex;gap:10px;align-items:flex-start;margin:4px 24px 14px;padding:11px 13px;background:var(--elev);border:1px solid var(--border);border-radius:10px;font-size:12px;color:var(--muted);line-height:1.5;}
+  .llm-note svg{width:16px;height:16px;flex:none;color:var(--muted);margin-top:1px;}
+  .llm-row{display:flex;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--border);}
+  .llm-row:first-of-type{border-top:none;}
+  .llm-row-l{flex:1;min-width:0;} .llm-row-l b{display:block;font-size:13px;font-weight:600;} .llm-row-s{font-size:11.5px;color:var(--muted);}
+  .llm-row select{width:270px;max-width:46vw;flex:none;} .llm-ft{display:flex;justify-content:flex-end;margin-top:14px;}
+  .agcard.nohov{cursor:default;} .agcard.nohov:hover{border-color:var(--border);box-shadow:var(--sh);}
+  .agb-err{color:var(--err)!important;}
+
   /* ===== toast ===== */
   .toast-wrap{position:fixed;right:18px;bottom:18px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
   .toast{display:flex;align-items:center;gap:9px;background:var(--surface);color:var(--fg);border:1px solid var(--border);border-radius:var(--r-sm);
@@ -591,6 +603,8 @@
       <div class="page-view page-library" id="pg-library"><div id="library-page"></div></div>
       <div class="page-view page-agent" id="pg-agent"><div id="agent-page"></div></div>
       <div class="page-view page-brains" id="pg-brains"><div id="brains-page"></div></div>
+      <div class="page-view page-llm" id="pg-llm"><div id="llm-page"></div></div>
+      <div class="page-view page-tool" id="pg-tool"><div id="tool-page"></div></div>
       <div class="page-view page-settings" id="pg-settings"><div id="settings"></div></div>
     </main>
   </div>
@@ -598,7 +612,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-9";
+var AFV_BUILD="artex-10";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -765,7 +779,19 @@ Object.assign(I18N.en,{
   "ws.sub":"Browse the files agents read and write in this project's workspace.","ws.noproj":"No project yet. Create one on the Chat page.",
   "ws.newfolder":"New folder","ws.newfile":"New file","ws.name.ph":"name","ws.col.name":"Name","ws.col.size":"Size","ws.col.mtime":"Modified",
   "ws.download":"Download","ws.save":"Save","ws.saved":"File saved","ws.created":"Created","ws.deleted":"Deleted","ws.empty":"This folder is empty.",
-  "ws.err":"Could not read this folder.","ws.binary":"Binary file — download to view.","ws.toolarge":"File too large to edit inline — download it.","ws.del.body":"Delete “{0}”? This cannot be undone."
+  "ws.err":"Could not read this folder.","ws.binary":"Binary file — download to view.","ws.toolarge":"File too large to edit inline — download it.","ws.del.body":"Delete “{0}”? This cannot be undone.",
+  "nav.llm":"LLM","nav.tool":"Tool",
+  "llm.sub":"Default model each role uses. This app drives one logged-in Claude Code CLI — per-task and per-chat pins override these.",
+  "llm.note":"Single Claude Code CLI · no API keys. Set the default model per role here.",
+  "llm.defaults":"Default models","llm.model.default":"Account default",
+  "llm.planner":"Planner model","llm.planner.s":"Strong model that plans the mission.",
+  "llm.worker":"Worker model","llm.worker.s":"Model the worker pool runs on.",
+  "llm.chat":"Chat model","llm.chat.s":"Default for new chat sessions.",
+  "llm.effort":"Reasoning effort","llm.effort.s":"Default thinking depth.",
+  "llm.save":"Save defaults","llm.saved":"LLM defaults saved","llm.models":"Available models",
+  "tool.sub":"Tools agents can call, with live usage counts from the tool-executions log.",
+  "tool.note":"System tools are Claude Code built-ins granted to every agent (not editable — agents already have real Bash/WebFetch). MCP tools are this app's in-process mission blackboard.",
+  "tool.system":"System","tool.system.h":"System tools","tool.mcp.h":"MCP tools (mission)","tool.calls":"{0} calls"
 });
 Object.assign(I18N.vi,{
   "nav.g.workspace":"Không gian","nav.g.system":"Hệ thống",
@@ -811,7 +837,19 @@ Object.assign(I18N.vi,{
   "ws.sub":"Duyệt file agent đọc/ghi trong workspace của project này.","ws.noproj":"Chưa có project. Tạo một cái ở trang Chat.",
   "ws.newfolder":"Thư mục mới","ws.newfile":"File mới","ws.name.ph":"tên","ws.col.name":"Tên","ws.col.size":"Kích thước","ws.col.mtime":"Sửa lúc",
   "ws.download":"Tải về","ws.save":"Lưu","ws.saved":"Đã lưu file","ws.created":"Đã tạo","ws.deleted":"Đã xóa","ws.empty":"Thư mục trống.",
-  "ws.err":"Không đọc được thư mục này.","ws.binary":"File nhị phân — tải về để xem.","ws.toolarge":"File quá lớn để sửa trực tiếp — hãy tải về.","ws.del.body":"Xóa “{0}”? Không thể hoàn tác."
+  "ws.err":"Không đọc được thư mục này.","ws.binary":"File nhị phân — tải về để xem.","ws.toolarge":"File quá lớn để sửa trực tiếp — hãy tải về.","ws.del.body":"Xóa “{0}”? Không thể hoàn tác.",
+  "nav.llm":"LLM","nav.tool":"Tool",
+  "llm.sub":"Model mặc định mỗi vai trò. App chạy một Claude Code CLI đã đăng nhập — pin theo task/chat sẽ ghi đè.",
+  "llm.note":"Một Claude Code CLI · không API key. Đặt model mặc định cho từng vai trò ở đây.",
+  "llm.defaults":"Model mặc định","llm.model.default":"Mặc định tài khoản",
+  "llm.planner":"Model Planner","llm.planner.s":"Model mạnh để lập kế hoạch mission.",
+  "llm.worker":"Model Worker","llm.worker.s":"Model cho worker pool.",
+  "llm.chat":"Model Chat","llm.chat.s":"Mặc định cho phiên chat mới.",
+  "llm.effort":"Reasoning effort","llm.effort.s":"Độ sâu suy luận mặc định.",
+  "llm.save":"Lưu mặc định","llm.saved":"Đã lưu mặc định LLM","llm.models":"Model khả dụng",
+  "tool.sub":"Các tool agent có thể gọi, kèm số lần dùng thực tế từ log tool-executions.",
+  "tool.note":"System tool là built-in của Claude Code cấp cho mọi agent (không sửa — agent đã có Bash/WebFetch thật). MCP tool là blackboard mission in-process của app.",
+  "tool.system":"System","tool.system.h":"System tools","tool.mcp.h":"MCP tools (mission)","tool.calls":"{0} lần gọi"
 });
 var LANG=(function(){ try{ return localStorage.getItem("afv-lang")||"en"; }catch(e){ return "en"; } })();
 function t(k){ var d=I18N[LANG]||I18N.en; var s=(d&&d[k]!=null)?d[k]:(I18N.en[k]!=null?I18N.en[k]:k);
@@ -865,7 +903,8 @@ var P={
   layers:'<path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/>',
   download:'<path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/>',
   brain:'<path d="M12 5a3 3 0 0 0-5.9-.8A2.5 2.5 0 0 0 4 9a2.5 2.5 0 0 0 1 4.5 2.5 2.5 0 0 0 4 2.5 2.5 2.5 0 0 0 3 0V5z"/><path d="M12 5a3 3 0 0 1 5.9-.8A2.5 2.5 0 0 1 20 9a2.5 2.5 0 0 1-1 4.5 2.5 2.5 0 0 1-4 2.5 2.5 2.5 0 0 1-3 0"/>',
-  file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'
+  file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  wrench:'<path d="M14.7 6.3a4 4 0 0 1-5.4 5.3L4 17v3h3l5.4-5.3a4 4 0 0 0 5.3-5.4l-2.6 2.6-2.1-.5-.5-2.1z"/>'
 };
 function svg(name){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(P[name]||"")+'</svg>'; }
 function icon(name,cls){ var s=document.createElement("span"); s.className="ic"+(cls?" "+cls:""); s.innerHTML=svg(name); return s; }
@@ -954,7 +993,7 @@ function md(src){
 var S={ conn:"connecting", agents:[], events:[], chat:{}, sess:{}, sel:null, projects:null, boards:{}, rtab:"fleet", models:{}, _mlive:{}, _mfetch:{},
   page:(function(){ try{ return localStorage.getItem("afv-page")||"dashboard"; }catch(e){ return "dashboard"; } })(),
   missions:{}, mgraphs:{}, mtab:"session", mlane:"planner", mlog:{}, library:null, brains:null, mission:"pentest",
-  te:{q:"",project:"",page:1,size:50,data:null}, ws:{path:"",data:null} };
+  te:{q:"",project:"",page:1,size:50,data:null}, ws:{path:"",data:null}, llm:null, tools:null };
 var MODELS=[
   {value:"",lk:"model.default.label",dk:"model.default.desc"},
   {value:"opus",lk:"model.opus.label",dk:"model.opus.desc"},
@@ -1003,9 +1042,11 @@ var NAV=[
     {id:"workspace", icon:"folder",    title:"nav.workspace"}
   ]},
   {group:"nav.g.system", items:[
+    {id:"llm",       icon:"cpu",       title:"nav.llm"},
     {id:"agent",     icon:"bot",       title:"nav.agent"},
     {id:"brains",    icon:"brain",     title:"nav.brains"},
     {id:"library",   icon:"layers",    title:"nav.skill"},
+    {id:"tool",      icon:"wrench",    title:"nav.tool"},
     {id:"settings",  icon:"gear",      title:"nav.settings"}
   ]}
 ];
@@ -1683,6 +1724,8 @@ function renderAll(){
     else if(S.page==="library") renderLibrary();
     else if(S.page==="agent") renderAgents();
     else if(S.page==="brains") renderBrains();
+    else if(S.page==="llm") renderLLM();
+    else if(S.page==="tool") renderTool();
     else if(S.page==="settings") renderSettings();
     else { renderProjects(); renderChat(); renderRight(); }  // chat page
   }catch(err){ afvShowError("renderAll/"+S.page, err); }
@@ -2094,6 +2137,65 @@ function wsNewFile(){ askName(t("ws.newfile"),t("ws.name.ph")).then(function(nm)
 function wsDelete(e){ confirmDialog({title:t("lib.remove"),body:t("ws.del.body",e.name),confirmLabel:t("lib.remove"),cancelLabel:t("dlg.cancel"),danger:true}).then(function(ok){ if(!ok) return;
   api("/api/workspace/delete?project="+encodeURIComponent(S.sel.name)+"&path="+encodeURIComponent(e.path),{method:"DELETE"}).then(function(r){ if(r&&r.error){toast(r.error,"err");return;} toast(t("ws.deleted"),"ok"); S.ws.data=null; loadWorkspace(); }).catch(function(){ toast("failed","err"); });
 }); }
+
+/* ---------- LLM (default models per role) ---------- */
+function loadLLM(){ return api("/api/llm").then(function(d){ S.llm=d||{config:{},models:null}; if(S.page==="llm") renderLLM(); }).catch(function(){}); }
+function llmModelSelect(cur,models){
+  var sel=el("select",{class:"inp"});
+  var oDef=el("option",{value:""}); oDef.textContent=t("llm.model.default"); sel.appendChild(oDef);
+  var list=(models&&models.length)?models:MODELS.filter(function(m){return m.value;}).map(function(m){return {value:m.value,label:optLabel(m),desc:optDesc(m)};});
+  list.forEach(function(m){ var o=el("option",{value:m.value}); o.textContent=m.label+(m.desc?(" — "+m.desc):""); sel.appendChild(o); });
+  sel.value=cur||""; return sel;
+}
+function renderLLM(){
+  var root=document.getElementById("llm-page"); if(!root) return; clr(root);
+  root.appendChild(el("div",{class:"pg-hd"},el("div",{class:"pg-t"},t("nav.llm")),el("div",{class:"pg-sub"},t("llm.sub"))));
+  if(!S.llm){ loadLLM(); root.appendChild(el("div",{class:"empty",style:"margin-top:24px"},icon("cpu"),el("div",{},t("lib.loading")))); return; }
+  var cfg=S.llm.config||{}, models=S.llm.models;
+  root.appendChild(el("div",{class:"llm-note"},icon("cpu"),el("div",{},t("llm.note")+(S.llm.claudeBin?(" · "+S.llm.claudeBin):""))));
+  var pm=llmModelSelect(cfg.plannerModel,models), wm=llmModelSelect(cfg.workerModel,models), cm=llmModelSelect(cfg.chatModel,models);
+  var ef=el("select",{class:"inp"}); EFFORTS.forEach(function(o){ var op=el("option",{value:o.value}); op.textContent=optLabel(o); ef.appendChild(op); }); ef.value=cfg.effort||"";
+  function row(lbl,sub,node){ return el("div",{class:"llm-row"},el("div",{class:"llm-row-l"},el("b",{text:lbl}),el("span",{class:"llm-row-s",text:sub})),node); }
+  root.appendChild(el("div",{class:"sform"},el("div",{class:"sform-t"},t("llm.defaults")),
+    row(t("llm.planner"),t("llm.planner.s"),pm),
+    row(t("llm.worker"),t("llm.worker.s"),wm),
+    row(t("llm.chat"),t("llm.chat.s"),cm),
+    row(t("llm.effort"),t("llm.effort.s"),ef),
+    el("div",{class:"llm-ft"},el("button",{class:"mbtn",onclick:function(){
+      api("/api/llm",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({plannerModel:pm.value,workerModel:wm.value,chatModel:cm.value,effort:ef.value})}).then(function(r){ if(r&&r.error){toast(r.error,"err");return;} S.llm.config=r; toast(t("llm.saved"),"ok"); }).catch(function(){ toast("save failed","err"); });
+    }},icon("download"),t("llm.save")))));
+  if(models&&models.length){
+    root.appendChild(el("div",{class:"libsec-hd",style:"margin:20px 24px 8px"},el("div",{class:"libsec-t"},icon("cpu"),t("llm.models"),el("span",{class:"libcount",text:String(models.length)})),null));
+    root.appendChild(el("div",{class:"agrid",style:"padding-bottom:24px"},models.map(function(m){
+      return el("div",{class:"agcard nohov"},el("div",{class:"agcard-hd"},el("span",{class:"agcard-ic"},icon("cpu")),el("div",{class:"agcard-nm"},el("b",{text:m.label}),el("span",{class:"agcard-key mono",text:m.value}))),m.desc?el("div",{class:"agcard-desc",text:m.desc}):null);
+    })));
+  }
+}
+
+/* ---------- Tool catalog (System built-ins + MCP mission tools) ---------- */
+function loadTools(){ return api("/api/tools").then(function(d){ S.tools=d||{system:[],mcp:[]}; if(S.page==="tool") renderTool(); }).catch(function(){}); }
+function toolCard(tl){
+  return el("div",{class:"agcard nohov"},
+    el("div",{class:"agcard-hd"},
+      el("span",{class:"agcard-ic"},icon(tl.kind==="mcp"?"layers":"wrench")),
+      el("div",{class:"agcard-nm"},el("b",{text:tl.key}),tl.loggedAs?el("span",{class:"agcard-key mono",text:tl.loggedAs}):null),
+      el("span",{class:"agtag "+(tl.kind==="mcp"?"custom":"builtin")},tl.kind==="mcp"?("MCP"+(tl.server?(" · "+tl.server):"")):t("tool.system"))),
+    el("div",{class:"agcard-desc",text:tl.desc||"—"}),
+    el("div",{class:"agb-row"},el("span",{class:"agb"},t("tool.calls",String(tl.calls||0))),tl.errors?el("span",{class:"agb agb-err"},tl.errors+" ✕"):null));
+}
+function renderTool(){
+  var root=document.getElementById("tool-page"); if(!root) return; clr(root);
+  root.appendChild(el("div",{class:"pg-hd pg-hd-row"},
+    el("div",{},el("div",{class:"pg-t"},t("nav.tool")),el("div",{class:"pg-sub"},t("tool.sub"))),
+    el("button",{class:"mbtn ghost2",onclick:function(){ loadTools(); }},icon("activity"),t("te.refresh"))));
+  if(!S.tools){ loadTools(); root.appendChild(el("div",{class:"empty",style:"margin-top:24px"},icon("wrench"),el("div",{},t("lib.loading")))); return; }
+  var d=S.tools;
+  root.appendChild(el("div",{class:"llm-note"},icon("wrench"),el("div",{},t("tool.note"))));
+  root.appendChild(el("div",{class:"agcat"},t("tool.system.h")+" · "+(d.system||[]).length));
+  root.appendChild(el("div",{class:"agrid"},(d.system||[]).map(toolCard)));
+  root.appendChild(el("div",{class:"agcat"},t("tool.mcp.h")+" · "+(d.mcp||[]).length));
+  root.appendChild(el("div",{class:"agrid",style:"padding-bottom:24px"},(d.mcp||[]).map(toolCard)));
+}
 
 function renderSettings(){
   var root=document.getElementById("settings"); if(!root) return; clr(root);
