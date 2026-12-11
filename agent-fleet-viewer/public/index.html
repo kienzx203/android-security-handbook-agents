@@ -31,6 +31,18 @@
     --sh:0 1px 2px 0 oklch(0 0 0 / 0.35); --sh-lg:0 10px 34px -6px oklch(0 0 0 / 0.55);
     --scroll:oklch(0.32 0 0); --scroll-h:oklch(0.44 0 0);
   }
+  /* ARTEX default: "hacker" dark-green terminal preset */
+  html[data-theme="hacker"]{
+    --bg:oklch(0.155 0.01 160); --bg2:oklch(0.13 0.01 160); --surface:oklch(0.19 0.012 160); --surface2:oklch(0.26 0.02 160); --elev:oklch(0.26 0.03 165);
+    --border:oklch(0.29 0.028 160); --border2:oklch(0.36 0.035 160);
+    --fg:oklch(0.91 0.05 155); --muted:oklch(0.68 0.04 155); --faint:oklch(0.54 0.03 158);
+    --primary:oklch(0.83 0.2 158); --primary-fg:oklch(0.14 0.02 160);
+    --acc:oklch(0.83 0.2 158); --acc2:oklch(0.9 0.1 158); --cyan:oklch(0.72 0.13 195);
+    --acc-weak:oklch(0.83 0.2 158 / 0.14); --ring:oklch(0.73 0.18 158);
+    --run:oklch(0.83 0.2 158); --done:oklch(0.68 0.04 155); --err:oklch(0.62 0.21 20); --warn:oklch(0.82 0.16 95);
+    --sh:0 1px 3px 0 hsl(0 0% 0% / 0.35); --sh-lg:0 10px 34px -6px hsl(0 0% 0% / 0.6);
+    --scroll:oklch(0.30 0.025 160); --scroll-h:oklch(0.42 0.04 160);
+  }
   *{box-sizing:border-box;}
   html,body{height:100%;}
   body{margin:0;background:var(--bg);color:var(--fg);
@@ -39,7 +51,7 @@
     -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;letter-spacing:-0.011em;
     transition:background .18s ease,color .18s ease;}
   .mono{font-family:"Geist Mono",ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;letter-spacing:0;font-feature-settings:"ss01";}
-  ::selection{background:oklch(0.205 0 0 / 0.14);} html[data-theme="dark"] ::selection{background:oklch(1 0 0 / 0.18);}
+  ::selection{background:oklch(0.205 0 0 / 0.14);} html[data-theme="dark"] ::selection{background:oklch(1 0 0 / 0.18);} html[data-theme="hacker"] ::selection{background:oklch(0.83 0.2 158 / 0.26);}
   :focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:var(--r-xs);}
   button,select,input,textarea{font-family:inherit;}
   ::-webkit-scrollbar{width:10px;height:10px;}
@@ -604,7 +616,7 @@
   .u-h1 svg{width:20px;height:20px;color:var(--muted);}
   .u-sub{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.45;max-width:78ch;}
   .u-head-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-  .u-card{border:1px solid var(--border);background:var(--surface);border-radius:12px;}
+  .u-card{border:1px solid var(--border);background:var(--surface);border-radius:10px;}
   .u-card-h{padding:16px 16px 0;display:flex;flex-direction:column;gap:3px;}
   .u-card-h.row{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:12px;}
   .u-card-t{font-size:15px;font-weight:500;letter-spacing:-0.005em;}
@@ -613,7 +625,7 @@
   .u-grid{display:grid;gap:12px;grid-template-columns:1fr;}
   @media(min-width:640px){.u-grid{grid-template-columns:1fr 1fr;}}
   @media(min-width:1040px){.u-grid{grid-template-columns:1fr 1fr 1fr;}}
-  .u-tile{display:flex;flex-direction:column;gap:8px;border:1px solid var(--border);border-radius:10px;padding:14px;text-align:left;background:var(--surface);cursor:pointer;transition:.14s;position:relative;width:100%;font:inherit;color:inherit;}
+  .u-tile{display:flex;flex-direction:column;gap:8px;border:1px solid var(--border);border-radius:8px;padding:14px;text-align:left;background:var(--surface);cursor:pointer;transition:.14s;position:relative;width:100%;font:inherit;color:inherit;}
   .u-tile:hover{border-color:color-mix(in srgb,var(--primary) 45%,var(--border));background:var(--bg2);}
   .u-tile.nohov{cursor:default;} .u-tile.nohov:hover{border-color:var(--border);background:var(--surface);}
   .u-tile-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
@@ -634,7 +646,7 @@
   .u-badge.warnb{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent);}
   .u-badge.okb{color:var(--run);border-color:color-mix(in srgb,var(--run) 35%,transparent);}
   .u-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:6px;padding:1px 6px;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;}
-  .u-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 10px;border-radius:9px;font-size:13px;font-weight:500;border:1px solid transparent;background:var(--primary);color:var(--primary-fg);cursor:pointer;white-space:nowrap;transition:.14s;font-family:inherit;}
+  .u-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 10px;border-radius:7px;font-size:13px;font-weight:500;border:1px solid transparent;background:var(--primary);color:var(--primary-fg);cursor:pointer;white-space:nowrap;transition:.14s;font-family:inherit;}
   .u-btn:hover{opacity:.88;} .u-btn:disabled{opacity:.5;cursor:not-allowed;} .u-btn svg{width:16px;height:16px;}
   .u-btn.sm{height:28px;padding:0 10px;font-size:12.5px;} .u-btn.sm svg{width:14px;height:14px;}
   .u-btn.out{background:var(--surface);border-color:var(--border);color:var(--fg);} .u-btn.out:hover{background:var(--elev);opacity:1;}
@@ -642,7 +654,7 @@
   .u-btn.sec{background:var(--elev);color:var(--fg);} .u-btn.sec:hover{background:var(--surface2);opacity:1;}
   .u-btn.dstr{background:color-mix(in srgb,var(--err) 12%,transparent);color:var(--err);} .u-btn.dstr:hover{background:color-mix(in srgb,var(--err) 20%,transparent);opacity:1;}
   .u-ic{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;border:none;background:transparent;color:var(--muted);cursor:pointer;transition:.12s;} .u-ic:hover{background:var(--elev);color:var(--fg);} .u-ic svg{width:15px;height:15px;} .u-ic.sm{width:26px;height:26px;} .u-ic.sm svg{width:14px;height:14px;} .u-ic.del:hover{color:var(--err);}
-  .u-tabs{display:inline-flex;align-items:center;gap:0;background:var(--elev);border-radius:9px;padding:3px;height:32px;}
+  .u-tabs{display:inline-flex;align-items:center;gap:0;background:var(--elev);border-radius:7px;padding:3px;height:32px;}
   .u-tab{height:26px;display:inline-flex;align-items:center;gap:6px;padding:0 11px;border-radius:7px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border:none;background:transparent;font-family:inherit;white-space:nowrap;}
   .u-tab.on{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.07);}
   .u-tab .u-badge.tiny{margin-left:2px;}
@@ -655,7 +667,7 @@
   .u-table tbody tr.click{cursor:pointer;} .u-table tbody tr:hover{background:color-mix(in srgb,var(--elev) 55%,transparent);} .u-table tr.sel,.u-table tr.sel:hover{background:var(--elev);}
   .u-mono{font-family:ui-monospace,monospace;}
   .u-num{font-variant-numeric:tabular-nums;}
-  .u-in,.u-sel,.u-ta{height:32px;border:1px solid var(--border);background:transparent;border-radius:9px;padding:0 10px;font:inherit;font-size:13px;color:var(--fg);width:100%;transition:.12s;}
+  .u-in,.u-sel,.u-ta{height:32px;border:1px solid var(--border);background:transparent;border-radius:7px;padding:0 10px;font:inherit;font-size:13px;color:var(--fg);width:100%;transition:.12s;}
   .u-ta{height:auto;padding:8px 10px;resize:vertical;line-height:1.55;}
   .u-in:focus,.u-sel:focus,.u-ta:focus{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px var(--acc-weak);}
   .u-field{display:flex;flex-direction:column;gap:6px;} .u-label{font-size:13px;font-weight:500;}
@@ -709,7 +721,7 @@
       <button class="tb-search" id="tb-search" title="Search"><span class="ic" id="ic-search"></span><span class="tb-search-ph" id="tb-search-ph">Search…</span><kbd class="tb-kbd">Ctrl K</kbd></button>
       <span class="grow"></span>
       <span class="tb-conn" id="st-conn" title="connection"><span class="ic" id="ic-conn"></span></span>
-      <span class="tb-ver" id="tb-ver">Version · artex-15</span>
+      <span class="tb-ver" id="tb-ver">Version · artex-16</span>
       <button class="tb-ic" id="btn-theme" title="Theme"><span class="ic" id="ic-theme"></span></button>
       <button class="tb-ic" id="btn-reset" title="Reset"><span class="ic" id="ic-reset"></span></button>
       <span class="tb-account" id="tb-account" title="Operator"><span class="nu-av sm">OP</span></span>
@@ -736,7 +748,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-15";
+var AFV_BUILD="artex-16";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -862,7 +874,7 @@ Object.assign(I18N.vi,{
 Object.assign(I18N.en,{
   "nav.g.workspace":"Features","nav.g.system":"System",
   "nav.dashboard":"Dashboard","nav.chat":"Chat","nav.tasks":"Tasks","nav.findings":"Findings","nav.settings":"Settings",
-  "theme.light":"Light","theme.dark":"Dark","theme.system":"System",
+  "theme.hacker":"Hacker","theme.light":"Light","theme.dark":"Dark","theme.system":"System",
   "dash.title":"Overview","dash.activity":"Activity feed","dash.total":"total","dash.sub":"Global system status · Refreshes live","dash.projects":"Projects","dash.agents":"Active agents","dash.tasksc":"Active tasks","dash.findings":"Findings","dash.events":"Events",
   "dash.quick":"Quick actions","dash.open.chat":"Open Chat","dash.open.tasks":"New task","dash.recent":"Recent activity","dash.none":"No activity yet.",
   "fp.sub":"Confirmed findings across all tasks.","fp.empty":"No findings yet. Run a task to collect findings.","fp.task":"Task",
@@ -925,7 +937,7 @@ Object.assign(I18N.en,{
 Object.assign(I18N.vi,{
   "nav.g.workspace":"Chức năng","nav.g.system":"Hệ thống",
   "nav.dashboard":"Tổng quan","nav.chat":"Trò chuyện","nav.tasks":"Nhiệm vụ","nav.findings":"Lỗ hổng","nav.settings":"Cài đặt",
-  "theme.light":"Sáng","theme.dark":"Tối","theme.system":"Hệ thống",
+  "theme.hacker":"Hacker","theme.light":"Sáng","theme.dark":"Tối","theme.system":"Hệ thống",
   "dash.title":"Tổng quan","dash.activity":"Dòng hoạt động","dash.total":"tổng","dash.sub":"Trạng thái hệ thống · Cập nhật trực tiếp","dash.projects":"Dự án","dash.agents":"Agent đang chạy","dash.tasksc":"Nhiệm vụ đang chạy","dash.findings":"Lỗ hổng","dash.events":"Sự kiện",
   "dash.quick":"Thao tác nhanh","dash.open.chat":"Mở Trò chuyện","dash.open.tasks":"Nhiệm vụ mới","dash.recent":"Hoạt động gần đây","dash.none":"Chưa có hoạt động.",
   "fp.sub":"Các lỗ hổng đã xác nhận qua mọi nhiệm vụ.","fp.empty":"Chưa có lỗ hổng. Chạy một nhiệm vụ để thu thập.","fp.task":"Nhiệm vụ",
@@ -1152,19 +1164,25 @@ document.getElementById("sb-logo").innerHTML='<svg xmlns="http://www.w3.org/2000
 })();
 
 /* ---------- theme (light · dark · system, ARTEX 3-way cycle) ---------- */
-var THEME="light";
+var THEME="hacker";
 function sysDark(){ try{ return window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches; }catch(e){ return false; } }
 function applyTheme(mode){
   THEME=mode; var eff=(mode==="system")?(sysDark()?"dark":"light"):mode;
   document.documentElement.dataset.theme=eff;
-  var ic=document.getElementById("ic-theme"); if(ic) ic.innerHTML=svg(mode==="system"?"activity":(eff==="dark"?"sun":"moon"));
+  var ic=document.getElementById("ic-theme"); if(ic) ic.innerHTML=svg(mode==="system"?"activity":mode==="hacker"?"terminal":(eff==="dark"?"sun":"moon"));
   var tl=document.getElementById("theme-lbl"); if(tl) tl.textContent=t("theme."+mode);
   try{ localStorage.setItem("afv-theme",mode); }catch(e){}
 }
-(function(){ var saved="light"; try{ saved=localStorage.getItem("afv-theme")||"light"; }catch(e){}
-  applyTheme(["light","dark","system"].indexOf(saved)>=0?saved:"light");
+(function(){ var saved="hacker";
+  try{
+    /* one-time migration: adopt the ARTEX "hacker" default even for returning
+       browsers that saved the old light/grey default before this change */
+    if(localStorage.getItem("afv-theme-v2")!=="1"){ localStorage.removeItem("afv-theme"); localStorage.setItem("afv-theme-v2","1"); }
+    saved=localStorage.getItem("afv-theme")||"hacker";
+  }catch(e){}
+  applyTheme(["hacker","light","dark","system"].indexOf(saved)>=0?saved:"hacker");
   var bt=document.getElementById("btn-theme");
-  if(bt) bt.addEventListener("click",function(){ applyTheme({light:"dark",dark:"system",system:"light"}[THEME]||"light"); });
+  if(bt) bt.addEventListener("click",function(){ applyTheme({hacker:"dark",dark:"light",light:"system",system:"hacker"}[THEME]||"hacker"); });
 })();
 
 /* ---------- sidebar navigation (ARTEX shell) ---------- */
@@ -2400,7 +2418,7 @@ function renderTool(){
 function renderSettings(){
   var root=document.getElementById("settings"); if(!root) return; clr(root); root.className="u-page";
   root.appendChild(el("div",{class:"u-head"},el("div",{},el("div",{class:"u-h1"},t("nav.settings")))));
-  var themeSel=el("select",{class:"u-sel"}); [["light","theme.light"],["dark","theme.dark"],["system","theme.system"]].forEach(function(m){ var o=el("option",{value:m[0]}); o.textContent=t(m[1]); if(THEME===m[0])o.selected=true; themeSel.appendChild(o); });
+  var themeSel=el("select",{class:"u-sel"}); [["hacker","theme.hacker"],["dark","theme.dark"],["light","theme.light"],["system","theme.system"]].forEach(function(m){ var o=el("option",{value:m[0]}); o.textContent=t(m[1]); if(THEME===m[0])o.selected=true; themeSel.appendChild(o); });
   themeSel.addEventListener("change",function(){ applyTheme(themeSel.value); });
   var langSel=el("select",{class:"u-sel"}); [["en","English"],["vi","Tiếng Việt"]].forEach(function(m){ var o=el("option",{value:m[0]}); o.textContent=m[1]; if(LANG===m[0])o.selected=true; langSel.appendChild(o); });
   langSel.addEventListener("change",function(){ setLang(langSel.value); });
