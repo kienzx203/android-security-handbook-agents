@@ -20,6 +20,7 @@ import * as toolexec from "./toolexec.js";
 import * as workspace from "./workspace.js";
 import * as llm from "./llm.js";
 import * as toolcat from "./tools.js";
+import * as conversations from "./conversations.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.AFV_PORT ? Number(process.env.AFV_PORT) : 4317;
@@ -48,7 +49,10 @@ app.post("/api/reset", (_req, res) => { fleet.reset(); chatLog.length = 0; res.j
 const wrap = (fn) => async (req, res) => { try { res.json(await fn(req)); } catch (e) { res.status(400).json({ error: String(e.message || e) }); } };
 app.get("/api/projects", wrap(() => projects.list()));
 app.post("/api/projects", wrap((req) => { const p = projects.create(req.body?.name, { withClaude: !!req.body?.withClaude }); library.applyTo(p.path); return p; }));
-app.delete("/api/projects/:name", wrap((req) => projects.remove(req.params.name)));
+app.delete("/api/projects/:name", wrap((req) => {
+  try { for (const c of conversations.list(req.params.name)) { try { chat.stop(c.id); } catch {} } conversations.removeByProject(req.params.name); } catch {}
+  return projects.remove(req.params.name);
+}));
 app.post("/api/projects/restore", wrap((req) => { const p = projects.restore(req.body?.trash); library.applyTo(p.path); return p; }));
 app.get("/api/settings", wrap(() => ({ root: projects.getRoot() })));
 app.post("/api/settings", wrap((req) => ({ root: projects.setRoot(req.body?.root) })));
@@ -98,11 +102,17 @@ app.get("/api/tools", wrap(() => toolcat.catalog()));
 app.get("/api/board", wrap((req) => board.get(projects.resolveProjectPath(req.query.project))));
 app.post("/api/board/reset", wrap((req) => board.reset(projects.resolveProjectPath(req.body.project))));
 
-// chat (also available over WS)
-app.post("/api/chat/send", wrap((req) => chat.send(projects.resolveProjectPath(req.body.project), String(req.body.text || ""))));
-app.post("/api/chat/stop", wrap((req) => chat.stop(projects.resolveProjectPath(req.body.project))));
-app.post("/api/chat/interrupt", wrap((req) => chat.interrupt(projects.resolveProjectPath(req.body.project))));
-app.get("/api/models", wrap((req) => chat.listModels(projects.resolveProjectPath(req.query.project))));
+// chat conversations (named threads per project, each with an optional agent)
+app.get("/api/conversations", wrap((req) => conversations.list(req.query.project || "")));
+app.post("/api/conversations", wrap((req) => conversations.create(req.body?.project, { title: req.body?.title, agent: req.body?.agent })));
+app.patch("/api/conversations/:id", wrap((req) => conversations.update(req.params.id, req.body || {})));
+app.delete("/api/conversations/:id", wrap((req) => { try { chat.stop(req.params.id); } catch {} return conversations.remove(req.params.id); }));
+
+// chat (also available over WS) — keyed by conversation id
+app.post("/api/chat/send", wrap((req) => chat.send(req.body.conv, String(req.body.text || ""))));
+app.post("/api/chat/stop", wrap((req) => chat.stop(req.body.conv)));
+app.post("/api/chat/interrupt", wrap((req) => chat.interrupt(req.body.conv)));
+app.get("/api/models", wrap((req) => chat.listModels(req.query.conv)));
 
 // mission orchestrator (planner + worker pool)
 app.get("/api/mission", wrap((req) => engine.missionState(projects.resolveProjectPath(req.query.project))));
@@ -113,8 +123,8 @@ app.post("/api/mission/resume", wrap((req) => engine.resumeMission(projects.reso
 app.post("/api/mission/stop", wrap((req) => engine.stopMission(projects.resolveProjectPath(req.body.project))));
 app.post("/api/mission/cap", wrap((req) => engine.setCap(projects.resolveProjectPath(req.body.project), Number(req.body.cap))));
 app.post("/api/graph/reset", wrap((req) => graph.reset(projects.resolveProjectPath(req.body.project))));
-app.post("/api/chat/model", wrap((req) => chat.setModel(projects.resolveProjectPath(req.body.project), req.body.model)));
-app.post("/api/chat/effort", wrap((req) => chat.setEffort(projects.resolveProjectPath(req.body.project), req.body.effort)));
+app.post("/api/chat/model", wrap((req) => chat.setModel(req.body.conv, req.body.model)));
+app.post("/api/chat/effort", wrap((req) => chat.setEffort(req.body.conv, req.body.effort)));
 
 // Never cache the UI — some embedded browsers hold a stale copy across edits.
 app.use(express.static(path.join(__dirname, "..", "public"), {
@@ -157,18 +167,18 @@ wss.on("connection", (ws) => {
   ws.on("message", (buf) => {
     let m; try { m = JSON.parse(buf.toString()); } catch { return; }
     try {
-      if (m.cmd === "chat.send") chat.send(projects.resolveProjectPath(m.project), String(m.text || ""));
-      else if (m.cmd === "chat.stop") chat.stop(projects.resolveProjectPath(m.project));
-      else if (m.cmd === "chat.interrupt") chat.interrupt(projects.resolveProjectPath(m.project));
-      else if (m.cmd === "chat.model") chat.setModel(projects.resolveProjectPath(m.project), m.model);
-      else if (m.cmd === "chat.effort") chat.setEffort(projects.resolveProjectPath(m.project), m.effort);
+      if (m.cmd === "chat.send") chat.send(m.conv, String(m.text || ""));
+      else if (m.cmd === "chat.stop") chat.stop(m.conv);
+      else if (m.cmd === "chat.interrupt") chat.interrupt(m.conv);
+      else if (m.cmd === "chat.model") chat.setModel(m.conv, m.model);
+      else if (m.cmd === "chat.effort") chat.setEffort(m.conv, m.effort);
       else if (m.cmd === "mission.start") engine.startMission(projects.resolveProjectPath(m.project), projects.resolveProjectPath(m.project), m);
       else if (m.cmd === "mission.pause") engine.pauseMission(projects.resolveProjectPath(m.project));
       else if (m.cmd === "mission.resume") engine.resumeMission(projects.resolveProjectPath(m.project));
       else if (m.cmd === "mission.stop") engine.stopMission(projects.resolveProjectPath(m.project));
       else if (m.cmd === "mission.cap") engine.setCap(projects.resolveProjectPath(m.project), Number(m.cap));
     } catch (e) {
-      ws.send(JSON.stringify({ type: "chat", sub: "system", project: m.project, text: "ERROR: " + (e.message || e) }));
+      ws.send(JSON.stringify({ type: "chat", sub: "system", conv: m.conv, project: m.project, text: "ERROR: " + (e.message || e) }));
     }
   });
 });

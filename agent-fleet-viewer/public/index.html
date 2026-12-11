@@ -122,6 +122,19 @@
     margin:0 0 12px;display:flex;align-items:center;gap:7px;}
   .sec .ic{color:var(--faint);} .sec .ic svg{width:13px;height:13px;}
   .sec.mt{margin-top:22px;}
+  .sec.sec-row{margin-bottom:8px;} .sec.sec-row .grow{flex:1;} .sec.sec-row .iconbtn{width:26px;height:26px;border-radius:7px;} .sec.sec-row .iconbtn svg{width:14px;height:14px;}
+  /* conversations */
+  .cvlist{display:flex;flex-direction:column;gap:6px;}
+  .cvcard{position:relative;border:1px solid var(--border);border-radius:10px;padding:9px 10px;background:var(--surface);cursor:pointer;transition:.14s ease;display:flex;align-items:center;gap:8px;}
+  .cvcard:hover{border-color:var(--border2);background:var(--elev);}
+  .cvcard:hover .cv-acts{opacity:1;}
+  .cvcard.sel{border-color:var(--acc);background:var(--acc-weak);}
+  .cv-main{flex:1;min-width:0;} .cv-ttl{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cv-ag{display:flex;align-items:center;gap:4px;font-size:10.5px;color:var(--muted);margin-top:2px;} .cv-ag svg{width:11px;height:11px;}
+  .cv-acts{display:flex;gap:1px;opacity:0;transition:.14s;flex:none;}
+  .cv-ic{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:var(--faint);cursor:pointer;} .cv-ic svg{width:13px;height:13px;}
+  .cv-ic:hover{color:var(--fg);background:var(--surface);} .cv-ic.on{color:var(--acc);opacity:1;} .cv-ic.del:hover{color:var(--err);}
+  .cvcard.sel .cv-acts{opacity:1;}
 
   /* projects */
   .rootbar{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin-bottom:10px;
@@ -612,7 +625,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-10";
+var AFV_BUILD="artex-11";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -791,7 +804,11 @@ Object.assign(I18N.en,{
   "llm.save":"Save defaults","llm.saved":"LLM defaults saved","llm.models":"Available models",
   "tool.sub":"Tools agents can call, with live usage counts from the tool-executions log.",
   "tool.note":"System tools are Claude Code built-ins granted to every agent (not editable — agents already have real Bash/WebFetch). MCP tools are this app's in-process mission blackboard.",
-  "tool.system":"System","tool.system.h":"System tools","tool.mcp.h":"MCP tools (mission)","tool.calls":"{0} calls"
+  "tool.system":"System","tool.system.h":"System tools","tool.mcp.h":"MCP tools (mission)","tool.calls":"{0} calls",
+  "conv.sec":"Conversations","conv.new":"New chat","conv.new.sub":"A named thread in this project. Pick an agent to give it a persona (optional).",
+  "conv.empty":"No conversations yet. Create one above.","conv.empty.pick":"Pick a conversation, or start a new one.",
+  "conv.title":"Title","conv.title.ph":"e.g. Recon notes","conv.agent":"Agent","conv.agent.none":"None (plain Claude Code)",
+  "conv.create":"Create","conv.pin":"Pin","conv.rename":"Rename","conv.del":"Delete conversation","conv.del.body":"Delete “{0}” and its history?","conv.deleted":"Conversation deleted"
 });
 Object.assign(I18N.vi,{
   "nav.g.workspace":"Không gian","nav.g.system":"Hệ thống",
@@ -849,7 +866,11 @@ Object.assign(I18N.vi,{
   "llm.save":"Lưu mặc định","llm.saved":"Đã lưu mặc định LLM","llm.models":"Model khả dụng",
   "tool.sub":"Các tool agent có thể gọi, kèm số lần dùng thực tế từ log tool-executions.",
   "tool.note":"System tool là built-in của Claude Code cấp cho mọi agent (không sửa — agent đã có Bash/WebFetch thật). MCP tool là blackboard mission in-process của app.",
-  "tool.system":"System","tool.system.h":"System tools","tool.mcp.h":"MCP tools (mission)","tool.calls":"{0} lần gọi"
+  "tool.system":"System","tool.system.h":"System tools","tool.mcp.h":"MCP tools (mission)","tool.calls":"{0} lần gọi",
+  "conv.sec":"Hội thoại","conv.new":"Chat mới","conv.new.sub":"Một thread đặt tên trong project này. Chọn agent để gán vai trò (tùy chọn).",
+  "conv.empty":"Chưa có hội thoại. Tạo một cái ở trên.","conv.empty.pick":"Chọn một hội thoại, hoặc tạo mới.",
+  "conv.title":"Tiêu đề","conv.title.ph":"vd: Ghi chú recon","conv.agent":"Agent","conv.agent.none":"Không (Claude Code thuần)",
+  "conv.create":"Tạo","conv.pin":"Ghim","conv.rename":"Đổi tên","conv.del":"Xóa hội thoại","conv.del.body":"Xóa “{0}” và lịch sử của nó?","conv.deleted":"Đã xóa hội thoại"
 });
 var LANG=(function(){ try{ return localStorage.getItem("afv-lang")||"en"; }catch(e){ return "en"; } })();
 function t(k){ var d=I18N[LANG]||I18N.en; var s=(d&&d[k]!=null)?d[k]:(I18N.en[k]!=null?I18N.en[k]:k);
@@ -993,7 +1014,8 @@ function md(src){
 var S={ conn:"connecting", agents:[], events:[], chat:{}, sess:{}, sel:null, projects:null, boards:{}, rtab:"fleet", models:{}, _mlive:{}, _mfetch:{},
   page:(function(){ try{ return localStorage.getItem("afv-page")||"dashboard"; }catch(e){ return "dashboard"; } })(),
   missions:{}, mgraphs:{}, mtab:"session", mlane:"planner", mlog:{}, library:null, brains:null, mission:"pentest",
-  te:{q:"",project:"",page:1,size:50,data:null}, ws:{path:"",data:null}, llm:null, tools:null };
+  te:{q:"",project:"",page:1,size:50,data:null}, ws:{path:"",data:null}, llm:null, tools:null,
+  conv:null, convs:{} };
 var MODELS=[
   {value:"",lk:"model.default.label",dk:"model.default.desc"},
   {value:"opus",lk:"model.opus.label",dk:"model.opus.desc"},
@@ -1104,8 +1126,9 @@ function connect(){
       S.agents=m.agents||[]; S.events=m.events||[]; S.chat={}; S.sess={}; S.boards={};
       (m.boards||[]).forEach(function(b){ S.boards[b.project]=b; });
       (m.chatLog||[]).forEach(function(c){
-        if(c.type==="chat"){ (S.chat[c.project]=S.chat[c.project]||[]).push(c); }
-        else if(c.type==="session"){ S.sess[c.project]=Object.assign(S.sess[c.project]||{},c); }
+        var k=c.conv||c.project;
+        if(c.type==="chat"){ (S.chat[k]=S.chat[k]||[]).push(c); }
+        else if(c.type==="session"){ S.sess[k]=Object.assign(S.sess[k]||{},c); }
       });
       S.missions=m.missions||{}; S.mgraphs=m.graphs||{}; S.mlog={};
       (m.missionLog||[]).forEach(applyEngineEv);
@@ -1116,14 +1139,15 @@ function connect(){
     else if(m.type==="event"){ S.agents=m.agents||S.agents; if(m.event){ S.events.push(m.event); if(S.events.length>500) S.events.shift(); } renderHeader(); renderRight(); }
     else if(m.type==="board"){ S.boards[m.project]=m.board; renderRight(); }
     else if(m.type==="chat"){
-      if(m.sub==="delta"||m.sub==="delta_stop"){ if(S.sel&&S.sel.path===m.project) streamLive(m); return; }
-      (S.chat[m.project]=S.chat[m.project]||[]).push(m);
-      if(S.sel&&S.sel.path===m.project){
+      var k=m.conv||m.project;
+      if(m.sub==="delta"||m.sub==="delta_stop"){ if(S.conv&&S.conv===k) streamLive(m); return; }
+      (S.chat[k]=S.chat[k]||[]).push(m);
+      if(S.conv&&S.conv===k){
         if(m.sub==="assistant"&&m.replayOnly){ if(liveBubble){ liveBubble.innerHTML=md(m.text); liveBubble=null; } else appendMsg(m); }
         else appendMsg(m);
       }
     }
-    else if(m.type==="session"){ S.sess[m.project]=Object.assign(S.sess[m.project]||{},m); if(S.sel&&S.sel.path===m.project){ renderChatHead(); updateWorking(); } }
+    else if(m.type==="session"){ var sk=m.conv||m.project; S.sess[sk]=Object.assign(S.sess[sk]||{},m); if(S.conv&&S.conv===sk){ renderChatHead(); updateWorking(); } }
   };
 }
 function sendWS(o){ if(ws&&ws.readyState===1) ws.send(JSON.stringify(o)); }
@@ -1160,7 +1184,7 @@ function renderProjects(){
         if(!ok) return;
         api("/api/projects/"+encodeURIComponent(p.id||p.name),{method:"DELETE"}).then(function(r){
           if(r&&r.error){ toast(r.error,"err"); return; }
-          if(S.sel&&S.sel.path===p.path){ S.sel=null; renderChat(); renderRight(); }
+          if(S.sel&&S.sel.path===p.path){ S.sel=null; S.conv=null; renderChat(); renderRight(); }
           var trashed=r&&r.trashed;
           toast(t("proj.trashed",p.name),"info",trashed?{label:t("proj.undo"),fn:function(){
             api("/api/projects/restore",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({trash:trashed})})
@@ -1177,10 +1201,66 @@ function renderProjects(){
         p.hasClaude? el("span",{class:"tag ok"},icon("bolt"),p.skills+" skills · "+p.agents+" agents") : el("span",{class:"tag"},"no .claude"),
         el("span",{class:"tag"},ago(p.mtime))),
       trash);
-    card.addEventListener("click",function(){ S.sel=p; renderProjects(); renderChat(); renderRight(); });
+    card.addEventListener("click",function(){ selectProject(p); });
     list.appendChild(card);
   });
   root.appendChild(list);
+  // --- conversations (threads) for the selected project ---
+  if(S.sel){
+    root.appendChild(el("div",{class:"sec sec-row",style:"margin-top:14px"},icon("msg"),el("span",{},t("conv.sec")),el("span",{class:"grow"}),
+      el("button",{class:"iconbtn grad",title:t("conv.new"),onclick:newConversation},icon("plus"))));
+    var cvs=S.convs[S.sel.name];
+    if(cvs===undefined){ loadConversations(S.sel.name,true); root.appendChild(el("div",{class:"empty",style:"padding:10px"},t("lib.loading"))); }
+    else if(!cvs.length){ root.appendChild(el("div",{class:"empty",style:"padding:12px"},icon("msg"),el("div",{},t("conv.empty")))); }
+    else { var cl=el("div",{class:"cvlist"}); cvs.forEach(function(c){ cl.appendChild(convCard(c)); }); root.appendChild(cl); }
+  }
+}
+/* ---------- conversations (named chat threads per project) ---------- */
+function selectProject(p){ S.sel=p; S.conv=null; loadConversations(p.name,true); renderProjects(); renderChat(); renderRight(); if(S.page==="tasks") renderMission(); }
+function loadConversations(name,selectFirst){
+  return api("/api/conversations?project="+encodeURIComponent(name)).then(function(list){
+    S.convs[name]=list||[];
+    if(selectFirst){ var still=S.conv&&(list||[]).some(function(c){return c.id===S.conv;}); if(!still) S.conv=(list&&list.length)?list[0].id:null; }
+    if(S.sel&&S.sel.name===name&&S.page!=="tasks"){ renderProjects(); renderChat(); }
+    return list;
+  }).catch(function(){ S.convs[name]=[]; });
+}
+function convAgentName(slug){ if(!slug) return ""; var a=(S.library&&S.library.agents)?S.library.agents:[]; for(var i=0;i<a.length;i++) if(a[i].id===slug) return a[i].name; return slug; }
+function newConversation(){ if(S.sel) openNewConvSheet(); }
+function createConv(title,agent){
+  api("/api/conversations",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({project:S.sel.name,title:title||"New chat",agent:agent||""})}).then(function(c){
+    if(c&&c.error){ toast(c.error,"err"); return; }
+    (S.convs[S.sel.name]=S.convs[S.sel.name]||[]).unshift(c); S.conv=c.id; renderProjects(); renderChat();
+  }).catch(function(){ toast("request failed","err"); });
+}
+function openNewConvSheet(){
+  var ov=el("div",{class:"sheet-ov",onclick:function(e){ if(e.target===ov) close(); }});
+  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+  var titleIn=el("input",{class:"inp",placeholder:t("conv.title.ph")});
+  var agentSel=el("select",{class:"inp"}); var o0=el("option",{value:""}); o0.textContent=t("conv.agent.none"); agentSel.appendChild(o0);
+  ((S.library&&S.library.agents)?S.library.agents:[]).forEach(function(a){ var o=el("option",{value:a.id}); o.textContent=a.name; agentSel.appendChild(o); });
+  function field(lbl,node){ return el("label",{class:"sheet-f"},el("span",{class:"sheet-lbl"},lbl),node); }
+  var sheet=el("div",{class:"sheet"},
+    el("div",{class:"sheet-hd"},el("div",{class:"sheet-t"},t("conv.new")),el("button",{class:"sheet-x",onclick:close},icon("x"))),
+    el("div",{class:"sheet-sub"},t("conv.new.sub")),
+    el("div",{class:"sheet-body"},field(t("conv.title"),titleIn),field(t("conv.agent"),agentSel)),
+    el("div",{class:"sheet-ft"},el("button",{class:"mbtn ghost2",onclick:close},t("dlg.cancel")),el("button",{class:"mbtn",onclick:function(){ createConv(titleIn.value.trim(),agentSel.value); close(); }},icon("plus"),t("conv.create"))));
+  ov.appendChild(sheet); document.body.appendChild(ov); setTimeout(function(){ try{titleIn.focus();}catch(e){} },30);
+}
+function convCard(c){
+  var sel=S.conv===c.id;
+  var pin=el("span",{class:"cv-ic"+(c.pinned?" on":""),title:t("conv.pin"),onclick:function(e){ e.stopPropagation();
+    api("/api/conversations/"+c.id,{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({pinned:!c.pinned})}).then(function(){ loadConversations(S.sel.name,false); }); }},icon("bolt"));
+  var ren=el("span",{class:"cv-ic",title:t("conv.rename"),onclick:function(e){ e.stopPropagation();
+    askName(t("conv.rename"),c.title).then(function(nm){ if(!nm) return; api("/api/conversations/"+c.id,{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({title:nm})}).then(function(){ loadConversations(S.sel.name,false); }); }); }},icon("file"));
+  var del=el("span",{class:"cv-ic del",title:t("lib.remove"),onclick:function(e){ e.stopPropagation();
+    confirmDialog({title:t("conv.del"),body:t("conv.del.body",c.title),confirmLabel:t("lib.remove"),cancelLabel:t("dlg.cancel"),danger:true}).then(function(ok){ if(!ok) return;
+      api("/api/conversations/"+c.id,{method:"DELETE"}).then(function(){ if(S.conv===c.id) S.conv=null; delete S.chat[c.id]; delete S.sess[c.id]; loadConversations(S.sel.name,true); toast(t("conv.deleted"),"ok"); }); }); }},icon("trash"));
+  var card=el("div",{class:"cvcard"+(sel?" sel":"")},
+    el("div",{class:"cv-main"},el("div",{class:"cv-ttl",text:c.title}),c.agent?el("div",{class:"cv-ag"},icon("bot"),el("span",{text:convAgentName(c.agent)})):null),
+    el("div",{class:"cv-acts"},pin,ren,del));
+  card.addEventListener("click",function(){ if(S.conv!==c.id){ S.conv=c.id; renderProjects(); renderChat(); if(S.models[c.id]===undefined) loadModels(c.id); } });
+  return card;
 }
 
 /* ---------- chat ---------- */
@@ -1224,89 +1304,93 @@ function appendMsg(m){ if(!chatBody) return; dropHint();
   chatBody.scrollTop=chatBody.scrollHeight;
 }
 function setWorking(on){ if(!working) return; working.style.display=on?"inline-flex":"none"; if(on) chatBody.scrollTop=chatBody.scrollHeight; }
-function updateWorking(){ if(!working||!S.sel) return; var st=(S.sess[S.sel.path]||{}).status; setWorking(st==="running"); }
+function convObj(){ if(!S.sel||!S.conv) return null; var l=S.convs[S.sel.name]||[]; for(var i=0;i<l.length;i++) if(l[i].id===S.conv) return l[i]; return null; }
+function updateWorking(){ if(!working||!S.conv) return; var st=(S.sess[S.conv]||{}).status; setWorking(st==="running"); }
 function renderChatHead(){
-  var h=document.getElementById("chat-head"); if(!h||!S.sel) return;
-  var se=S.sess[S.sel.path]||{}, st=se.status||"idle";
+  var h=document.getElementById("chat-head"); if(!h||!S.conv) return;
+  var se=S.sess[S.conv]||{}, st=se.status||"idle";
   h.querySelector(".dot").className="dot "+(st==="error"?"err":st==="running"?"run":"done");
   h.querySelector(".spill span.lbl").textContent=st; h.querySelector(".spill span.mdl").textContent=(se.model?" · "+se.model:"")+(se.effort?" · "+se.effort:"");
 }
-function buildModelSelect(p,se){
-  var list=(S.models[p.path]&&S.models[p.path].length)?S.models[p.path]:MODELS;
-  var cur=se.pinned||"";
+function buildModelSelect(cid,se){
+  var list=(S.models[cid]&&S.models[cid].length)?S.models[cid]:MODELS;
+  var cur=se.pinned||se.model||"";
   var sel=el("select",{class:"mdlsel",title:t("picker.model.title")});
   list.forEach(function(o){ var op=el("option",{value:o.value}); op.textContent=optLabel(o); var dd=optDesc(o); if(dd) op.title=dd; if(o.value===cur) op.selected=true; sel.appendChild(op); });
+  sel.value=cur;
   sel.addEventListener("change",function(){
-    sendWS({cmd:"chat.model",project:p.name,model:sel.value});
+    sendWS({cmd:"chat.model",conv:cid,model:sel.value});
     var patch={pinned:sel.value||null,modelPinned:!!sel.value}; if(sel.value) patch.model=sel.value;
-    S.sess[p.path]=Object.assign(S.sess[p.path]||{},patch);
+    S.sess[cid]=Object.assign(S.sess[cid]||{},patch);
     renderChatHead();
   });
   return sel;
 }
-function buildEffortSelect(p,se){
+function buildEffortSelect(cid,se){
   var cur=se.effort||"";
   var sel=el("select",{class:"mdlsel",title:t("picker.effort.title")});
   EFFORTS.forEach(function(o){ var op=el("option",{value:o.value}); op.textContent=optLabel(o); if(o.value===cur) op.selected=true; sel.appendChild(op); });
   sel.addEventListener("change",function(){
-    sendWS({cmd:"chat.effort",project:p.name,effort:sel.value});
-    S.sess[p.path]=Object.assign(S.sess[p.path]||{},{effort:sel.value||null});
+    sendWS({cmd:"chat.effort",conv:cid,effort:sel.value});
+    S.sess[cid]=Object.assign(S.sess[cid]||{},{effort:sel.value||null});
     renderChatHead();
   });
   return sel;
 }
-function modelDesc(p,v){
-  var list=(S.models[p.path]&&S.models[p.path].length)?S.models[p.path]:MODELS;
+function modelDesc(cid,v){
+  var list=(S.models[cid]&&S.models[cid].length)?S.models[cid]:MODELS;
   for(var i=0;i<list.length;i++) if(list[i].value===v) return optDesc(list[i]);
   return "";
 }
-function loadModels(p){
-  if(S._mfetch[p.path]) return;
-  S._mfetch[p.path]=true;
-  if(S.models[p.path]===undefined) S.models[p.path]=MODELS;
-  api("/api/models?project="+encodeURIComponent(p.name)).then(function(r){
-    S._mfetch[p.path]=false;
+function loadModels(cid){
+  if(!cid||S._mfetch[cid]) return;
+  S._mfetch[cid]=true;
+  if(S.models[cid]===undefined) S.models[cid]=MODELS;
+  api("/api/models?conv="+encodeURIComponent(cid)).then(function(r){
+    S._mfetch[cid]=false;
     if(r&&r.models&&r.models.length){
-      S.models[p.path]=[{value:"",lk:"model.default.label",dk:"model.default.desc"}].concat(
+      S.models[cid]=[{value:"",lk:"model.default.label",dk:"model.default.desc"}].concat(
         r.models.filter(function(m){return m.value&&m.value!=="default";}).map(function(m){
           return {value:m.value,label:m.displayName||m.value,desc:m.description||""}; }));
-      S._mlive[p.path]=true;
-      if(S.sel&&S.sel.path===p.path){ if(S.page==="tasks") renderMission(); else renderChat(); }
+      S._mlive[cid]=true;
+      if(S.conv===cid&&S.page!=="tasks") renderChat();
     }
-  }).catch(function(){ S._mfetch[p.path]=false; });
+  }).catch(function(){ S._mfetch[cid]=false; });
 }
 function renderChat(){
   var col=document.getElementById("chat"); clr(col); chatBody=null; working=null;
-  if(!S.sel){ col.appendChild(el("div",{class:"empty",style:"margin:auto;max-width:300px"},icon("bot"),el("div",{},t("chat.empty.pick")))); return; }
-  var p=S.sel, se=S.sess[p.path]||{}, st=se.status||"idle";
+  if(!S.sel){ col.appendChild(el("div",{class:"empty",style:"margin:auto;max-width:300px"},icon("folder"),el("div",{},t("chat.empty.pick")))); return; }
+  if(!S.conv){ col.appendChild(el("div",{class:"empty",style:"margin:auto;max-width:320px"},icon("msg"),el("div",{},t("conv.empty.pick")),
+    el("button",{class:"mbtn",style:"margin-top:12px",onclick:newConversation},icon("plus"),t("conv.new")))); return; }
+  var cid=S.conv, c=convObj()||{title:"Chat",agent:""}, se=S.sess[cid]||{}, st=se.status||"idle";
   var head=el("div",{class:"chead",id:"chat-head"},
-    el("span",{class:"avatar"},icon("bot")),
-    el("div",{},el("div",{class:"ttl",text:p.name}),el("div",{class:"sub mono",text:p.path})),
+    el("span",{class:"avatar"},icon(c.agent?"bot":"msg")),
+    el("div",{},el("div",{class:"ttl",text:c.title||"Chat"}),el("div",{class:"sub mono",text:S.sel.name+(c.agent?(" · "+convAgentName(c.agent)):"")})),
     el("span",{class:"grow"}),
     el("span",{class:"spill"},el("span",{class:"dot "+(st==="error"?"err":st==="running"?"run":"done")}),el("span",{class:"lbl",text:st}),el("span",{class:"mdl",text:(se.model?" · "+se.model:"")+(se.effort?" · "+se.effort:"")})),
-    el("button",{class:"iconbtn",title:"interrupt",onclick:function(){ sendWS({cmd:"chat.interrupt",project:p.name}); }},icon("pause")),
-    el("button",{class:"iconbtn",title:"stop session",onclick:function(){ sendWS({cmd:"chat.stop",project:p.name}); }},icon("stop")));
+    el("button",{class:"iconbtn",title:"interrupt",onclick:function(){ sendWS({cmd:"chat.interrupt",conv:cid}); }},icon("pause")),
+    el("button",{class:"iconbtn",title:"stop session",onclick:function(){ sendWS({cmd:"chat.stop",conv:cid}); }},icon("stop")));
   chatBody=el("div",{class:"cbody"}); liveBubble=null; emptyHint=null;
-  var hist=S.chat[p.path]||[];
+  var hist=S.chat[cid]||[];
   if(!hist.length){ emptyHint=el("div",{class:"empty"},icon("send"),el("div",{},t("chat.empty.first"))); chatBody.appendChild(emptyHint); }
   hist.forEach(function(m){ var n=msgNode(m); if(n) chatBody.appendChild(n); });
   working=el("div",{class:"working",style:"display:none"},el("i"),el("i"),el("i"));
   chatBody.appendChild(working);
   var ta=el("textarea",{rows:"1",placeholder:t("chat.placeholder")});
-  var submit=function(){ var t=ta.value.trim(); if(!t) return; sendWS({cmd:"chat.send",project:p.name,text:t}); ta.value=""; ta.style.height="auto"; };
+  var submit=function(){ var tx=ta.value.trim(); if(!tx) return; sendWS({cmd:"chat.send",conv:cid,text:tx}); ta.value=""; ta.style.height="auto"; };
   ta.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); submit(); } });
   ta.addEventListener("input",function(){ ta.style.height="auto"; ta.style.height=Math.min(150,ta.scrollHeight)+"px"; });
-  var modelSel=buildModelSelect(p,se);
-  var mdesc=el("span",{class:"mdesc",text:modelDesc(p,modelSel.value)});
-  modelSel.addEventListener("change",function(){ mdesc.textContent=modelDesc(p,modelSel.value); });
+  var modelSel=buildModelSelect(cid,se);
+  var mdesc=el("span",{class:"mdesc",text:modelDesc(cid,modelSel.value)});
+  modelSel.addEventListener("change",function(){ mdesc.textContent=modelDesc(cid,modelSel.value); });
   var sub=el("div",{class:"cfoot-sub"},
     el("span",{class:"mlbl"},icon("bolt"),"Model"), modelSel,
-    el("span",{class:"mlbl"},"Effort"), buildEffortSelect(p,se),
+    el("span",{class:"mlbl"},"Effort"), buildEffortSelect(cid,se),
     el("span",{class:"grow"}),
     mdesc);
   var foot=el("div",{class:"cfoot"},el("div",{class:"inputwrap"},ta,el("button",{class:"sendbtn",title:"send",onclick:submit},icon("send"))),sub);
   col.appendChild(head); col.appendChild(chatBody); col.appendChild(foot);
-  if(S.models[p.path]===undefined || (se.sdkSessionId && !S._mlive[p.path])) loadModels(p);
+  if(S.models[cid]===undefined || (se.sdkSessionId && !S._mlive[cid])) loadModels(cid);
   updateWorking(); chatBody.scrollTop=chatBody.scrollHeight;
 }
 

@@ -10,6 +10,9 @@ import * as fleet from "./fleet.js";
 import * as board from "./board.js";
 import * as toolexec from "./toolexec.js";
 import * as llm from "./llm.js";
+import * as conversations from "./conversations.js";
+import * as projects from "./projects.js";
+import * as library from "./library.js";
 
 // In-process MCP "mission" server — the shared blackboard tools. Bound to one project path so
 // every agent/subagent in that session coordinates through the same board.
@@ -67,9 +70,7 @@ function toolResultText(c) {
 
 export const bus = new EventEmitter();
 const AGENT_TOOLS = new Set(["Agent", "Task"]);
-const sessions = new Map(); // projectPath -> ChatSession
-const desiredModel = new Map(); // projectPath -> model id/alias (null = account default)
-const desiredEffort = new Map(); // projectPath -> effort level (null = model default)
+const sessions = new Map(); // conversationId -> ChatSession
 
 // The SDK may ship the wrong-platform native binary (e.g. win32 when installed on a /mnt/c
 // path). Prefer an already-installed, logged-in `claude` CLI via pathToClaudeCodeExecutable.
@@ -85,10 +86,12 @@ if (CLAUDE_BIN) console.log("chat: using claude executable", CLAUDE_BIN);
 export function claudeBin() { return CLAUDE_BIN || ""; }
 
 class ChatSession {
-  constructor(cwd, model, effort) {
+  constructor(convId, cwd, { model = null, effort = null, appendPrompt = "" } = {}) {
+    this.convId = convId;
     this.cwd = cwd;
     this.model = model || null; // pinned model (null = account default)
     this.effort = effort || null; // reasoning effort (null = model default)
+    this.appendPrompt = appendPrompt || ""; // the bound agent's instructions, if any
     this.queue = [];
     this.waiters = [];
     this.closed = false;
@@ -112,8 +115,8 @@ class ChatSession {
     const w = this.waiters.shift(); if (w) w();
     this.emit({ sub: "user", text });
   }
-  emit(o) { bus.emit("event", { type: "chat", project: this.cwd, ...o }); }
-  session(o) { bus.emit("event", { type: "session", project: this.cwd, ...o }); }
+  emit(o) { bus.emit("event", { type: "chat", conv: this.convId, project: this.cwd, ...o }); }
+  session(o) { bus.emit("event", { type: "session", conv: this.convId, project: this.cwd, ...o }); }
 
   async run() {
     try {
@@ -126,6 +129,7 @@ class ChatSession {
           settingSources: ["user", "project", "local"],
           mcpServers: { mission: missionServer(this.cwd) },
           allowedTools: ["mcp__mission"],
+          ...(this.appendPrompt ? { appendSystemPrompt: this.appendPrompt } : {}),
           ...(this.model ? { model: this.model } : {}),
           ...(this.effort ? { effort: this.effort } : {}),
           ...(CLAUDE_BIN ? { pathToClaudeCodeExecutable: CLAUDE_BIN } : {}),
@@ -241,31 +245,45 @@ class ChatSession {
   stop() { this.closed = true; const w = this.waiters.shift(); if (w) w(); this.interrupt(); }
 }
 
-export function send(projectPath, text) {
-  let s = sessions.get(projectPath);
-  if (!s) { const lc = llm.getConfig(); s = new ChatSession(projectPath, desiredModel.get(projectPath) || lc.chatModel || null, desiredEffort.get(projectPath) || lc.effort || null); sessions.set(projectPath, s); }
+// Resolve a conversation to its project workspace path (cwd for the SDK session).
+function cwdOf(conv) { return projects.resolveProjectPath(conv.project); }
+
+export function send(convId, text) {
+  const conv = conversations.get(convId);
+  if (!conv) throw new Error("unknown conversation");
+  let s = sessions.get(convId);
+  if (!s) {
+    const lc = llm.getConfig();
+    s = new ChatSession(convId, cwdOf(conv), {
+      model: conv.model || lc.chatModel || null,
+      effort: conv.effort || lc.effort || null,
+      appendPrompt: conv.agent ? library.agentBody(conv.agent) : "",
+    });
+    sessions.set(convId, s);
+  }
+  conversations.touch(convId);
   s.push(text);
   return { ok: true };
 }
-export function interrupt(projectPath) { sessions.get(projectPath)?.interrupt(); return { ok: true }; }
-export function stop(projectPath) {
-  const s = sessions.get(projectPath);
-  if (s) { s.stop(); sessions.delete(projectPath); }
+export function interrupt(convId) { sessions.get(convId)?.interrupt(); return { ok: true }; }
+export function stop(convId) {
+  const s = sessions.get(convId);
+  if (s) { s.stop(); sessions.delete(convId); }
   return { ok: true };
 }
-// Pin a model for this project. Applies live to a running session; remembered for the next one.
-export function setModel(projectPath, model) {
+// Pin a model for this conversation. Applies live to a running session; persisted on the conversation.
+export function setModel(convId, model) {
   const m = model ? String(model) : null;
-  desiredModel.set(projectPath, m);
-  const s = sessions.get(projectPath);
+  try { conversations.update(convId, { model: m || "" }); } catch {}
+  const s = sessions.get(convId);
   if (s) s.applyModel(m);
   return { ok: true, model: m };
 }
-// Pin a reasoning effort for this project. Applies live; remembered for the next session.
-export function setEffort(projectPath, effort) {
+// Pin reasoning effort for this conversation. Applies live; persisted on the conversation.
+export function setEffort(convId, effort) {
   const e = effort ? String(effort) : null;
-  desiredEffort.set(projectPath, e);
-  const s = sessions.get(projectPath);
+  try { conversations.update(convId, { effort: e || "" }); } catch {}
+  const s = sessions.get(convId);
   if (s) s.applyEffort(e);
   return { ok: true, effort: e };
 }
@@ -295,14 +313,15 @@ export async function probeModels() {
   })();
   return _modelProbe;
 }
-export async function listModels(projectPath) {
-  const s = sessions.get(projectPath);
+export async function listModels(convId) {
+  const s = sessions.get(convId);
   let models = s ? await s.models() : null;
   if (!models || !models.length) models = await probeModels();
-  const current = desiredModel.has(projectPath) ? desiredModel.get(projectPath) : (s ? s.model : null);
-  const effort = desiredEffort.has(projectPath) ? desiredEffort.get(projectPath) : (s ? s.effort : null);
+  const conv = conversations.get(convId);
+  const current = s ? s.model : (conv ? conv.model : "");
+  const effort = s ? s.effort : (conv ? conv.effort : "");
   return { current: current || "", effort: effort || "", models };
 }
 export function status() {
-  return [...sessions.entries()].map(([p, s]) => ({ project: p, status: s.status, sdkSessionId: s.sdkSessionId, model: s.model, modelPinned: !!s.model, effort: s.effort }));
+  return [...sessions.entries()].map(([id, s]) => ({ conv: id, project: s.cwd, status: s.status, sdkSessionId: s.sdkSessionId, model: s.model, modelPinned: !!s.model, effort: s.effort }));
 }

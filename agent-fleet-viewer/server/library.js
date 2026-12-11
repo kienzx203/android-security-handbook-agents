@@ -96,6 +96,14 @@ export function removeAgent(id) {
   fs.rmSync(file, { force: true });
   return { removed: id };
 }
+// The agent's instruction body (markdown after the YAML frontmatter) — used as the
+// appendSystemPrompt for a chat conversation bound to this agent. "" if not found.
+export function agentBody(id) {
+  try {
+    const raw = fs.readFileSync(path.join(AGENTS, safeId(id) + ".md"), "utf8");
+    return raw.replace(/^---\s*\n[\s\S]*?\n---\s*\n?/, "").trim();
+  } catch { return ""; }
+}
 
 // Make <cwd>/.claude/{skills,agents} point at the shared library. We prefer a
 // symlink (instant, zero duplication, always reflects the live library — the
