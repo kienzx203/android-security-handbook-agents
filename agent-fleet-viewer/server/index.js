@@ -55,6 +55,8 @@ app.post("/api/library/skill", wrap((req) => { const r = library.addSkill(req.bo
 app.post("/api/library/agent", wrap((req) => { const r = library.addAgent(req.body || {}); syncLibraryToAll(); return r; }));
 app.delete("/api/library/skill/:id", wrap((req) => { const r = library.removeSkill(req.params.id); syncLibraryToAll(); return r; }));
 app.delete("/api/library/agent/:id", wrap((req) => { const r = library.removeAgent(req.params.id); syncLibraryToAll(); return r; }));
+app.get("/api/library/sources", wrap(() => library.scanSources()));
+app.post("/api/library/import", wrap((req) => { const r = library.importItems(req.body || {}); syncLibraryToAll(); return r; }));
 
 // mission board
 app.get("/api/board", wrap((req) => board.get(projects.resolveProjectPath(req.query.project))));

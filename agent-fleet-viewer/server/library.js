@@ -4,6 +4,7 @@
 // add once, available everywhere. Does NOT touch the user's real ~/.claude.
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -96,17 +97,94 @@ export function removeAgent(id) {
   return { removed: id };
 }
 
-// Mirror the whole library into <cwd>/.claude/{skills,agents}. Only these two
-// subdirs are managed; everything else under .claude is left alone.
+// Make <cwd>/.claude/{skills,agents} point at the shared library. We prefer a
+// symlink (instant, zero duplication, always reflects the live library — the
+// ASH library alone is ~73MB, far too much to copy into every workspace); if the
+// filesystem refuses symlinks we fall back to a full copy. Only these two subdirs
+// are managed; everything else under .claude is left alone.
 function mirror(src, dest) {
   fs.mkdirSync(dest, { recursive: true });
   for (const e of safeReaddir(dest)) { try { fs.rmSync(path.join(dest, e), { recursive: true, force: true }); } catch {} }
   for (const e of safeReaddir(src)) { try { fs.cpSync(path.join(src, e), path.join(dest, e), { recursive: true }); } catch {} }
 }
+function linkInto(target, linkPath) {
+  try {
+    try { const st = fs.lstatSync(linkPath); if (st.isSymbolicLink()) fs.unlinkSync(linkPath); else fs.rmSync(linkPath, { recursive: true, force: true }); } catch {}
+    fs.mkdirSync(path.dirname(linkPath), { recursive: true });
+    fs.symlinkSync(path.resolve(target), linkPath, "dir");
+    return true;
+  } catch { return false; }
+}
 export function applyTo(cwd) {
   if (!cwd) return;
-  try {
-    mirror(SKILLS, path.join(cwd, ".claude", "skills"));
-    mirror(AGENTS, path.join(cwd, ".claude", "agents"));
-  } catch {}
+  ensureDirs();
+  const cdir = path.join(cwd, ".claude");
+  try { fs.mkdirSync(cdir, { recursive: true }); } catch {}
+  if (!linkInto(SKILLS, path.join(cdir, "skills"))) mirror(SKILLS, path.join(cdir, "skills"));
+  if (!linkInto(AGENTS, path.join(cdir, "agents"))) mirror(AGENTS, path.join(cdir, "agents"));
+}
+
+// ---------- import from existing .claude folders on disk ----------
+// Discover skills/agents the user already has, so they can be pushed into the
+// shared library. Sources are server-resolved (never client-supplied paths).
+const IMPORT_SOURCES = [
+  { label: "Handbook repo", dir: path.join(__dirname, "..", "..", ".claude") },
+  { label: "User (~/.claude)", dir: path.join(os.homedir(), ".claude") },
+];
+function frontOf(file) { try { return parseFront(fs.readFileSync(file, "utf8")); } catch { return {}; } }
+function skillMd(dir) { for (const c of ["SKILL.md", "skill.md"]) { const p = path.join(dir, c); if (fs.existsSync(p)) return p; } return null; }
+
+export function scanSources() {
+  const haveS = new Set(listSkills().map((s) => s.id));
+  const haveA = new Set(listAgents().map((a) => a.id));
+  const out = { skills: [], agents: [] };
+  for (const src of IMPORT_SOURCES) {
+    const sdir = path.join(src.dir, "skills");
+    for (const e of safeReaddir(sdir)) {
+      const dir = path.join(sdir, e);
+      let isDir = false; try { isDir = fs.statSync(dir).isDirectory(); } catch {}
+      const md = isDir ? skillMd(dir) : null;
+      if (!md) continue;
+      const f = frontOf(md);
+      out.skills.push({ id: e, name: f.name || e, description: f.description || "", source: src.label, exists: haveS.has(e) });
+    }
+    const adir = path.join(src.dir, "agents");
+    for (const e of safeReaddir(adir)) {
+      if (!e.endsWith(".md")) continue;
+      const id = e.slice(0, -3);
+      const f = frontOf(path.join(adir, e));
+      out.agents.push({ id, name: f.name || id, description: f.description || "", source: src.label, exists: haveA.has(id) });
+    }
+  }
+  return out;
+}
+
+export function importItems({ items = null, all = false } = {}) {
+  const found = scanSources();
+  const map = {};
+  for (const s of found.skills) map["skill|" + s.source + "|" + s.id] = { kind: "skill", id: s.id, source: s.source, exists: s.exists };
+  for (const a of found.agents) map["agent|" + a.source + "|" + a.id] = { kind: "agent", id: a.id, source: a.source, exists: a.exists };
+  const srcDir = (label) => (IMPORT_SOURCES.find((s) => s.label === label) || {}).dir;
+  let sel;
+  if (all) sel = Object.values(map).filter((m) => !m.exists);
+  else sel = (items || []).map((it) => map[it.kind + "|" + it.source + "|" + it.id]).filter(Boolean);
+  ensureDirs();
+  let skills = 0, agents = 0, skipped = 0;
+  for (const m of sel) {
+    try {
+      const base = srcDir(m.source); if (!base) { skipped++; continue; }
+      if (m.kind === "skill") {
+        const id = safeId(m.id), dest = path.join(SKILLS, id), from = path.join(base, "skills", id);
+        if (fs.existsSync(dest) || !fs.existsSync(from)) { skipped++; continue; }
+        fs.cpSync(from, dest, { recursive: true });
+        skills++;
+      } else {
+        const id = safeId(m.id), dest = path.join(AGENTS, id + ".md"), from = path.join(base, "agents", id + ".md");
+        if (fs.existsSync(dest) || !fs.existsSync(from)) { skipped++; continue; }
+        fs.copyFileSync(from, dest);
+        agents++;
+      }
+    } catch { skipped++; }
+  }
+  return { skills, agents, skipped };
 }
