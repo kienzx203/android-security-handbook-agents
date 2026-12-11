@@ -837,7 +837,7 @@
       <button class="tb-search" id="tb-search" title="Search"><span class="ic" id="ic-search"></span><span class="tb-search-ph" id="tb-search-ph">Search…</span><kbd class="tb-kbd">Ctrl K</kbd></button>
       <span class="grow"></span>
       <span class="tb-conn" id="st-conn" title="connection"><span class="ic" id="ic-conn"></span></span>
-      <span class="tb-ver" id="tb-ver">Version · artex-25</span>
+      <span class="tb-ver" id="tb-ver">Version · artex-26</span>
       <button class="tb-ic" id="btn-theme" title="Theme"><span class="ic" id="ic-theme"></span></button>
       <button class="tb-ic" id="btn-reset" title="Reset"><span class="ic" id="ic-reset"></span></button>
       <span class="tb-account" id="tb-account" title="Operator"><span class="nu-av sm">OP</span></span>
@@ -863,7 +863,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-25";
+var AFV_BUILD="artex-26";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -2429,6 +2429,21 @@ function renderDashboard(){
     dStat("folder",t("dash.projects"),nproj,null,function(){ setPage("chat"); }),
     dStat("shield",t("dash.findings"),totalFindings(),null,function(){ setPage("findings"); }),
     dStat("activity",t("dash.events"),S.events.length,null,null)));
+  // recent tasks (projects as tasks)
+  var ps=projList();
+  var tbody=el("div",{class:"d-feed"});
+  if(!ps.length) tbody.appendChild(el("div",{class:"u-empty",style:"padding:14px 2px;text-align:left",text:t("tl.empty")}));
+  ps.slice(0,6).forEach(function(p){ var ms=S.missions[p.path]||{state:"idle"}, g=S.mgraphs[p.path]||{counts:{}};
+    tbody.appendChild(el("div",{class:"it",style:"cursor:pointer;align-items:center",onclick:function(){ S.sel=p; S.taskView="detail"; setPage("tasks"); }},
+      el("span",{class:"u-tile-ic"},icon("crosshair")),
+      el("div",{style:"flex:1;min-width:0"},el("div",{style:"font-weight:500;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap",text:ms.name||p.name})),
+      (g.counts&&g.counts.findings)?el("span",{class:"u-badge dstr tiny u-num",text:String(g.counts.findings)}):null,
+      engineBadge(ms.state||"idle")));
+  });
+  root.appendChild(el("div",{class:"u-card"},
+    el("div",{class:"u-card-h row"},el("div",{class:"u-sectitle"},icon("crosshair"),el("span",{text:t("nav.tasks")})),
+      el("button",{class:"u-btn ghost sm",style:"color:var(--muted)",onclick:function(){ S.taskView="list"; setPage("tasks"); }},t("fp.allsev"))),
+    el("div",{class:"u-card-c"},tbody)));
   // activity feed
   var feed=el("div",{class:"d-feed"});
   var evs=(S.events||[]).slice(-12).reverse();
@@ -2444,7 +2459,7 @@ function renderDashboard(){
   root.appendChild(el("div",{class:"u-card"},
     el("div",{class:"u-card-h row"},el("div",{class:"u-sectitle"},icon("activity"),el("span",{text:t("dash.activity")})),
       el("div",{class:"u-head-act"},
-        el("button",{class:"u-btn sm",onclick:function(){ setPage("tasks"); setTimeout(function(){ var p=missionP(); if(p) openTaskSheet(p,S.missions[p.path]); },60); }},icon("plus"),t("dash.open.tasks")),
+        el("button",{class:"u-btn sm",onclick:function(){ setPage("tasks"); setTimeout(function(){ openNewTaskSheet(); },80); }},icon("plus"),t("dash.open.tasks")),
         el("button",{class:"u-btn out sm",onclick:function(){ setPage("chat"); }},icon("msg"),t("dash.open.chat")))),
     el("div",{class:"u-card-c"},feed)));
 }
