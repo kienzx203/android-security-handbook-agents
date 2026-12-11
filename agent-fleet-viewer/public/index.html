@@ -771,6 +771,11 @@
   .u-sb.violet{background:rgba(139,92,246,.15);color:#7c3aed;border-color:rgba(139,92,246,.22);} html[data-theme="hacker"] .u-sb.violet,html[data-theme="dark"] .u-sb.violet{color:#a78bfa;}
   .u-sb.rose{background:#e11d48;color:#fff;border-color:#e11d48;} .u-sb.rose .u-sb-dot{background:#fff;}
   .mtabs-row{flex:none;padding:10px 18px;border-bottom:1px solid var(--border);overflow-x:auto;}
+  .m-detail-hd{flex:none;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px;padding:10px 18px 0;background:var(--bg);}
+  .m-ctl{display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+  .m-ti{font-size:14px;font-weight:600;max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-0.01em;}
+  .m-goal{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .m-detail-hd .mtabs-row{padding:6px 0 0;border-bottom:none;}
   .u-idchip{font-family:ui-monospace,monospace;font-size:10px;background:var(--elev);color:var(--muted);border-radius:4px;padding:1px 5px;flex:none;font-variant-numeric:tabular-nums;}
   .tokmeter{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;color:var(--muted);} .tokmeter .tm-l{color:var(--muted);} .tokmeter .u-badge{height:18px;padding:0 6px;font-family:ui-monospace,monospace;}
   .u-search{position:relative;} .u-search .ic{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--faint);pointer-events:none;} .u-search .ic svg{width:15px;height:15px;} .u-search .u-in{padding-left:32px;}
@@ -812,7 +817,7 @@
       <button class="tb-search" id="tb-search" title="Search"><span class="ic" id="ic-search"></span><span class="tb-search-ph" id="tb-search-ph">Search…</span><kbd class="tb-kbd">Ctrl K</kbd></button>
       <span class="grow"></span>
       <span class="tb-conn" id="st-conn" title="connection"><span class="ic" id="ic-conn"></span></span>
-      <span class="tb-ver" id="tb-ver">Version · artex-21</span>
+      <span class="tb-ver" id="tb-ver">Version · artex-22</span>
       <button class="tb-ic" id="btn-theme" title="Theme"><span class="ic" id="ic-theme"></span></button>
       <button class="tb-ic" id="btn-reset" title="Reset"><span class="ic" id="ic-reset"></span></button>
       <span class="tb-account" id="tb-account" title="Operator"><span class="nu-av sm">OP</span></span>
@@ -838,7 +843,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-21";
+var AFV_BUILD="artex-22";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -909,6 +914,7 @@ var I18N={
 };
 Object.assign(I18N.en,{
   "mtab.session":"Session","mtab.overview":"Overview","mtab.paths":"Exploration paths","mtab.findings":"Findings","mtab.coverage":"Pentest coverage",
+  "eng.idle":"Idle","eng.exploring":"Exploring","eng.paused":"Paused","eng.done":"Completed","eng.stopped":"Stopped","eng.failed":"Failed",
   "se.sessions":"Sessions","se.tasktotal":"Task total","se.mainagent":"Main Agent","se.planner":"Planner","se.sysaudit":"System audit","se.workers":"Workers","se.new":"New",
   "se.main.title":"Main Agent · Session #1","se.planner.title":"Planner · Situation assessment","se.sys.title":"System events · LLM failover","se.interactive":"Interactive",
   "se.main.empty":"No conversation yet. Message the main Agent below to guide exploration or intervene in the workflow.","se.main.ph":"Message the main Agent; use @ to reference findings, assets, and more…",
@@ -941,6 +947,7 @@ Object.assign(I18N.en,{
 });
 Object.assign(I18N.vi,{
   "mtab.session":"Phiên","mtab.overview":"Tổng quan","mtab.paths":"Đường khám phá","mtab.findings":"Lỗ hổng","mtab.coverage":"Độ phủ pentest",
+  "eng.idle":"Nghỉ","eng.exploring":"Đang khám phá","eng.paused":"Tạm dừng","eng.done":"Hoàn tất","eng.stopped":"Đã dừng","eng.failed":"Thất bại",
   "se.sessions":"Phiên","se.tasktotal":"Tổng task","se.mainagent":"Main Agent","se.planner":"Planner","se.sysaudit":"System audit","se.workers":"Workers","se.new":"Mới",
   "se.main.title":"Main Agent · Session #1","se.planner.title":"Planner · Đánh giá tình hình","se.sys.title":"Sự kiện hệ thống · LLM failover","se.interactive":"Tương tác",
   "se.main.empty":"Chưa có hội thoại. Nhắn cho main Agent bên dưới để định hướng khám phá hoặc can thiệp.","se.main.ph":"Nhắn cho main Agent; dùng @ để tham chiếu finding, asset…",
@@ -1451,12 +1458,13 @@ function fillMeta(meta,cid){ clr(meta); var tk=convTokens(cid);
   if(tk.turns) meta.appendChild(el("span",{title:t("conv.turns.t"),text:tk.turns+" "+t("conv.turns")}));
   if(tk.any) meta.appendChild(el("span",{title:t("conv.tok.t"),text:t("conv.tok.in")+" "+fmtTok(tk.i)+" "+t("conv.tok.cache")+" "+fmtTok(tk.cr)+" "+t("conv.tok.out")+" "+fmtTok(tk.o)})); }
 function convObj(){ if(!S.sel||!S.conv) return null; var l=S.convs[S.sel.name]||[]; for(var i=0;i<l.length;i++) if(l[i].id===S.conv) return l[i]; return null; }
+function afterEnsureProj(){ if(S.page==="chat"){ if(S.sel) loadConversations(S.sel.name,false); renderConvRail(); renderChat(); } else if(S.page==="tasks"){ renderMission(); } }
 function ensureChatProject(){
   if(S.sel) return true;
   var l=projList(); if(l.length){ S.sel=l[0]; return true; }
   if(S._mkproj) return false; S._mkproj=true;
   api("/api/projects",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:CHATPROJ,withClaude:true})})
-    .then(function(){ S._mkproj=false; loadProjects().then(function(){ var ll=projList(); S.sel=ll[0]||null; if(S.sel) loadConversations(S.sel.name,false); if(S.page==="chat"){ renderConvRail(); renderChat(); } }); })
+    .then(function(){ S._mkproj=false; loadProjects().then(function(){ var ll=projList(); S.sel=ll[0]||null; afterEnsureProj(); }); })
     .catch(function(){ S._mkproj=false; });
   return false;
 }
@@ -1976,18 +1984,41 @@ function renderMission(){
   var dr=col.querySelector(".mtask"); if(dr) S._taskDraft=dr.value;
   clr(col);
   var p=missionP();
-  if(!p){ col.appendChild(el("div",{class:"empty",style:"margin:auto;max-width:360px"},icon("crosshair"),el("div",{},t("m.pick")),el("div",{style:"margin-top:12px"},projectPicker()))); return; }
+  if(!p){ if(!ensureChatProject()){ col.appendChild(el("div",{class:"u-empty",style:"margin:auto"},t("lib.loading"))); return; } p=missionP(); if(!p){ col.appendChild(el("div",{class:"u-empty",style:"margin:auto"},t("m.pick"))); return; } }
   if(S.models[p.path]===undefined) loadModels(p);
   var ms=S.missions[p.path]||{state:"idle",workers:[],tokens:{},sys:[],counts:{}};
   var g=S.mgraphs[p.path]||{counts:{}};
-  col.appendChild(renderMBar(p,ms,g));
-  col.appendChild(renderMTabs(p,g));
+  col.appendChild(renderMHeader(p,ms,g));
   col.appendChild(el("div",{class:"mview",id:"mview"}));
   renderMissionBody();
 }
 var STTONE={running:"blue",paused:"amber",done:"green",stopped:"slate",failed:"red",idle:"neutral"};
 function statusBadge(st){
   return el("span",{class:"u-sb "+(STTONE[st]||"neutral")},el("span",{class:"u-sb-dot"}),stLabel(st));
+}
+var ENGTONE={running:"blue",paused:"amber",done:"green",stopped:"slate",failed:"red",idle:"neutral"};
+function engineBadge(st){ return el("span",{class:"u-sb "+(ENGTONE[st]||"neutral")},el("span",{class:"u-sb-dot"}),t({idle:"eng.idle",running:"eng.exploring",paused:"eng.paused",done:"eng.done",stopped:"eng.stopped",failed:"eng.failed"}[st]||"eng.idle")); }
+function mTaskTitle(ms,p){ if(ms.name) return ms.name; if(ms.task){ var l=String(ms.task).replace(/^\[[^\]]*\]\s*/,"").split("\n")[0]; return trunc(l,70); } return p.name; }
+function renderMHeader(p,ms,g){
+  var st=ms.state||"idle", running=(st==="running"), paused=(st==="paused");
+  var hd=el("div",{class:"m-detail-hd"});
+  var ctl=el("div",{class:"m-ctl"});
+  ctl.appendChild(el("span",{class:"m-ti",title:ms.name||ms.task||p.name,text:mTaskTitle(ms,p)}));
+  ctl.appendChild(projectPicker());
+  if(ms.plannerModel) ctl.appendChild(el("span",{class:"u-badge out tiny",style:"flex:none",text:ms.plannerModel}));
+  ctl.appendChild(el("span",{class:"grow"}));
+  ctl.appendChild(engineBadge(st));
+  if(running) ctl.appendChild(el("button",{class:"u-btn out sm",onclick:function(){sendWS({cmd:"mission.pause",project:p.name});}},icon("pause"),t("btn.pause")));
+  else if(paused) ctl.appendChild(el("button",{class:"u-btn sm",onclick:function(){sendWS({cmd:"mission.resume",project:p.name});}},icon("play"),t("btn.resume")));
+  if(running||paused){
+    ctl.appendChild(el("button",{class:"u-ic",title:t("btn.stop"),onclick:function(){ confirmDialog({title:t("btn.stop"),body:t("m.confirm.stop"),confirmLabel:t("btn.stop"),cancelLabel:t("dlg.cancel"),danger:true}).then(function(ok){ if(ok) sendWS({cmd:"mission.stop",project:p.name}); }); }},icon("stop")));
+    ctl.appendChild(labeled(t("f.cap"),capSel(ms.cap||3,function(v){sendWS({cmd:"mission.cap",project:p.name,cap:v});})));
+  }
+  ctl.appendChild(el("button",{class:"u-btn out sm",onclick:function(){ openTaskSheet(p,ms); }},icon("plus"),t("btn.newtask")));
+  hd.appendChild(ctl);
+  if(ms.task) hd.appendChild(el("div",{class:"m-goal",title:ms.task,text:trunc(String(ms.task).replace(/\s+/g," "),200)}));
+  hd.appendChild(renderMTabs(p,g));
+  return hd;
 }
 function tokMeter(tk){
   tk=tk||{}; var m=el("span",{class:"tokmeter"});

@@ -117,6 +117,7 @@ class Mission {
     this.maxIntents = opts.maxIntents || DEFAULTS.maxIntents;
     this.maxWorkerRuns = opts.maxWorkerRuns || DEFAULTS.maxWorkerRuns;
     this.task = opts.task || "";
+    this.name = opts.name || "";
     this.mission = opts.mission || "pentest"; // selects which Mission Brain the planner/worker use
     this.state = "idle"; this.paused = false; this.plannerDone = false; this.plannerBusy = false;
     this.plannerRuns = 0; this.workerRuns = 0; this.workerSeq = 0;
@@ -139,6 +140,7 @@ class Mission {
   snap() {
     return {
       project: this.project, state: this.state, paused: this.paused, cap: this.cap, mission: this.mission,
+      task: this.task, name: this.name,
       plannerModel: this.plannerModel, workerModel: this.workerModel, effort: this.effort,
       plannerBusy: this.plannerBusy, plannerDone: this.plannerDone,
       plannerRuns: this.plannerRuns, workerRuns: this.workerRuns,
@@ -294,7 +296,7 @@ class Mission {
 export function startMission(project, cwd, opts) {
   let m = missions.get(project);
   if (!m) { m = new Mission(project, cwd, opts || {}); missions.set(project, m); }
-  else { Object.assign(m, { cap: opts?.cap || m.cap, workerModel: opts?.model || m.workerModel, plannerModel: opts?.plannerModel || m.plannerModel, effort: opts?.effort ?? m.effort, task: opts?.task || m.task, mission: opts?.mission || m.mission }); }
+  else { Object.assign(m, { cap: opts?.cap || m.cap, workerModel: opts?.model || m.workerModel, plannerModel: opts?.plannerModel || m.plannerModel, effort: opts?.effort ?? m.effort, task: opts?.task || m.task, name: opts?.name || m.name, mission: opts?.mission || m.mission }); }
   m.start();
   return m.snap();
 }
