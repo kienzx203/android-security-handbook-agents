@@ -1,8 +1,8 @@
 {
   "name": "agent-fleet-viewer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Live viewer for Claude Code subagent activity, fed by hooks over HTTP + WebSocket.",
+  "description": "Claude Code control plane: manage projects, chat in-browser via the Agent SDK, and watch the live agent fleet (hooks + SDK stream).",
   "type": "module",
   "bin": {
     "afv-hook": "hooks/forward.js"
@@ -14,8 +14,9 @@
     "hooks:print": "node scripts/print-hooks-config.js"
   },
   "dependencies": {
-    "express": "^4.19.2",
-    "ws": "^8.18.0"
+    "@anthropic-ai/claude-agent-sdk": "^0.3.341",
+    "express": "^4.22.3",
+    "ws": "^8.23.2"
   },
   "engines": {
     "node": ">=18"

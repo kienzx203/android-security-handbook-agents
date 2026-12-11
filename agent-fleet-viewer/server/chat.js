@@ -1,0 +1,139 @@
+// Chat sessions backed by the Claude Agent SDK. One long-lived query() per project folder,
+// driven by a streaming (async-generator) prompt so the browser can send many turns.
+// Maps SDK messages to chat events (bus) and feeds the fleet view (fleet.ingest).
+import { query } from "@anthropic-ai/claude-agent-sdk";
+import { EventEmitter } from "node:events";
+import { execSync } from "node:child_process";
+import fs from "node:fs";
+import * as fleet from "./fleet.js";
+
+export const bus = new EventEmitter();
+const AGENT_TOOLS = new Set(["Agent", "Task"]);
+const sessions = new Map(); // projectPath -> ChatSession
+
+// The SDK may ship the wrong-platform native binary (e.g. win32 when installed on a /mnt/c
+// path). Prefer an already-installed, logged-in `claude` CLI via pathToClaudeCodeExecutable.
+function detectClaude() {
+  if (process.env.AFV_CLAUDE_BIN && fs.existsSync(process.env.AFV_CLAUDE_BIN)) return process.env.AFV_CLAUDE_BIN;
+  for (const c of ["claude", "claude.cmd", "claude.exe"]) {
+    try { const p = execSync(`command -v ${c}`, { stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); if (p) return p; } catch {}
+  }
+  return undefined; // fall back to the SDK's bundled binary
+}
+const CLAUDE_BIN = detectClaude();
+if (CLAUDE_BIN) console.log("chat: using claude executable", CLAUDE_BIN);
+
+class ChatSession {
+  constructor(cwd) {
+    this.cwd = cwd;
+    this.queue = [];
+    this.waiters = [];
+    this.closed = false;
+    this.sdkSessionId = null;
+    this.status = "starting";
+    this.toolUseAgent = new Map();  // Agent tool_use_id -> caller agentId
+    this.toolUseName = new Map();   // Agent tool_use_id -> subagent name
+    this.q = null;
+    this.run();
+  }
+
+  async *input() {
+    while (!this.closed) {
+      if (this.queue.length) yield this.queue.shift();
+      else await new Promise((r) => this.waiters.push(r));
+    }
+  }
+  push(text) {
+    this.queue.push({ type: "user", message: { role: "user", content: text }, parent_tool_use_id: null });
+    const w = this.waiters.shift(); if (w) w();
+    this.emit({ sub: "user", text });
+  }
+  emit(o) { bus.emit("event", { type: "chat", project: this.cwd, ...o }); }
+  session(o) { bus.emit("event", { type: "session", project: this.cwd, ...o }); }
+
+  async run() {
+    try {
+      this.q = query({
+        prompt: this.input(),
+        options: {
+          cwd: this.cwd,
+          permissionMode: process.env.AFV_PERMISSION_MODE || "bypassPermissions",
+          includePartialMessages: false,
+          settingSources: ["user", "project", "local"],
+          ...(CLAUDE_BIN ? { pathToClaudeCodeExecutable: CLAUDE_BIN } : {}),
+        },
+      });
+      this.status = "running";
+      this.session({ status: "running" });
+      for await (const m of this.q) this.handle(m);
+      this.status = "ended";
+      this.session({ status: "ended" });
+    } catch (e) {
+      this.status = "error";
+      this.emit({ sub: "system", text: "ERROR: " + (e?.message || e) });
+      this.session({ status: "error", error: String(e?.message || e) });
+    }
+  }
+
+  handle(m) {
+    if (m.type === "system" && m.subtype === "init") {
+      this.sdkSessionId = m.session_id;
+      this.session({ status: "running", sdkSessionId: m.session_id, model: m.model });
+      return;
+    }
+    if (m.type === "assistant") {
+      const agentId = m.agent_id || null;
+      for (const b of (m.message?.content || [])) {
+        if (b.type === "text" && b.text) this.emit({ sub: "assistant", text: b.text, agentId });
+        if (b.type === "thinking" && b.thinking) this.emit({ sub: "thinking", text: b.thinking, agentId });
+        if (b.type === "tool_use") {
+          fleet.ingest({ session_id: this.sdkSessionId, agent_id: agentId || undefined, tool_name: b.name, tool_use_id: b.id },
+            { event: "PreToolUse", source: "chat" });
+          if (AGENT_TOOLS.has(b.name)) {
+            this.toolUseAgent.set(b.id, agentId || `main:${this.sdkSessionId}`);
+            this.toolUseName.set(b.id, b.input?.subagent_type || b.input?.description || null);
+          }
+          this.emit({ sub: "tool", tool: b.name, input: b.input, agentId, toolUseId: b.id });
+        }
+      }
+      return;
+    }
+    if (m.type === "user") {
+      const agentId = m.agent_id || null;
+      const p = m.parent_tool_use_id;
+      if (agentId && p) {
+        const parent = this.toolUseAgent.get(p);
+        const name = this.toolUseName.get(p);
+        if (parent) fleet.linkParent(agentId, parent);
+        fleet.ingest({ session_id: this.sdkSessionId, agent_id: agentId, agent_type: name || undefined },
+          { event: "SubagentStart", source: "chat" });
+      }
+      return;
+    }
+    if (m.type === "result") {
+      this.emit({ sub: "result", cost: m.total_cost_usd, usage: m.usage, subtype: m.subtype, numTurns: m.num_turns });
+      fleet.ingest({ session_id: this.sdkSessionId }, { event: "Stop", source: "chat" });
+      this.session({ status: "idle" });
+      return;
+    }
+  }
+
+  async interrupt() { try { await this.q?.interrupt?.(); } catch {} }
+  stop() { this.closed = true; const w = this.waiters.shift(); if (w) w(); this.interrupt(); }
+}
+
+export function send(projectPath, text) {
+  let s = sessions.get(projectPath);
+  if (!s) { s = new ChatSession(projectPath); sessions.set(projectPath, s); }
+  s.push(text);
+  return { ok: true };
+}
+export function interrupt(projectPath) { sessions.get(projectPath)?.interrupt(); return { ok: true }; }
+export function stop(projectPath) {
+  const s = sessions.get(projectPath);
+  if (s) { s.stop(); sessions.delete(projectPath); }
+  return { ok: true };
+}
+export function status() {
+  return [...sessions.entries()].map(([p, s]) => ({ project: p, status: s.status, sdkSessionId: s.sdkSessionId }));
+}

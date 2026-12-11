@@ -1,78 +1,103 @@
-# 🛰️ Agent Fleet Viewer
+# 🛰️ Agent Fleet Console
 
-A live web dashboard for **Claude Code subagent activity**. Claude Code *hooks* forward every
-event to a small Node server, which streams them to a browser showing the **agent tree** (main →
-subagents) and a **live event timeline** — built for driving the `ash-orchestrator` + 81
-`ash-*-expert` agents, but works with any Claude Code setup.
+A local **control plane for Claude Code**. One browser window lets you:
+
+- **Projects** — browse / create / soft-delete project folders under a root directory.
+- **Chat** — talk to Claude Code *in a chosen project*, right in the browser (multi-turn), driven by the **Claude Agent SDK**.
+- **Fleet** — watch the live agent tree (main → subagents) and tool/event timeline, built straight from the chat stream (and, optionally, from Claude Code hooks for external sessions).
 
 ```
-Claude Code ──hook (async)──> hooks/forward.js ──HTTP POST /ingest──> server ──WebSocket──> browser UI
+                         ┌─────────── browser (React, 3-pane) ───────────┐
+                         │  Projects  │        Chat        │    Fleet     │
+                         └──────┬───────────────┬──────────────────┬──────┘
+                                │ WebSocket /ws  │                  │
+┌───────────────────────────────┴────────────────┴──────────────────┴────────────┐
+│ Node server (Express + ws)                                                       │
+│  projects.js  ── list/create/trash folders under a root                          │
+│  chat.js      ── Agent SDK query() per project  ──drives──► your installed claude │
+│  fleet.js     ── agent/event state  ◄── chat stream  ◄── hooks (POST /ingest)     │
+└──────────────────────────────────────────────────────────────────────────────────┘
 ```
-
-## Why hooks
-Claude Code hooks fire **inside subagents** and carry `agent_id` + `agent_type`, so we can
-attribute every tool call to the right agent. Hooks don't expose `parent_agent_id`, so the
-parent→child tree is rebuilt by joining the `Agent`/`Task` tool's `tool_use_id` (the caller =
-parent) with the `agentId` returned in that tool's result (the spawned child).
 
 ## Quick start
 
 ```bash
 cd agent-fleet-viewer
 npm install
-npm start                       # serves http://127.0.0.1:4317  (set AFV_PORT to change)
+AFV_PROJECTS_ROOT="/path/to/your/projects" npm start   # http://127.0.0.1:4317
 ```
-Open **http://127.0.0.1:4317** in a browser.
+Open **http://127.0.0.1:4317**, pick a project on the left, and start chatting. The agent fleet
+populates on the right as Claude Code uses tools and spawns subagents.
 
-### Wire up the hooks (one time)
+> Chat needs a working, logged-in `claude` CLI on the machine (this is what the SDK drives — see
+> **How chat works**). No `ANTHROPIC_API_KEY` is required if `claude` is already logged in.
 
-**Linux / macOS / WSL Claude Code** (hook runs `node forward.js`):
+## How chat works
+`chat.js` opens one long-lived Agent SDK `query()` per project folder, with a streaming
+(async-generator) prompt so the browser can send many turns into the same session. SDK messages are
+mapped to:
+- **chat** — `assistant` text, `tool_use` chips (with args), `result` (cost/turns), errors;
+- **fleet** — each `tool_use` becomes a `PreToolUse`; subagents carry `agent_id` +
+  `parent_tool_use_id`, so the **parent→child tree is rebuilt from the stream itself** (no hooks needed).
+
+### Driving the right `claude` binary
+The SDK ships a platform-native binary as an optional dependency. When `agent-fleet-viewer` lives
+on a Windows-mounted path (`/mnt/c/...` under WSL), npm may fetch the **win32** binary, and the SDK
+then can't find a `linux-x64` one. `chat.js` sidesteps this by auto-detecting an already-installed
+`claude` (via `command -v claude`) and passing it as `pathToClaudeCodeExecutable`. Override with:
 ```bash
-node scripts/print-hooks-config.js --merge ~/.claude/settings.json   # or `npm run hooks:print`
+AFV_CLAUDE_BIN=/home/you/.local/bin/claude npm start
 ```
 
-**Windows Claude Code** (hook runs built-in `curl.exe` — no Node-on-PATH needed). Run from WSL
-editing the Windows file, or from Windows Node:
+### Permissions
+Default `permissionMode` is **`bypassPermissions`** so the in-browser agent can actually run tools
+without a terminal approval prompt. This runs tools **without asking** in the project folder you
+pick — only point the root at folders you trust. Change it with:
 ```bash
-# from WSL, targeting the Windows user settings:
+AFV_PERMISSION_MODE=acceptEdits npm start   # default | acceptEdits | plan | bypassPermissions
+```
+(`bypassPermissions` refuses to run as root/sudo; run the server as a normal user.)
+
+## Projects
+- Root directory is `AFV_PROJECTS_ROOT`, or set it live in the UI (persisted to `data/settings.json`).
+- **Create** makes a new folder (optionally scaffolds an empty `.claude/skills` + `.claude/agents`).
+- **Delete** is a **soft delete** — the folder is moved to `<root>/.afv-trash/<name>-<ts>`, never `rm -rf`.
+- Names are validated (no `/`, `\`, `..`, or absolute paths) and confined to the root.
+
+## Hooks (optional — for watching *external* Claude Code sessions)
+The fleet view also accepts Claude Code hook events over HTTP, so you can watch a terminal/IDE
+Claude Code session that this app did not start.
+
+**Linux / macOS / WSL** (hook runs `node forward.js`):
+```bash
+node scripts/print-hooks-config.js --merge ~/.claude/settings.json
+```
+**Windows** (hook runs built-in `curl.exe`, no Node-on-PATH needed):
+```bash
 node scripts/merge-hooks-windows.js --settings /mnt/c/Users/<you>/.claude/settings.json
 ```
-This writes `curl.exe … POST /ingest?event=<E>` hooks (async, fire-and-forget) and a `.bak`.
-The viewer server can run in WSL or on Windows; Windows reaches a WSL server at `127.0.0.1`
-via WSL2 localhost forwarding.
-Then start Claude Code normally (or `claude --agent ash-orchestrator`) and ask a multi-expert
-question — agents and events appear live.
-
-> The config registers these events: `SessionStart, UserPromptSubmit, PreToolUse, PostToolUse,
-> PostToolUseFailure, Notification, SubagentStart, SubagentStop, Stop, SessionEnd`, each as an
-> `async` command hook (fire-and-forget, never blocks Claude).
+Registers `SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure,
+Notification, SubagentStart, SubagentStop, Stop, SessionEnd` as `async` (fire-and-forget) hooks.
 
 ## The UI
-- **Left — Agents:** tree of main session → subagents; green dot = running, grey = done; shows
-  tool-call count, last tool, last event, age. Click an agent to filter the timeline to it.
-- **Right — Live events:** scrolling feed (time · agent · event:tool · detail).
-- **Header:** connection state, active/total agents, event count, filter clear, reset.
-
-## Notes
-- **Local only.** The server binds `127.0.0.1`; nothing leaves your machine. No data is persisted
-  (in-memory ring buffer, 2000 events). `POST /api/reset` clears it.
-- **OS / path.** `print-hooks-config.js` fills the absolute path to `hooks/forward.js` for the
-  environment it runs in. If Claude Code runs under a different OS/path (e.g. Windows while you
-  generate from WSL), pass `--node "C:\\path\\to\\node.exe"` and fix the forwarder path.
-- **Safe forwarder.** `hooks/forward.js` always exits 0 within ~1s and swallows errors, so if the
-  viewer isn't running Claude Code is unaffected.
+- **Left — Projects:** root path (editable), project cards (skills/agents badges, age), new-project box, trash.
+- **Center — Chat:** per-project transcript (user / assistant / tool chips / thinking / result),
+  session status + model pill, `interrupt` + `stop session`, multiline input (Enter sends).
+- **Right — Fleet:** agent tree (green = running, grey = done; tool count / last tool / age) and a live event feed.
+- **Header:** connection, active/total agents, event count, reset.
 
 ## Endpoints
 | | |
 |---|---|
-| `POST /ingest?event=<Name>` | Hook sink (body = hook JSON) |
-| `GET /api/state` | Snapshot (agents, sessions, recent events) |
-| `GET /api/health` | Liveness |
-| `POST /api/reset` | Clear state |
-| `WS /ws` | Live stream (snapshot on connect, then events) |
+| `GET /api/projects` · `POST /api/projects` · `DELETE /api/projects/:name` | list / create / trash projects |
+| `GET /api/settings` · `POST /api/settings` | get / set the projects root |
+| `POST /api/chat/send` · `/api/chat/interrupt` · `/api/chat/stop` | chat control (also over WS) |
+| `POST /ingest?event=<Name>` | hook sink (external sessions) |
+| `GET /api/state` · `GET /api/health` · `POST /api/reset` | snapshot / liveness / clear |
+| `WS /ws` | live stream: snapshot + chatLog on connect, then chat/session/fleet events; send `{cmd:"chat.send",project,text}` |
 
-## Extending
-- **Metrics/cost/history:** add OpenTelemetry (`CLAUDE_CODE_ENABLE_TELEMETRY=1` + `OTEL_*`) →
-  Prometheus/Grafana; OTel emits exact `agent_id`/`parent_agent_id` + token usage per subagent.
-- **Persistence:** append events to a file/DB in `apply()`.
-- **Build step:** the UI is a single no-build React (CDN) file; swap for Vite/React if you grow it.
+## Notes
+- **Local only.** Binds `127.0.0.1`. Fleet state is in-memory (ring buffer, 2000 events); chat
+  sessions live until the server stops or you `stop session`.
+- **Env:** `AFV_PORT` (4317), `AFV_PROJECTS_ROOT`, `AFV_CLAUDE_BIN`, `AFV_PERMISSION_MODE`.
+- **No build step.** UI is one CDN-React file (`public/index.html`); swap for Vite/React if it grows.

@@ -3,40 +3,60 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Agent Fleet Viewer</title>
+<title>Agent Fleet Console</title>
 <style>
-  :root { --bg:#0d1117; --panel:#161b22; --border:#30363d; --fg:#e6edf3; --muted:#8b949e;
-          --run:#3fb950; --done:#6e7681; --acc:#58a6ff; --warn:#d29922; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
-  header { display:flex; align-items:center; gap:16px; padding:10px 16px; border-bottom:1px solid var(--border); background:var(--panel); position:sticky; top:0; z-index:2; }
-  header h1 { font-size:15px; margin:0; letter-spacing:.3px; }
-  .dot { width:9px; height:9px; border-radius:50%; display:inline-block; }
-  .dot.run { background:var(--run); box-shadow:0 0 6px var(--run); }
-  .dot.done { background:var(--done); }
-  .pill { color:var(--muted); background:#0d1117; border:1px solid var(--border); border-radius:20px; padding:2px 10px; }
-  .pill b { color:var(--fg); }
-  button { background:#21262d; color:var(--fg); border:1px solid var(--border); border-radius:6px; padding:4px 10px; cursor:pointer; }
-  button:hover { border-color:var(--acc); }
-  main { display:grid; grid-template-columns: minmax(320px,38%) 1fr; height:calc(100vh - 51px); }
-  .col { overflow:auto; padding:12px; }
-  .col.left { border-right:1px solid var(--border); }
-  h2 { font-size:12px; text-transform:uppercase; color:var(--muted); letter-spacing:1px; margin:0 0 10px; }
-  .agent { border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin:0 0 8px; background:var(--panel); cursor:pointer; }
-  .agent:hover { border-color:var(--acc); }
-  .agent.sel { border-color:var(--acc); box-shadow:0 0 0 1px var(--acc); }
-  .agent.child { margin-left:18px; border-left:2px solid var(--acc); }
-  .agent .name { font-weight:600; }
-  .agent .meta { color:var(--muted); font-size:12px; margin-top:3px; display:flex; gap:12px; flex-wrap:wrap; }
-  .ev { display:grid; grid-template-columns:72px 120px 110px 1fr; gap:10px; padding:4px 6px; border-bottom:1px solid #1c222b; }
-  .ev:hover { background:#11161d; }
-  .ev .t { color:var(--muted); }
-  .ev .name { color:var(--acc); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .ev .k { color:var(--warn); }
-  .ev .d { color:var(--fg); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .empty { color:var(--muted); padding:20px; text-align:center; }
-  .filterbar { margin-bottom:8px; color:var(--muted); }
-  code { color:var(--acc); }
+  :root{--bg:#0b0f14;--panel:#111822;--panel2:#0e141c;--border:#232c38;--fg:#e6edf3;--muted:#8794a3;
+        --run:#3fb950;--done:#5a6775;--acc:#4493f8;--acc2:#7ee787;--warn:#d29922;--err:#f85149;--user:#1f6feb;}
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+  header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--border);background:var(--panel);}
+  header h1{font-size:14px;margin:0;font-weight:650;letter-spacing:.2px;}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+  .dot.run{background:var(--run);box-shadow:0 0 6px var(--run);} .dot.done{background:var(--done);} .dot.err{background:var(--err);}
+  .pill{color:var(--muted);background:var(--panel2);border:1px solid var(--border);border-radius:20px;padding:2px 10px;font-size:12px;}
+  .pill b{color:var(--fg);}
+  button{background:#1b2430;color:var(--fg);border:1px solid var(--border);border-radius:7px;padding:5px 11px;cursor:pointer;font-size:12px;}
+  button:hover{border-color:var(--acc);} button.primary{background:var(--acc);border-color:var(--acc);color:#04121f;font-weight:600;}
+  button.danger:hover{border-color:var(--err);color:var(--err);} button:disabled{opacity:.5;cursor:default;}
+  input,textarea{background:var(--panel2);color:var(--fg);border:1px solid var(--border);border-radius:7px;padding:7px 9px;font:inherit;width:100%;}
+  input:focus,textarea:focus{outline:none;border-color:var(--acc);}
+  main{display:grid;grid-template-columns:260px 1fr 360px;height:calc(100vh - 49px);}
+  .col{overflow:auto;height:100%;}
+  .col.proj{border-right:1px solid var(--border);background:var(--panel2);padding:12px;}
+  .col.fleet{border-left:1px solid var(--border);background:var(--panel2);padding:12px;}
+  .col.chat{display:flex;flex-direction:column;}
+  h2{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:1px;margin:0 0 10px;}
+  .root{font-size:11px;color:var(--muted);word-break:break-all;margin-bottom:8px;}
+  .pitem{border:1px solid var(--border);border-radius:9px;padding:8px 10px;margin-bottom:7px;background:var(--panel);cursor:pointer;}
+  .pitem:hover{border-color:var(--acc);} .pitem.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);}
+  .pitem .nm{font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:6px;}
+  .pitem .badges{color:var(--muted);font-size:11px;margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;}
+  .pitem .x{color:var(--muted);opacity:0;font-size:12px;} .pitem:hover .x{opacity:1;}
+  .newp{display:flex;gap:6px;margin:6px 0 14px;}
+  .chat-head{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);background:var(--panel);}
+  .chat-body{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;}
+  .chat-foot{border-top:1px solid var(--border);padding:10px 14px;background:var(--panel);display:flex;gap:8px;align-items:flex-end;}
+  .chat-foot textarea{resize:none;max-height:140px;}
+  .msg{max-width:82%;padding:9px 12px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word;}
+  .msg.user{align-self:flex-end;background:var(--user);color:#fff;border-bottom-right-radius:4px;}
+  .msg.assistant{align-self:flex-start;background:var(--panel);border:1px solid var(--border);border-bottom-left-radius:4px;}
+  .msg.sub{align-self:flex-start;background:#0e1b14;border:1px solid #1d3a28;margin-left:22px;}
+  .msg.think{align-self:flex-start;color:var(--muted);font-style:italic;background:transparent;border:1px dashed var(--border);font-size:12px;}
+  .msg.system{align-self:center;color:var(--warn);background:transparent;font-size:12px;}
+  .tool{align-self:flex-start;display:inline-flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:5px 9px;font-size:12px;}
+  .tool.sub{margin-left:22px;} .tool .tn{color:var(--acc2);font-weight:600;} .tool .ti{color:var(--muted);max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .who{font-size:10px;color:var(--muted);margin:0 4px 2px;}
+  .result{align-self:center;color:var(--muted);font-size:11px;border:1px solid var(--border);border-radius:20px;padding:2px 10px;}
+  .agent{border:1px solid var(--border);border-radius:8px;padding:7px 9px;margin-bottom:7px;background:var(--panel);}
+  .agent.child{margin-left:16px;border-left:2px solid var(--acc);}
+  .agent .nm{font-weight:600;display:flex;align-items:center;gap:7px;}
+  .agent .mt{color:var(--muted);font-size:11px;margin-top:3px;display:flex;gap:10px;flex-wrap:wrap;}
+  .ev{display:grid;grid-template-columns:58px 1fr;gap:8px;padding:3px 2px;border-bottom:1px solid #161d26;font-size:12px;}
+  .ev .t{color:var(--muted);} .ev .k{color:var(--warn);}
+  .empty{color:var(--muted);padding:18px;text-align:center;}
+  .scroll{overflow:auto;}
 </style>
 </head>
 <body>
@@ -45,93 +65,137 @@
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 <script type="text/babel">
-const { useState, useEffect, useRef, useMemo } = React;
+const {useState,useEffect,useRef,useMemo,useCallback}=React;
+const j=(u,o)=>fetch(u,o).then(r=>r.json());
+const short=(v,n=70)=>{if(v==null)return"";let s=typeof v==="string"?v:JSON.stringify(v);return s.length>n?s.slice(0,n)+"…":s;};
+const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000);return s<60?`${s|0}s`:s<3600?`${(s/60)|0}m`:`${(s/3600)|0}h`;};
 
-function ago(ts) { const s = Math.max(0,(Date.now()-ts)/1000); return s<60?`${s|0}s`:`${(s/60)|0}m`; }
-function short(v, n=70){ if(v==null) return ""; let s=typeof v==="string"?v:JSON.stringify(v); return s.length>n?s.slice(0,n)+"…":s; }
-function detail(e){
-  if(e.event==="PreToolUse"||e.event==="PostToolUse") return short(e.toolInput ?? e.toolResponse);
-  if(e.event==="UserPromptSubmit") return short(e.prompt);
-  if(e.event==="Notification") return short(e.message);
-  return "";
-}
-
-function useFleet(){
-  const [state,setState]=useState({agents:[],events:[],sessions:[]});
+function useStore(){
   const [conn,setConn]=useState("connecting");
-  const ref=useRef(null);
-  useEffect(()=>{
-    let stop=false;
-    function connect(){
-      const ws=new WebSocket(`ws://${location.host}/ws`); ref.current=ws;
+  const [agents,setAgents]=useState([]);
+  const [events,setEvents]=useState([]);
+  const [chatByProj,setChat]=useState({});        // path -> [msgs]
+  const [sessByProj,setSess]=useState({});         // path -> {status,model}
+  const wsRef=useRef(null);
+  const addChat=(path,msg)=>setChat(c=>({...c,[path]:[...(c[path]||[]),msg]}));
+  const applyChat=(m)=>{ if(m.type==="chat") addChat(m.project,m);
+    else if(m.type==="session") setSess(s=>({...s,[m.project]:{...(s[m.project]||{}),...m}})); };
+  useEffect(()=>{let stop=false;
+    const connect=()=>{const ws=new WebSocket(`ws://${location.host}/ws`);wsRef.current=ws;
       ws.onopen=()=>setConn("live");
-      ws.onclose=()=>{ setConn("down"); if(!stop) setTimeout(connect,1000); };
-      ws.onmessage=(m)=>{ const msg=JSON.parse(m.data);
-        if(msg.type==="snapshot") setState({agents:msg.agents,events:msg.events,sessions:msg.sessions});
-        else if(msg.type==="reset") setState({agents:[],events:[],sessions:[]});
-        else if(msg.type==="event") setState(s=>({
-          ...s,
-          agents: msg.agents || s.agents,            // server sends the authoritative agent tree
-          events: [...s.events, msg.event].slice(-300),
-        }));
-      };
-    }
-    connect();
-    return ()=>{ stop=true; ref.current&&ref.current.close(); };
-  },[]);
-  return {state,conn};
+      ws.onclose=()=>{setConn("down");if(!stop)setTimeout(connect,1000);};
+      ws.onmessage=e=>{const m=JSON.parse(e.data);
+        if(m.type==="snapshot"){setAgents(m.agents||[]);setEvents(m.events||[]);
+          const byP={};for(const c of (m.chatLog||[])){if(c.type==="chat"){(byP[c.project]=byP[c.project]||[]).push(c);} if(c.type==="session"){} }
+          setChat(byP);}
+        else if(m.type==="reset"){setAgents([]);setEvents([]);setChat({});}
+        else if(m.type==="event"){setAgents(m.agents||[]);setEvents(ev=>[...ev,m.event].slice(-300));}
+        else if(m.type==="chat"||m.type==="session"){applyChat(m);}
+      };};
+    connect();return()=>{stop=true;wsRef.current&&wsRef.current.close();};},[]);
+  const send=useCallback(o=>{const ws=wsRef.current;if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));},[]);
+  return {conn,agents,events,chatByProj,sessByProj,send};
 }
 
-function Agents({agents,sel,setSel}){
-  const roots=agents.filter(a=>!a.parentId||!agents.some(x=>x.id===a.parentId));
-  const kids=(id)=>agents.filter(a=>a.parentId===id&&a.id!==id);
-  const Card=({a,child})=> (
-    <div className={`agent ${child?"child":""} ${sel===a.id?"sel":""}`} onClick={()=>setSel(sel===a.id?null:a.id)}>
-      <div className="name"><span className={`dot ${a.status==="done"?"done":"run"}`}></span> {a.name||a.id}</div>
-      <div className="meta">
-        <span>tools: <b style={{color:"#e6edf3"}}>{a.toolCalls||0}</b></span>
-        {a.lastTool&&<span>last: <code>{a.lastTool}</code></span>}
-        {a.lastEvent&&<span>{a.lastEvent}</span>}
-        {a.lastTs&&<span>{ago(a.lastTs)} ago</span>}
-      </div>
+function Projects({sel,setSel}){
+  const [data,setData]=useState({root:"",projects:[]});
+  const [name,setName]=useState("");
+  const [root,setRootIn]=useState("");
+  const load=()=>j("/api/projects").then(d=>{setData(d);setRootIn(d.root||"");});
+  useEffect(()=>{load();},[]);
+  const create=async()=>{if(!name.trim())return;const r=await j("/api/projects",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:name.trim(),withClaude:true})});if(r.error)alert(r.error);setName("");load();};
+  const del=async(p,e)=>{e.stopPropagation();if(!confirm(`Move project "${p.name}" to trash?`))return;const r=await j(`/api/projects/${encodeURIComponent(p.name)}`,{method:"DELETE"});if(r.error)alert(r.error);if(sel&&sel.path===p.path)setSel(null);load();};
+  const setRoot=async()=>{const r=await j("/api/settings",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({root})});if(r.error)alert(r.error);load();};
+  return(<div>
+    <h2>Projects</h2>
+    <div className="root mono">{data.root}</div>
+    <div className="newp"><input placeholder="root path…" value={root} onChange={e=>setRootIn(e.target.value)} /><button onClick={setRoot}>set</button></div>
+    <div className="newp"><input placeholder="new project name" value={name} onChange={e=>setName(e.target.value)} onKeyDown={e=>e.key==="Enter"&&create()} /><button className="primary" onClick={create}>+</button></div>
+    {!data.projects.length&&<div className="empty">No projects in root.</div>}
+    {data.projects.map(p=>(
+      <div key={p.path} className={`pitem ${sel&&sel.path===p.path?"sel":""}`} onClick={()=>setSel(p)}>
+        <div className="nm"><span>{p.name}</span><span className="x" title="trash" onClick={e=>del(p,e)}>🗑</span></div>
+        <div className="badges">{p.hasClaude?<span>⚙ {p.skills} skills · {p.agents} agents</span>:<span>no .claude</span>}<span>{ago(p.mtime)}</span></div>
+      </div>))}
+  </div>);
+}
+
+function Chat({project,chat,sess,send}){
+  const [text,setText]=useState("");
+  const bodyRef=useRef(null);
+  useEffect(()=>{if(bodyRef.current)bodyRef.current.scrollTop=bodyRef.current.scrollHeight;},[chat]);
+  if(!project)return <div className="empty" style={{marginTop:40}}>← Chọn một project để bắt đầu chat với Claude Code.</div>;
+  const st=sess&&sess.status||"idle";
+  const submit=()=>{if(!text.trim())return;send({cmd:"chat.send",project:project.name,text:text.trim()});setText("");};
+  const Msg=(m,i)=>{
+    const isSub=!!m.agentId;
+    if(m.sub==="user")return <div key={i} className="msg user">{m.text}</div>;
+    if(m.sub==="assistant")return <div key={i}><div className="who">{isSub?m.agentId:"assistant"}</div><div className={`msg assistant ${isSub?"sub":""}`}>{m.text}</div></div>;
+    if(m.sub==="thinking")return <div key={i} className="msg think">💭 {m.text}</div>;
+    if(m.sub==="tool")return <div key={i} className={`tool ${isSub?"sub":""}`}><span className="tn">⚙ {m.tool}</span><span className="ti mono">{short(m.input&&(m.input.command||m.input.file_path||m.input.pattern||m.input.subagent_type||m.input.description||m.input),64)}</span></div>;
+    if(m.sub==="system")return <div key={i} className="msg system">{m.text}</div>;
+    if(m.sub==="result")return <div key={i} className="result">✓ turn done · ${Number(m.cost||0).toFixed(4)} · {m.numTurns||0} turns</div>;
+    return null;
+  };
+  return(<React.Fragment>
+    <div className="chat-head">
+      <span className={`dot ${st==="error"?"err":st==="running"?"run":"done"}`}></span>
+      <b>{project.name}</b>
+      <span className="pill">{st}{sess&&sess.model?` · ${sess.model}`:""}</span>
+      <span style={{flex:1}}></span>
+      <button onClick={()=>send({cmd:"chat.interrupt",project:project.name})}>interrupt</button>
+      <button className="danger" onClick={()=>send({cmd:"chat.stop",project:project.name})}>stop session</button>
     </div>
-  );
-  if(!agents.length) return <div className="empty">No agents yet. Run Claude Code with the hooks installed.</div>;
-  return <div>{roots.map(r=>(<div key={r.id}><Card a={r}/>{kids(r.id).map(k=><Card key={k.id} a={k} child/>)}</div>))}</div>;
+    <div className="chat-body" ref={bodyRef}>
+      {!(chat&&chat.length)&&<div className="empty">Gửi tin nhắn đầu tiên. Claude Code chạy trong <code className="mono">{project.path}</code>.</div>}
+      {(chat||[]).map(Msg)}
+    </div>
+    <div className="chat-foot">
+      <textarea rows={1} placeholder="Nhắn cho Claude Code… (Enter gửi, Shift+Enter xuống dòng)" value={text}
+        onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();submit();}}} />
+      <button className="primary" onClick={submit}>Send</button>
+    </div>
+  </React.Fragment>);
 }
 
-function Timeline({events,sel}){
-  const list=useMemo(()=> (sel?events.filter(e=>e.agentId===sel):events).slice().reverse(),[events,sel]);
-  if(!list.length) return <div className="empty">No events yet.</div>;
-  return <div>{list.map((e,i)=>(
-    <div className="ev" key={i}>
-      <span className="t">{new Date(e.ts).toLocaleTimeString()}</span>
-      <span className="name" title={e.agentName||e.agentId}>{e.agentName||e.agentId}</span>
-      <span className="k">{e.event}{e.tool?`:${e.tool}`:""}</span>
-      <span className="d" title={detail(e)}>{detail(e)}</span>
-    </div>))}</div>;
+function Fleet({agents,events}){
+  const roots=agents.filter(a=>!a.parentId||!agents.some(x=>x.id===a.parentId));
+  const kids=id=>agents.filter(a=>a.parentId===id&&a.id!==id);
+  const Card=({a,child})=>(<div className={`agent ${child?"child":""}`}>
+    <div className="nm"><span className={`dot ${a.status==="done"?"done":"run"}`}></span>{a.name||a.id}</div>
+    <div className="mt"><span>tools {a.toolCalls||0}</span>{a.lastTool&&<span>· {a.lastTool}</span>}{a.lastTs&&<span>· {ago(a.lastTs)}</span></div>
+  </div>);
+  const tl=events.slice().reverse().slice(0,120);
+  return(<div>
+    <h2>Agents</h2>
+    {!agents.length&&<div className="empty">Chưa có agent. Chat hoặc chạy Claude Code.</div>}
+    {roots.map(r=>(<div key={r.id}><Card a={r}/>{kids(r.id).map(k=><Card key={k.id} a={k} child/>)}</div>))}
+    <h2 style={{marginTop:16}}>Live events</h2>
+    {tl.map((e,i)=>(<div className="ev" key={i}><span className="t mono">{new Date(e.ts).toLocaleTimeString().slice(0,8)}</span><span><span className="k">{e.event}{e.tool?`:${e.tool}`:""}</span> <span style={{color:"var(--muted)"}}>{e.agentName||e.agentId}</span></span></div>))}
+  </div>);
 }
 
 function App(){
-  const {state,conn}=useFleet();
+  const {conn,agents,events,chatByProj,sessByProj,send}=useStore();
   const [sel,setSel]=useState(null);
-  const active=state.agents.filter(a=>a.status!=="done").length;
-  async function reset(){ await fetch("/api/reset",{method:"POST"}); setSel(null); }
-  return (<>
+  const active=agents.filter(a=>a.status!=="done").length;
+  const chat=sel?chatByProj[sel.path]:null;
+  const sess=sel?sessByProj[sel.path]:null;
+  return(<React.Fragment>
     <header>
-      <h1>🛰️ Agent Fleet Viewer</h1>
+      <h1>🛰️ Agent Fleet Console</h1>
       <span className="pill"><span className={`dot ${conn==="live"?"run":"done"}`}></span> {conn}</span>
-      <span className="pill">agents <b>{active}</b>/<b>{state.agents.length}</b></span>
-      <span className="pill">events <b>{state.events.length}</b></span>
+      <span className="pill">agents <b>{active}</b>/<b>{agents.length}</b></span>
+      <span className="pill">events <b>{events.length}</b></span>
       <span style={{flex:1}}></span>
-      {sel&&<button onClick={()=>setSel(null)}>clear filter</button>}
-      <button onClick={reset}>reset</button>
+      <button onClick={()=>fetch("/api/reset",{method:"POST"})}>reset</button>
     </header>
     <main>
-      <div className="col left"><h2>Agents {sel?"(filtering timeline)":""}</h2><Agents agents={state.agents} sel={sel} setSel={setSel}/></div>
-      <div className="col"><h2>Live events {sel?`· ${sel}`:""}</h2><Timeline events={state.events} sel={sel}/></div>
+      <div className="col proj"><Projects sel={sel} setSel={setSel}/></div>
+      <div className="col chat"><Chat project={sel} chat={chat} sess={sess} send={send}/></div>
+      <div className="col fleet scroll"><Fleet agents={agents} events={events}/></div>
     </main>
-  </>);
+  </React.Fragment>);
 }
 ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
 </script>

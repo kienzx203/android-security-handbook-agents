@@ -1,136 +1,52 @@
-// Agent Fleet Viewer — ingest server.
-// Receives Claude Code hook events over HTTP (/ingest), keeps live state in memory,
-// and streams it to browsers over WebSocket (/ws).
-//
-// Hook facts this relies on (Claude Code hooks reference):
-//  - Hooks fire inside subagents; payload carries `agent_id` + `agent_type`.
-//  - Main-thread events have no `agent_id`  -> treated as the session root ("main").
-//  - There is NO `parent_agent_id` in hook payloads. We rebuild the parent→child tree by
-//    joining the Agent/Task tool's PreToolUse `tool_use_id` (caller = parent) with the
-//    `agentId` returned in that tool's PostToolUse `tool_response` (the spawned child).
+// Agent Fleet Viewer — control plane server.
+// - Projects: list / create / soft-delete folders (projects.js)
+// - Chat: drive Claude Code per project via the Agent SDK (chat.js)
+// - Fleet: live agent/tool activity from the chat stream AND from Claude Code hooks (fleet.js)
+// Streams everything to the browser over one WebSocket.
 import express from "express";
 import { WebSocketServer } from "ws";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import * as fleet from "./fleet.js";
+import * as chat from "./chat.js";
+import * as projects from "./projects.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.AFV_PORT ? Number(process.env.AFV_PORT) : 4317;
-const MAX_EVENTS = 2000;
-const AGENT_TOOLS = new Set(["Agent", "Task"]);
-const TERMINAL = new Set(["SubagentStop", "Stop", "SessionEnd"]);
 
-// ---------- in-memory state ----------
-const agents = new Map();         // agentId -> node
-const sessions = new Map();       // sessionId -> node
-const events = [];                // ring buffer of normalized events
-const pendingSpawn = new Map();   // Agent-tool tool_use_id -> parent agentId
-const childParent = new Map();    // child agentId -> parent agentId
-
-const now = () => Date.now();
-
-function extractChildId(resp) {
-  if (!resp) return null;
-  if (typeof resp === "object") {
-    if (resp.agentId) return String(resp.agentId);
-    if (resp.agent_id) return String(resp.agent_id);
-  }
-  const s = typeof resp === "string" ? resp : JSON.stringify(resp);
-  const m = s.match(/"agent_?[iI]d"\s*:\s*"([^"]+)"/);
-  return m ? m[1] : null;
-}
-
-function normalize(raw, meta) {
-  const event = meta.event || raw.hook_event_name || "unknown";
-  const sessionId = raw.session_id || raw.sessionId || meta.sessionId || "main";
-  const hasAgent = raw.agent_id != null && raw.agent_id !== "";
-  return {
-    ts: now(),
-    event,
-    sessionId,
-    agentId: hasAgent ? String(raw.agent_id) : `main:${sessionId}`,
-    agentName: hasAgent ? (raw.agent_type || null) : "main",
-    isRoot: !hasAgent,
-    tool: raw.tool_name || null,
-    toolUseId: raw.tool_use_id || null,
-    toolInput: raw.tool_input ?? null,
-    toolResponse: raw.tool_response ?? null,
-    durationMs: raw.duration_ms ?? null,
-    prompt: raw.prompt ?? null,
-    message: raw.message ?? null,
-    cwd: raw.cwd || null,
-    transcript: raw.transcript_path || raw.agent_transcript_path || null,
-    raw,
-  };
-}
-
-function apply(ev) {
-  const s = sessions.get(ev.sessionId) || { id: ev.sessionId, firstTs: ev.ts, events: 0 };
-  s.events++; s.lastTs = ev.ts; sessions.set(ev.sessionId, s);
-
-  // discover parent→child edges from the Agent/Task tool lifecycle
-  if (ev.event === "PreToolUse" && ev.tool && AGENT_TOOLS.has(ev.tool) && ev.toolUseId) {
-    pendingSpawn.set(ev.toolUseId, ev.agentId);
-  }
-  if (ev.event === "PostToolUse" && ev.tool && AGENT_TOOLS.has(ev.tool)) {
-    const child = extractChildId(ev.toolResponse);
-    const parent = ev.toolUseId ? pendingSpawn.get(ev.toolUseId) : null;
-    if (child && parent) {
-      childParent.set(child, parent);
-      const ca = agents.get(child);
-      if (ca && !ca.parentId) { ca.parentId = parent; agents.set(child, ca); }
-    }
-    if (ev.toolUseId) pendingSpawn.delete(ev.toolUseId);
-  }
-
-  // upsert the agent node
-  const key = ev.agentId;
-  const a = agents.get(key) || {
-    id: key, name: ev.agentName, parentId: childParent.get(key) || null,
-    sessionId: ev.sessionId, status: "running", firstTs: ev.ts,
-    toolCalls: 0, lastTool: null, lastEvent: null, isRoot: ev.isRoot,
-  };
-  if (ev.agentName && (!a.name || (a.name === "main" && ev.agentName !== "main"))) a.name = ev.agentName;
-  if (!a.parentId && childParent.get(key)) a.parentId = childParent.get(key);
-  if (ev.event === "PreToolUse" && ev.tool) {
-    a.lastTool = ev.tool;
-    if (!AGENT_TOOLS.has(ev.tool)) a.toolCalls++;
-  }
-  a.lastEvent = ev.event;
-  a.lastTs = ev.ts;
-  a.status = TERMINAL.has(ev.event) ? "done" : "running";
-  agents.set(key, a);
-
-  events.push(ev);
-  if (events.length > MAX_EVENTS) events.shift();
-}
-
-const agentList = () => [...agents.values()];
-function snapshot() {
-  return { type: "snapshot", agents: agentList(), sessions: [...sessions.values()], events: events.slice(-300) };
-}
+const chatLog = [];            // recent chat/session events, replayed to new clients
+const CHATLOG_MAX = 800;
 
 // ---------- HTTP ----------
 const app = express();
 app.use(express.json({ limit: "16mb" }));
-app.use(express.text({ type: "*/*", limit: "16mb" }));
+app.use(express.text({ type: "text/*", limit: "16mb" }));
 
+// hook sink (external Claude Code sessions)
 app.post("/ingest", (req, res) => {
   let raw = req.body;
   if (typeof raw === "string") { try { raw = JSON.parse(raw); } catch { raw = { message: raw }; } }
-  raw = raw || {};
-  const ev = normalize(raw, { event: req.query.event || raw.hook_event_name, sessionId: req.query.session });
-  apply(ev);
-  broadcast({ type: "event", event: ev, agents: agentList() });
+  fleet.ingest(raw || {}, { event: req.query.event, source: "hook" });
   res.json({ ok: true });
 });
 
-app.get("/api/state", (_req, res) => res.json(snapshot()));
-app.get("/api/health", (_req, res) => res.json({ ok: true, agents: agents.size, events: events.length }));
-app.post("/api/reset", (_req, res) => {
-  agents.clear(); events.length = 0; sessions.clear(); pendingSpawn.clear(); childParent.clear();
-  broadcast({ type: "reset" }); res.json({ ok: true });
-});
+app.get("/api/state", (_req, res) => res.json({ ...fleet.snapshot(), chat: chat.status(), chatLog }));
+app.get("/api/health", (_req, res) => res.json({ ok: true }));
+app.post("/api/reset", (_req, res) => { fleet.reset(); chatLog.length = 0; res.json({ ok: true }); });
+
+// projects
+const wrap = (fn) => (req, res) => { try { res.json(fn(req)); } catch (e) { res.status(400).json({ error: String(e.message || e) }); } };
+app.get("/api/projects", wrap(() => projects.list()));
+app.post("/api/projects", wrap((req) => projects.create(req.body?.name, { withClaude: !!req.body?.withClaude })));
+app.delete("/api/projects/:name", wrap((req) => projects.remove(req.params.name)));
+app.get("/api/settings", wrap(() => ({ root: projects.getRoot() })));
+app.post("/api/settings", wrap((req) => ({ root: projects.setRoot(req.body?.root) })));
+
+// chat (also available over WS)
+app.post("/api/chat/send", wrap((req) => chat.send(projects.resolveProjectPath(req.body.project), String(req.body.text || ""))));
+app.post("/api/chat/stop", wrap((req) => chat.stop(projects.resolveProjectPath(req.body.project))));
+app.post("/api/chat/interrupt", wrap((req) => chat.interrupt(projects.resolveProjectPath(req.body.project))));
 
 app.use(express.static(path.join(__dirname, "..", "public")));
 
@@ -141,8 +57,23 @@ function broadcast(msg) {
   const data = JSON.stringify(msg);
   for (const c of wss.clients) if (c.readyState === 1) c.send(data);
 }
-wss.on("connection", (ws) => ws.send(JSON.stringify(snapshot())));
+fleet.bus.on("fleet", broadcast);
+chat.bus.on("event", (m) => { chatLog.push(m); if (chatLog.length > CHATLOG_MAX) chatLog.shift(); broadcast(m); });
+
+wss.on("connection", (ws) => {
+  ws.send(JSON.stringify({ ...fleet.snapshot(), chatLog }));
+  ws.on("message", (buf) => {
+    let m; try { m = JSON.parse(buf.toString()); } catch { return; }
+    try {
+      if (m.cmd === "chat.send") chat.send(projects.resolveProjectPath(m.project), String(m.text || ""));
+      else if (m.cmd === "chat.stop") chat.stop(projects.resolveProjectPath(m.project));
+      else if (m.cmd === "chat.interrupt") chat.interrupt(projects.resolveProjectPath(m.project));
+    } catch (e) {
+      ws.send(JSON.stringify({ type: "chat", sub: "system", project: m.project, text: "ERROR: " + (e.message || e) }));
+    }
+  });
+});
 
 server.listen(PORT, "127.0.0.1", () => {
-  console.log(`Agent Fleet Viewer → http://127.0.0.1:${PORT}   (POST /ingest?event=<Name>)`);
+  console.log(`Agent Fleet Viewer → http://127.0.0.1:${PORT}`);
 });
