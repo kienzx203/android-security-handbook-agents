@@ -332,6 +332,21 @@
 
 <script>
 "use strict";
+var AFV_BUILD="mission-3";
+/* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
+function afvShowError(where,err){
+  try{
+    var b=document.getElementById("afv-err");
+    if(!b){ b=document.createElement("div"); b.id="afv-err";
+      b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:9999;max-height:45vh;overflow:auto;"
+        +"background:#2a0d0d;color:#ffd7d7;border-top:2px solid #ef4444;padding:10px 14px;"
+        +"font:12px ui-monospace,Menlo,monospace;white-space:pre-wrap;";
+      document.body.appendChild(b); }
+    b.textContent="⚠ UI error ["+where+"] build="+AFV_BUILD+"\n"+((err&&err.stack)||err&&err.message||String(err));
+  }catch(e){}
+}
+window.addEventListener("error",function(e){ afvShowError("window.onerror",e.error||e.message); });
+window.addEventListener("unhandledrejection",function(e){ afvShowError("promise",e.reason); });
 /* ---------- icons (inline SVG, no deps) ---------- */
 var P={
   sat:'<path d="M5 13a7 7 0 0 1 7 7"/><path d="M5 17a3 3 0 0 1 3 3"/><circle cx="5.5" cy="19.5" r=".6" fill="currentColor"/><path d="M13.3 10.7 8.4 5.8m9.2 2.6-3.5-3.5a1 1 0 0 0-1.4 0l-2.1 2.1a1 1 0 0 0 0 1.4l3.5 3.5a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4ZM15 9l4-4"/>',
@@ -430,6 +445,7 @@ document.getElementById("logo").innerHTML=svg("sat");
 document.getElementById("ic-ag").innerHTML=svg("users");
 document.getElementById("ic-ev").innerHTML=svg("activity");
 document.getElementById("ic-reset").innerHTML=svg("refresh");
+(function(){ var br=document.querySelector(".brand"); if(br){ var s=document.createElement("span"); s.textContent="· "+AFV_BUILD; s.style.cssText="color:var(--faint);font-size:10px;font-weight:600;margin-left:2px;"; br.appendChild(s); } })();
 /* ---------- theme (light default · dark toggle, persisted) ---------- */
 (function(){
   function applyTheme(t){
@@ -970,7 +986,13 @@ function renderMList(mv,p,kind){
   mv.appendChild(list);
 }
 
-function renderAll(){ renderHeader(); if(S.mode==="mission"){ renderMission(); } else { renderProjects(); renderChat(); renderRight(); } }
+function renderAll(){
+  try{
+    renderHeader();
+    if(S.mode==="mission"){ renderMission(); }
+    else { renderProjects(); renderChat(); renderRight(); }
+  }catch(err){ afvShowError("renderAll/"+S.mode, err); }
+}
 
 /* ---------- boot ---------- */
 renderAll(); loadProjects(); connect();
