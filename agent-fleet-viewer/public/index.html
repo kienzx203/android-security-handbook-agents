@@ -26,178 +26,224 @@
   .col{overflow:auto;height:100%;}
   .col.proj{border-right:1px solid var(--border);background:var(--panel2);padding:12px;}
   .col.fleet{border-left:1px solid var(--border);background:var(--panel2);padding:12px;}
-  .col.chat{display:flex;flex-direction:column;}
+  .col.chat{display:flex;flex-direction:column;overflow:hidden;}
   h2{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:1px;margin:0 0 10px;}
   .root{font-size:11px;color:var(--muted);word-break:break-all;margin-bottom:8px;}
   .pitem{border:1px solid var(--border);border-radius:9px;padding:8px 10px;margin-bottom:7px;background:var(--panel);cursor:pointer;}
   .pitem:hover{border-color:var(--acc);} .pitem.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);}
   .pitem .nm{font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:6px;}
   .pitem .badges{color:var(--muted);font-size:11px;margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;}
-  .pitem .x{color:var(--muted);opacity:0;font-size:12px;} .pitem:hover .x{opacity:1;}
+  .pitem .x{color:var(--muted);opacity:.35;font-size:12px;} .pitem:hover .x{opacity:1;}
   .newp{display:flex;gap:6px;margin:6px 0 14px;}
   .chat-head{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);background:var(--panel);}
   .chat-body{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;}
   .chat-foot{border-top:1px solid var(--border);padding:10px 14px;background:var(--panel);display:flex;gap:8px;align-items:flex-end;}
   .chat-foot textarea{resize:none;max-height:140px;}
-  .msg{max-width:82%;padding:9px 12px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word;}
+  .msg{max-width:82%;padding:9px 12px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;}
   .msg.user{align-self:flex-end;background:var(--user);color:#fff;border-bottom-right-radius:4px;}
   .msg.assistant{align-self:flex-start;background:var(--panel);border:1px solid var(--border);border-bottom-left-radius:4px;}
   .msg.sub{align-self:flex-start;background:#0e1b14;border:1px solid #1d3a28;margin-left:22px;}
   .msg.think{align-self:flex-start;color:var(--muted);font-style:italic;background:transparent;border:1px dashed var(--border);font-size:12px;}
   .msg.system{align-self:center;color:var(--warn);background:transparent;font-size:12px;}
-  .tool{align-self:flex-start;display:inline-flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:5px 9px;font-size:12px;}
-  .tool.sub{margin-left:22px;} .tool .tn{color:var(--acc2);font-weight:600;} .tool .ti{color:var(--muted);max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tool{align-self:flex-start;display:inline-flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:5px 9px;font-size:12px;max-width:82%;}
+  .tool.sub{margin-left:22px;} .tool .tn{color:var(--acc2);font-weight:600;white-space:nowrap;} .tool .ti{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .who{font-size:10px;color:var(--muted);margin:0 4px 2px;}
   .result{align-self:center;color:var(--muted);font-size:11px;border:1px solid var(--border);border-radius:20px;padding:2px 10px;}
   .agent{border:1px solid var(--border);border-radius:8px;padding:7px 9px;margin-bottom:7px;background:var(--panel);}
   .agent.child{margin-left:16px;border-left:2px solid var(--acc);}
   .agent .nm{font-weight:600;display:flex;align-items:center;gap:7px;}
   .agent .mt{color:var(--muted);font-size:11px;margin-top:3px;display:flex;gap:10px;flex-wrap:wrap;}
-  .ev{display:grid;grid-template-columns:58px 1fr;gap:8px;padding:3px 2px;border-bottom:1px solid #161d26;font-size:12px;}
+  .ev{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:3px 2px;border-bottom:1px solid #161d26;font-size:12px;}
   .ev .t{color:var(--muted);} .ev .k{color:var(--warn);}
   .empty{color:var(--muted);padding:18px;text-align:center;}
-  .scroll{overflow:auto;}
+  .flex1{flex:1;}
 </style>
 </head>
 <body>
-<div id="root"></div>
-<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-<script type="text/babel">
-const {useState,useEffect,useRef,useMemo,useCallback}=React;
-const j=(u,o)=>fetch(u,o).then(r=>r.json());
-const short=(v,n=70)=>{if(v==null)return"";let s=typeof v==="string"?v:JSON.stringify(v);return s.length>n?s.slice(0,n)+"…":s;};
-const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000);return s<60?`${s|0}s`:s<3600?`${(s/60)|0}m`:`${(s/3600)|0}h`;};
+<header>
+  <h1>🛰️ Agent Fleet Console</h1>
+  <span class="pill"><span id="conn-dot" class="dot done"></span> <span id="conn">connecting</span></span>
+  <span class="pill">agents <b id="h-active">0</b>/<b id="h-total">0</b></span>
+  <span class="pill">events <b id="h-events">0</b></span>
+  <span class="flex1"></span>
+  <button id="btn-reset">reset</button>
+</header>
+<main>
+  <div class="col proj" id="projects"></div>
+  <div class="col chat" id="chat"></div>
+  <div class="col fleet" id="fleet"></div>
+</main>
 
-function useStore(){
-  const [conn,setConn]=useState("connecting");
-  const [agents,setAgents]=useState([]);
-  const [events,setEvents]=useState([]);
-  const [chatByProj,setChat]=useState({});        // path -> [msgs]
-  const [sessByProj,setSess]=useState({});         // path -> {status,model}
-  const wsRef=useRef(null);
-  const addChat=(path,msg)=>setChat(c=>({...c,[path]:[...(c[path]||[]),msg]}));
-  const applyChat=(m)=>{ if(m.type==="chat") addChat(m.project,m);
-    else if(m.type==="session") setSess(s=>({...s,[m.project]:{...(s[m.project]||{}),...m}})); };
-  useEffect(()=>{let stop=false;
-    const connect=()=>{const ws=new WebSocket(`ws://${location.host}/ws`);wsRef.current=ws;
-      ws.onopen=()=>setConn("live");
-      ws.onclose=()=>{setConn("down");if(!stop)setTimeout(connect,1000);};
-      ws.onmessage=e=>{const m=JSON.parse(e.data);
-        if(m.type==="snapshot"){setAgents(m.agents||[]);setEvents(m.events||[]);
-          const byP={};for(const c of (m.chatLog||[])){if(c.type==="chat"){(byP[c.project]=byP[c.project]||[]).push(c);} if(c.type==="session"){} }
-          setChat(byP);}
-        else if(m.type==="reset"){setAgents([]);setEvents([]);setChat({});}
-        else if(m.type==="event"){setAgents(m.agents||[]);setEvents(ev=>[...ev,m.event].slice(-300));}
-        else if(m.type==="chat"||m.type==="session"){applyChat(m);}
-      };};
-    connect();return()=>{stop=true;wsRef.current&&wsRef.current.close();};},[]);
-  const send=useCallback(o=>{const ws=wsRef.current;if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));},[]);
-  return {conn,agents,events,chatByProj,sessByProj,send};
+<script>
+"use strict";
+// ---------- helpers ----------
+function el(tag, attrs){
+  var n=document.createElement(tag); attrs=attrs||{};
+  for(var k in attrs){ var v=attrs[k];
+    if(v==null) continue;
+    if(k==="class") n.className=v;
+    else if(k==="text") n.textContent=v;
+    else if(k.slice(0,2)==="on" && typeof v==="function") n.addEventListener(k.slice(2).toLowerCase(), v);
+    else n.setAttribute(k, v);
+  }
+  for(var i=2;i<arguments.length;i++){ var c=arguments[i]; if(c==null||c===false) continue;
+    if(Array.isArray(c)){ for(var j=0;j<c.length;j++){ if(c[j]!=null) n.appendChild(typeof c[j]==="object"?c[j]:document.createTextNode(String(c[j]))); } }
+    else n.appendChild(typeof c==="object"?c:document.createTextNode(String(c)));
+  }
+  return n;
 }
+function short(v,n){ n=n||70; if(v==null) return ""; var s=typeof v==="string"?v:JSON.stringify(v); return s.length>n? s.slice(0,n)+"…":s; }
+function ago(t){ if(!t) return ""; var s=Math.max(0,(Date.now()-t)/1000); return s<60?(s|0)+"s":s<3600?((s/60)|0)+"m":((s/3600)|0)+"h"; }
+function clear(n){ while(n.firstChild) n.removeChild(n.firstChild); }
 
-function Projects({sel,setSel}){
-  const [data,setData]=useState({root:"",projects:[]});
-  const [name,setName]=useState("");
-  const [root,setRootIn]=useState("");
-  const load=()=>j("/api/projects").then(d=>{setData(d);setRootIn(d.root||"");});
-  useEffect(()=>{load();},[]);
-  const create=async()=>{if(!name.trim())return;const r=await j("/api/projects",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:name.trim(),withClaude:true})});if(r.error)alert(r.error);setName("");load();};
-  const del=async(p,e)=>{e.stopPropagation();if(!confirm(`Move project "${p.name}" to trash?`))return;const r=await j(`/api/projects/${encodeURIComponent(p.name)}`,{method:"DELETE"});if(r.error)alert(r.error);if(sel&&sel.path===p.path)setSel(null);load();};
-  const setRoot=async()=>{const r=await j("/api/settings",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({root})});if(r.error)alert(r.error);load();};
-  return(<div>
-    <h2>Projects</h2>
-    <div className="root mono">{data.root}</div>
-    <div className="newp"><input placeholder="root path…" value={root} onChange={e=>setRootIn(e.target.value)} /><button onClick={setRoot}>set</button></div>
-    <div className="newp"><input placeholder="new project name" value={name} onChange={e=>setName(e.target.value)} onKeyDown={e=>e.key==="Enter"&&create()} /><button className="primary" onClick={create}>+</button></div>
-    {!data.projects.length&&<div className="empty">No projects in root.</div>}
-    {data.projects.map(p=>(
-      <div key={p.path} className={`pitem ${sel&&sel.path===p.path?"sel":""}`} onClick={()=>setSel(p)}>
-        <div className="nm"><span>{p.name}</span><span className="x" title="trash" onClick={e=>del(p,e)}>🗑</span></div>
-        <div className="badges">{p.hasClaude?<span>⚙ {p.skills} skills · {p.agents} agents</span>:<span>no .claude</span>}<span>{ago(p.mtime)}</span></div>
-      </div>))}
-  </div>);
-}
+// ---------- state ----------
+var S={ conn:"connecting", agents:[], events:[], chat:{}, sess:{}, sel:null, projects:null };
+var ws=null;
 
-function Chat({project,chat,sess,send}){
-  const [text,setText]=useState("");
-  const bodyRef=useRef(null);
-  useEffect(()=>{if(bodyRef.current)bodyRef.current.scrollTop=bodyRef.current.scrollHeight;},[chat]);
-  if(!project)return <div className="empty" style={{marginTop:40}}>← Chọn một project để bắt đầu chat với Claude Code.</div>;
-  const st=sess&&sess.status||"idle";
-  const submit=()=>{if(!text.trim())return;send({cmd:"chat.send",project:project.name,text:text.trim()});setText("");};
-  const Msg=(m,i)=>{
-    const isSub=!!m.agentId;
-    if(m.sub==="user")return <div key={i} className="msg user">{m.text}</div>;
-    if(m.sub==="assistant")return <div key={i}><div className="who">{isSub?m.agentId:"assistant"}</div><div className={`msg assistant ${isSub?"sub":""}`}>{m.text}</div></div>;
-    if(m.sub==="thinking")return <div key={i} className="msg think">💭 {m.text}</div>;
-    if(m.sub==="tool")return <div key={i} className={`tool ${isSub?"sub":""}`}><span className="tn">⚙ {m.tool}</span><span className="ti mono">{short(m.input&&(m.input.command||m.input.file_path||m.input.pattern||m.input.subagent_type||m.input.description||m.input),64)}</span></div>;
-    if(m.sub==="system")return <div key={i} className="msg system">{m.text}</div>;
-    if(m.sub==="result")return <div key={i} className="result">✓ turn done · ${Number(m.cost||0).toFixed(4)} · {m.numTurns||0} turns</div>;
-    return null;
+// ---------- WebSocket ----------
+function connect(){
+  ws=new WebSocket((location.protocol==="https:"?"wss":"ws")+"://"+location.host+"/ws");
+  ws.onopen=function(){ S.conn="live"; renderHeader(); };
+  ws.onclose=function(){ S.conn="down"; renderHeader(); setTimeout(connect,1000); };
+  ws.onerror=function(){ try{ws.close();}catch(e){} };
+  ws.onmessage=function(e){
+    var m; try{ m=JSON.parse(e.data); }catch(err){ return; }
+    if(m.type==="snapshot"){
+      S.agents=m.agents||[]; S.events=m.events||[]; S.chat={}; S.sess={};
+      (m.chatLog||[]).forEach(function(c){
+        if(c.type==="chat"){ (S.chat[c.project]=S.chat[c.project]||[]).push(c); }
+        else if(c.type==="session"){ S.sess[c.project]=Object.assign(S.sess[c.project]||{}, c); }
+      });
+      renderAll();
+    } else if(m.type==="reset"){ S.agents=[]; S.events=[]; renderHeader(); renderFleet(); }
+    else if(m.type==="event"){ S.agents=m.agents||S.agents; if(m.event){ S.events.push(m.event); if(S.events.length>400) S.events.shift(); } renderHeader(); renderFleet(); }
+    else if(m.type==="chat"){ (S.chat[m.project]=S.chat[m.project]||[]).push(m); if(S.sel&&S.sel.path===m.project) appendMsg(m); }
+    else if(m.type==="session"){ S.sess[m.project]=Object.assign(S.sess[m.project]||{}, m); if(S.sel&&S.sel.path===m.project) renderChatHead(); }
   };
-  return(<React.Fragment>
-    <div className="chat-head">
-      <span className={`dot ${st==="error"?"err":st==="running"?"run":"done"}`}></span>
-      <b>{project.name}</b>
-      <span className="pill">{st}{sess&&sess.model?` · ${sess.model}`:""}</span>
-      <span style={{flex:1}}></span>
-      <button onClick={()=>send({cmd:"chat.interrupt",project:project.name})}>interrupt</button>
-      <button className="danger" onClick={()=>send({cmd:"chat.stop",project:project.name})}>stop session</button>
-    </div>
-    <div className="chat-body" ref={bodyRef}>
-      {!(chat&&chat.length)&&<div className="empty">Gửi tin nhắn đầu tiên. Claude Code chạy trong <code className="mono">{project.path}</code>.</div>}
-      {(chat||[]).map(Msg)}
-    </div>
-    <div className="chat-foot">
-      <textarea rows={1} placeholder="Nhắn cho Claude Code… (Enter gửi, Shift+Enter xuống dòng)" value={text}
-        onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();submit();}}} />
-      <button className="primary" onClick={submit}>Send</button>
-    </div>
-  </React.Fragment>);
+}
+function sendWS(o){ if(ws&&ws.readyState===1) ws.send(JSON.stringify(o)); }
+
+// ---------- header ----------
+function renderHeader(){
+  document.getElementById("conn").textContent=S.conn;
+  document.getElementById("conn-dot").className="dot "+(S.conn==="live"?"run":"done");
+  var active=S.agents.filter(function(a){return a.status!=="done";}).length;
+  document.getElementById("h-active").textContent=active;
+  document.getElementById("h-total").textContent=S.agents.length;
+  document.getElementById("h-events").textContent=S.events.length;
+}
+document.getElementById("btn-reset").addEventListener("click",function(){ fetch("/api/reset",{method:"POST"}); });
+
+// ---------- projects ----------
+function api(u,o){ return fetch(u,o).then(function(r){return r.json();}); }
+function loadProjects(){ return api("/api/projects").then(function(d){ S.projects=d; renderProjects(); }); }
+function renderProjects(){
+  var root=document.getElementById("projects"); clear(root);
+  var d=S.projects||{root:"",projects:[]};
+  var rootIn=el("input",{placeholder:"root path…",value:d.root||""});
+  var nameIn=el("input",{placeholder:"new project name"});
+  var create=function(){ var nm=nameIn.value.trim(); if(!nm) return;
+    api("/api/projects",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:nm,withClaude:true})})
+      .then(function(r){ if(r.error) alert(r.error); nameIn.value=""; loadProjects(); }); };
+  nameIn.addEventListener("keydown",function(e){ if(e.key==="Enter") create(); });
+  root.appendChild(el("h2",{},"Projects"));
+  root.appendChild(el("div",{class:"root mono",text:d.root||""}));
+  root.appendChild(el("div",{class:"newp"},rootIn,el("button",{onclick:function(){
+    api("/api/settings",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({root:rootIn.value})})
+      .then(function(r){ if(r.error) alert(r.error); loadProjects(); }); }},"set")));
+  root.appendChild(el("div",{class:"newp"},nameIn,el("button",{class:"primary",onclick:create},"+")));
+  if(!d.projects||!d.projects.length){ root.appendChild(el("div",{class:"empty"},"No projects in root.")); return; }
+  d.projects.forEach(function(p){
+    var sel=S.sel&&S.sel.path===p.path;
+    var trash=el("span",{class:"x",title:"trash"},"🗑");
+    trash.addEventListener("click",function(e){ e.stopPropagation();
+      if(!confirm('Move project "'+p.name+'" to trash?')) return;
+      api("/api/projects/"+encodeURIComponent(p.name),{method:"DELETE"}).then(function(r){
+        if(r.error) alert(r.error); if(S.sel&&S.sel.path===p.path){ S.sel=null; renderChat(); } loadProjects(); }); });
+    var item=el("div",{class:"pitem"+(sel?" sel":"")},
+      el("div",{class:"nm"},el("span",{},p.name),trash),
+      el("div",{class:"badges"},
+        p.hasClaude? el("span",{},"⚙ "+p.skills+" skills · "+p.agents+" agents") : el("span",{},"no .claude"),
+        el("span",{},ago(p.mtime))));
+    item.addEventListener("click",function(){ S.sel=p; renderProjects(); renderChat(); });
+    root.appendChild(item);
+  });
 }
 
-function Fleet({agents,events}){
-  const roots=agents.filter(a=>!a.parentId||!agents.some(x=>x.id===a.parentId));
-  const kids=id=>agents.filter(a=>a.parentId===id&&a.id!==id);
-  const Card=({a,child})=>(<div className={`agent ${child?"child":""}`}>
-    <div className="nm"><span className={`dot ${a.status==="done"?"done":"run"}`}></span>{a.name||a.id}</div>
-    <div className="mt"><span>tools {a.toolCalls||0}</span>{a.lastTool&&<span>· {a.lastTool}</span>}{a.lastTs&&<span>· {ago(a.lastTs)}</span></div>
-  </div>);
-  const tl=events.slice().reverse().slice(0,120);
-  return(<div>
-    <h2>Agents</h2>
-    {!agents.length&&<div className="empty">Chưa có agent. Chat hoặc chạy Claude Code.</div>}
-    {roots.map(r=>(<div key={r.id}><Card a={r}/>{kids(r.id).map(k=><Card key={k.id} a={k} child/>)}</div>))}
-    <h2 style={{marginTop:16}}>Live events</h2>
-    {tl.map((e,i)=>(<div className="ev" key={i}><span className="t mono">{new Date(e.ts).toLocaleTimeString().slice(0,8)}</span><span><span className="k">{e.event}{e.tool?`:${e.tool}`:""}</span> <span style={{color:"var(--muted)"}}>{e.agentName||e.agentId}</span></span></div>))}
-  </div>);
+// ---------- chat ----------
+var chatBody=null;
+function msgNode(m){
+  var isSub=!!m.agentId;
+  if(m.sub==="user") return el("div",{class:"msg user"},m.text);
+  if(m.sub==="assistant") return el("div",{},el("div",{class:"who"},isSub?m.agentId:"assistant"),el("div",{class:"msg assistant"+(isSub?" sub":"")},m.text));
+  if(m.sub==="thinking") return el("div",{class:"msg think"},"💭 "+m.text);
+  if(m.sub==="tool"){ var inp=m.input&&(m.input.command||m.input.file_path||m.input.pattern||m.input.subagent_type||m.input.description||m.input);
+    return el("div",{class:"tool"+(isSub?" sub":"")},el("span",{class:"tn"},"⚙ "+m.tool),el("span",{class:"ti mono"},short(inp,64))); }
+  if(m.sub==="system") return el("div",{class:"msg system"},m.text);
+  if(m.sub==="result") return el("div",{class:"result"},"✓ turn done · $"+Number(m.cost||0).toFixed(4)+" · "+(m.numTurns||0)+" turns");
+  return null;
+}
+function appendMsg(m){ if(!chatBody) return; var n=msgNode(m); if(n){ chatBody.appendChild(n); chatBody.scrollTop=chatBody.scrollHeight; } }
+function renderChatHead(){
+  var h=document.getElementById("chat-head"); if(!h||!S.sel) return;
+  var se=S.sess[S.sel.path]||{}; var st=se.status||"idle";
+  h.querySelector(".dot").className="dot "+(st==="error"?"err":st==="running"?"run":"done");
+  h.querySelector(".stpill").textContent=st+(se.model?" · "+se.model:"");
+}
+function renderChat(){
+  var col=document.getElementById("chat"); clear(col); chatBody=null;
+  if(!S.sel){ col.appendChild(el("div",{class:"empty",style:"margin-top:40px"},"← Chọn một project để bắt đầu chat với Claude Code.")); return; }
+  var p=S.sel, se=S.sess[p.path]||{}, st=se.status||"idle";
+  var head=el("div",{class:"chat-head",id:"chat-head"},
+    el("span",{class:"dot "+(st==="error"?"err":st==="running"?"run":"done")}),
+    el("b",{},p.name),
+    el("span",{class:"pill stpill"},st+(se.model?" · "+se.model:"")),
+    el("span",{class:"flex1"}),
+    el("button",{onclick:function(){ sendWS({cmd:"chat.interrupt",project:p.name}); }},"interrupt"),
+    el("button",{class:"danger",onclick:function(){ sendWS({cmd:"chat.stop",project:p.name}); }},"stop session"));
+  chatBody=el("div",{class:"chat-body"});
+  var hist=S.chat[p.path]||[];
+  if(!hist.length) chatBody.appendChild(el("div",{class:"empty"},"Gửi tin nhắn đầu tiên. Claude Code chạy trong "+p.path));
+  hist.forEach(function(m){ var n=msgNode(m); if(n) chatBody.appendChild(n); });
+  var ta=el("textarea",{rows:"1",placeholder:"Nhắn cho Claude Code… (Enter gửi, Shift+Enter xuống dòng)"});
+  var submit=function(){ var t=ta.value.trim(); if(!t) return; sendWS({cmd:"chat.send",project:p.name,text:t}); ta.value=""; ta.style.height="auto"; };
+  ta.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); submit(); } });
+  ta.addEventListener("input",function(){ ta.style.height="auto"; ta.style.height=Math.min(140,ta.scrollHeight)+"px"; });
+  var foot=el("div",{class:"chat-foot"},ta,el("button",{class:"primary",onclick:submit},"Send"));
+  col.appendChild(head); col.appendChild(chatBody); col.appendChild(foot);
+  chatBody.scrollTop=chatBody.scrollHeight;
 }
 
-function App(){
-  const {conn,agents,events,chatByProj,sessByProj,send}=useStore();
-  const [sel,setSel]=useState(null);
-  const active=agents.filter(a=>a.status!=="done").length;
-  const chat=sel?chatByProj[sel.path]:null;
-  const sess=sel?sessByProj[sel.path]:null;
-  return(<React.Fragment>
-    <header>
-      <h1>🛰️ Agent Fleet Console</h1>
-      <span className="pill"><span className={`dot ${conn==="live"?"run":"done"}`}></span> {conn}</span>
-      <span className="pill">agents <b>{active}</b>/<b>{agents.length}</b></span>
-      <span className="pill">events <b>{events.length}</b></span>
-      <span style={{flex:1}}></span>
-      <button onClick={()=>fetch("/api/reset",{method:"POST"})}>reset</button>
-    </header>
-    <main>
-      <div className="col proj"><Projects sel={sel} setSel={setSel}/></div>
-      <div className="col chat"><Chat project={sel} chat={chat} sess={sess} send={send}/></div>
-      <div className="col fleet scroll"><Fleet agents={agents} events={events}/></div>
-    </main>
-  </React.Fragment>);
+// ---------- fleet ----------
+function agentCard(a,child){
+  return el("div",{class:"agent"+(child?" child":"")},
+    el("div",{class:"nm"},el("span",{class:"dot "+(a.status==="done"?"done":"run")}),a.name||a.id),
+    el("div",{class:"mt"},el("span",{},"tools "+(a.toolCalls||0)),a.lastTool?el("span",{},"· "+a.lastTool):null,a.lastTs?el("span",{},"· "+ago(a.lastTs)):null));
 }
-ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+function renderFleet(){
+  var col=document.getElementById("fleet"); clear(col);
+  col.appendChild(el("h2",{},"Agents"));
+  var ags=S.agents;
+  if(!ags.length) col.appendChild(el("div",{class:"empty"},"Chưa có agent. Chat hoặc chạy Claude Code."));
+  var roots=ags.filter(function(a){ return !a.parentId || !ags.some(function(x){return x.id===a.parentId;}); });
+  roots.forEach(function(r){
+    col.appendChild(agentCard(r,false));
+    ags.filter(function(a){ return a.parentId===r.id && a.id!==r.id; }).forEach(function(k){ col.appendChild(agentCard(k,true)); });
+  });
+  col.appendChild(el("h2",{style:"margin-top:16px"},"Live events"));
+  S.events.slice().reverse().slice(0,120).forEach(function(e){
+    col.appendChild(el("div",{class:"ev"},
+      el("span",{class:"t mono"},new Date(e.ts).toLocaleTimeString().slice(0,8)),
+      el("span",{},el("span",{class:"k"},e.event+(e.tool?":"+e.tool:"")),el("span",{style:"color:var(--muted)"}," "+(e.agentName||e.agentId)))));
+  });
+}
+
+function renderAll(){ renderHeader(); renderProjects(); renderChat(); renderFleet(); }
+
+// ---------- boot ----------
+renderAll();
+loadProjects();
+connect();
 </script>
 </body>
 </html>
