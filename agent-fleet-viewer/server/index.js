@@ -53,7 +53,12 @@ app.post("/api/chat/send", wrap((req) => chat.send(projects.resolveProjectPath(r
 app.post("/api/chat/stop", wrap((req) => chat.stop(projects.resolveProjectPath(req.body.project))));
 app.post("/api/chat/interrupt", wrap((req) => chat.interrupt(projects.resolveProjectPath(req.body.project))));
 
-app.use(express.static(path.join(__dirname, "..", "public")));
+// Never cache the UI — some embedded browsers hold a stale copy across edits.
+app.use(express.static(path.join(__dirname, "..", "public"), {
+  etag: false,
+  lastModified: false,
+  setHeaders: (res) => res.setHeader("Cache-Control", "no-store, must-revalidate"),
+}));
 
 // ---------- WS ----------
 const server = http.createServer(app);
