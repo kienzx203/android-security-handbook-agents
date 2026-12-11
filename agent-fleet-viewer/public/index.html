@@ -307,21 +307,74 @@
   .mlist .fcard .t{font-weight:600;font-size:13px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
   .mlist .fcard .e{color:var(--muted);font-size:12px;margin-top:6px;line-height:1.55;white-space:pre-wrap;word-break:break-word;}
   .mlist .by{font-size:10px;color:var(--faint);font-family:ui-monospace,monospace;margin-left:auto;}
+
+  /* ===== ARTEX-faithful additions ===== */
+  .dot.warn{background:var(--warn);}
+  .mtaskname{font-size:12px;color:var(--muted);max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-left:1px solid var(--border);padding-left:10px;}
+  /* New-task Sheet */
+  .sheet-ov{position:absolute;inset:0;z-index:40;background:rgba(0,0,0,.42);display:flex;justify-content:flex-end;animation:ovf .14s ease;}
+  @keyframes ovf{from{opacity:0}to{opacity:1}}
+  .sheet{width:min(560px,94%);height:100%;background:var(--bg);border-left:1px solid var(--border);box-shadow:var(--sh-lg);display:flex;flex-direction:column;animation:shin .18s ease;}
+  @keyframes shin{from{transform:translateX(24px);opacity:.5}to{transform:none;opacity:1}}
+  .sheet-hd{display:flex;align-items:center;padding:16px 18px 2px;}
+  .sheet-t{font-size:16px;font-weight:650;flex:1;}
+  .sheet-x{border:none;background:transparent;color:var(--muted);cursor:pointer;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;}
+  .sheet-x:hover{background:var(--elev);color:var(--fg);} .sheet-x svg{width:16px;height:16px;}
+  .sheet-sub{padding:0 18px 12px;color:var(--muted);font-size:12.5px;line-height:1.5;border-bottom:1px solid var(--border);}
+  .sheet-body{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:14px;}
+  .sheet-f{display:flex;flex-direction:column;gap:6px;}
+  .sheet-lbl{font-size:12px;font-weight:600;color:var(--fg);}
+  .sheet-row{display:flex;gap:12px;flex-wrap:wrap;} .sheet-row .sheet-f{flex:1;min-width:140px;}
+  .sheet-adv{display:grid;gap:10px;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);}
+  .sheet-advtog{align-self:flex-start;border:1px dashed var(--border2);background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:6px 11px;border-radius:9px;display:inline-flex;align-items:center;gap:6px;}
+  .sheet-advtog:hover{color:var(--fg);border-color:var(--acc);} .sheet-advtog svg{width:13px;height:13px;}
+  .sheet-ft{display:flex;justify-content:flex-end;gap:10px;padding:14px 18px;border-top:1px solid var(--border);}
+  .inp{border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:9px;padding:8px 11px;font:inherit;font-size:13px;width:100%;}
+  .inp:focus{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px var(--acc-weak);}
+  .inp.ta{resize:vertical;min-height:40px;line-height:1.5;}
+  .chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--fg);cursor:pointer;} .chk input{width:15px;height:15px;accent-color:var(--acc);}
+  /* SevBadge */
+  .sevb{display:inline-flex;align-items:center;gap:5px;border:1px solid;border-radius:999px;padding:1px 8px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-family:ui-monospace,monospace;flex:none;}
+  .sdot{width:7px;height:7px;border-radius:50%;flex:none;}
+  /* lane accent + session panel */
+  .lane-acc{width:3px;height:15px;border-radius:2px;flex:none;}
+  .spanel{display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+  .spanel-hd{flex:none;display:flex;align-items:center;gap:9px;padding:11px 18px;border-bottom:1px solid var(--border);background:var(--bg);}
+  .spanel-t{font-weight:650;font-size:13.5px;}
+  .spanel-tok{font-size:11px;color:var(--faint);font-family:ui-monospace,monospace;}
+  .spanel .transcript{flex:1;}
+  /* exploration node detail drawer */
+  .gdrawer{position:absolute;top:0;right:0;width:300px;height:100%;background:var(--surface);border-left:1px solid var(--border);box-shadow:var(--sh-lg);padding:14px 15px;overflow:auto;z-index:6;animation:shin .16s ease;}
+  .gd-hd{display:flex;align-items:center;margin-bottom:8px;}
+  .gd-chip{border:1px solid;border-radius:999px;padding:2px 10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;}
+  .gd-title{font-weight:600;font-size:13.5px;margin-bottom:8px;line-height:1.4;}
+  .gd-row{display:flex;gap:8px;font-size:12px;padding:3px 0;border-bottom:1px solid var(--border);}
+  .gd-k{color:var(--faint);min-width:64px;flex:none;} .gd-v{color:var(--fg);word-break:break-word;font-family:ui-monospace,monospace;font-size:11px;}
+  .gd-body{margin-top:10px;font-size:12px;color:var(--muted);line-height:1.55;white-space:pre-wrap;word-break:break-word;}
+  /* graph legend header + selected node + findings summary */
+  .lg-h{font-weight:700;color:var(--faint);font-size:10px;text-transform:uppercase;letter-spacing:.04em;}
+  .gnode{cursor:pointer;} .gnode.sel rect{filter:drop-shadow(0 2px 6px rgba(0,0,0,.25));}
+  .fsum{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px;}
+  .fsum-c{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;border:1px solid var(--border);border-radius:7px;padding:3px 9px;background:var(--surface);}
+  .fttl{font-weight:600;}
+  .fstat.open{color:#f85149;border:1px solid #f8514955;background:transparent;}
+  .fstat.resolved{color:#3fb950;border:1px solid #3fb95055;background:transparent;}
 </style>
 </head>
 <body>
 <header>
   <div class="brand"><span class="logo" id="logo"></span> <b>Agent Fleet Console</b></div>
   <span class="modeseg">
-    <button id="mode-console" class="on"><span class="ic" id="ic-console"></span>Console</button>
-    <button id="mode-mission"><span class="ic" id="ic-mission"></span>Mission</button>
+    <button id="mode-console" class="on"><span class="ic" id="ic-console"></span><span id="t-console">Console</span></button>
+    <button id="mode-mission"><span class="ic" id="ic-mission"></span><span id="t-mission">Mission</span></button>
   </span>
   <span class="grow"></span>
   <span class="stat" id="st-conn"><span class="ic" id="ic-conn"></span><span id="conn">connecting</span></span>
-  <span class="stat"><span class="ic" id="ic-ag"></span>agents <b id="h-active">0</b><span style="color:var(--faint)">/</span><b id="h-total">0</b></span>
-  <span class="stat"><span class="ic" id="ic-ev"></span><b id="h-events">0</b> events</span>
+  <span class="stat"><span class="ic" id="ic-ag"></span><span id="t-agents">agents</span> <b id="h-active">0</b><span style="color:var(--faint)">/</span><b id="h-total">0</b></span>
+  <span class="stat"><span class="ic" id="ic-ev"></span><b id="h-events">0</b> <span id="t-events">events</span></span>
+  <button class="ghost sq" id="btn-lang" title="Language"><b id="lang-code" style="font-size:11px;letter-spacing:.03em">EN</b></button>
   <button class="ghost sq" id="btn-theme" title="Toggle theme"><span class="ic" id="ic-theme"></span></button>
-  <button class="ghost" id="btn-reset"><span class="ic" id="ic-reset"></span>Reset</button>
+  <button class="ghost" id="btn-reset"><span class="ic" id="ic-reset"></span><span id="t-reset">Reset</span></button>
 </header>
 <main>
   <div class="col proj" id="projects"></div>
@@ -332,7 +385,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="mission-4";
+var AFV_BUILD="artex-1";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -347,6 +400,127 @@ function afvShowError(where,err){
 }
 window.addEventListener("error",function(e){ afvShowError("window.onerror",e.error||e.message); });
 window.addEventListener("unhandledrejection",function(e){ afvShowError("promise",e.reason); });
+
+/* ---------- i18n (EN default, like ARTEX · EN/VI toggle) ---------- */
+var I18N={
+  en:{
+    "app.console":"Console","app.mission":"Mission",
+    "hdr.agents":"agents","hdr.events":"events","hdr.reset":"Reset","hdr.theme":"Toggle theme","hdr.lang":"Language",
+    "conn.live":"live","conn.down":"offline","conn.connecting":"connecting",
+    "proj.title":"PROJECTS","proj.new":"new project name","proj.add":"Add project","proj.del":"Delete project",
+    "model.default.label":"Default (account)","model.default.desc":"Let Claude Code choose the model",
+    "model.opus.label":"Opus 5.5","model.opus.desc":"Most capable · complex + everyday work",
+    "model.sonnet.label":"Sonnet 5.5","model.sonnet.desc":"Efficient for simpler work",
+    "model.haiku.label":"Haiku 5.5","model.haiku.desc":"Fastest, concise answers",
+    "model.fable.label":"Fable 5.2","model.fable.desc":"For the hardest challenges",
+    "effort.default":"Effort: default",
+    "picker.model.title":"Pick the model for this session (switches live, keeps history)",
+    "picker.effort.title":"Effort level (reasoning depth). Switches live between turns.",
+    "picker.model.full":"Pick a model (full list from your account)",
+    "chat.empty.pick":"Select a project on the left to start chatting with Claude Code.",
+    "chat.empty.first":"Send the first message. Claude Code runs in this folder.",
+    "chat.placeholder":"Message Claude Code…  (Enter to send · Shift+Enter for newline)",
+    "fleet.empty.agents":"No agents yet. Ask a question to put Claude Code to work.",
+    "fleet.empty.deleg":"No delegation between agents yet.",
+    "tab.fleet":"Fleet","tab.board":"Mission Board",
+    "board.empty.pick":"Select a project to see the Mission Board.",
+    "board.empty.goals":"Agents set goals when they receive a task (mission_set_goals).",
+    "board.empty.findings":"No findings recorded yet.",
+    "board.empty.coverage":"No areas recorded as examined (including negatives)."
+  },
+  vi:{
+    "app.console":"Console","app.mission":"Mission",
+    "hdr.agents":"agent","hdr.events":"sự kiện","hdr.reset":"Đặt lại","hdr.theme":"Đổi giao diện","hdr.lang":"Ngôn ngữ",
+    "conn.live":"trực tuyến","conn.down":"mất kết nối","conn.connecting":"đang kết nối",
+    "proj.title":"DỰ ÁN","proj.new":"tên dự án mới","proj.add":"Thêm dự án","proj.del":"Xoá dự án",
+    "model.default.label":"Mặc định (tài khoản)","model.default.desc":"Để Claude Code tự chọn model",
+    "model.opus.label":"Opus 5.5","model.opus.desc":"Mạnh toàn diện · việc phức tạp + hằng ngày",
+    "model.sonnet.label":"Sonnet 5.5","model.sonnet.desc":"Hiệu quả cho việc đơn giản",
+    "model.haiku.label":"Haiku 5.5","model.haiku.desc":"Nhanh nhất, trả lời gọn",
+    "model.fable.label":"Fable 5.2","model.fable.desc":"Cho thử thách khó nhất",
+    "effort.default":"Effort: mặc định",
+    "picker.model.title":"Chọn model cho session này (đổi trực tiếp, không mất lịch sử)",
+    "picker.effort.title":"Mức effort (độ sâu suy luận). Đổi trực tiếp giữa phiên.",
+    "picker.model.full":"Chọn model (danh sách đầy đủ từ tài khoản)",
+    "chat.empty.pick":"Chọn một project bên trái để bắt đầu chat với Claude Code.",
+    "chat.empty.first":"Gửi tin nhắn đầu tiên. Claude Code chạy trong thư mục này.",
+    "chat.placeholder":"Nhắn cho Claude Code…  (Enter gửi · Shift+Enter xuống dòng)",
+    "fleet.empty.agents":"Chưa có agent. Gửi một câu hỏi để Claude Code bắt đầu làm việc.",
+    "fleet.empty.deleg":"Chưa có ủy thác giữa các agent.",
+    "tab.fleet":"Fleet","tab.board":"Mission Board",
+    "board.empty.pick":"Chọn project để xem Mission Board.",
+    "board.empty.goals":"Agent sẽ đặt goal khi nhận nhiệm vụ (mission_set_goals).",
+    "board.empty.findings":"Chưa có finding nào được ghi.",
+    "board.empty.coverage":"Chưa ghi vùng nào đã kiểm (kể cả kết quả âm)."
+  }
+};
+Object.assign(I18N.en,{
+  "mtab.session":"Session","mtab.paths":"Exploration paths","mtab.findings":"Findings","mtab.coverage":"Pentest coverage",
+  "lane.main":"Main Agent","lane.planner":"Planner","lane.worker":"Worker","lane.workers":"Workers","lane.system":"System",
+  "st.idle":"Idle","st.running":"Running","st.paused":"Paused","st.done":"Completed","st.stopped":"Stopped","st.failed":"Failed","st.live":"Live",
+  "btn.create":"Create","btn.creating":"Creating","btn.newtask":"New task","btn.pause":"Pause","btn.resume":"Resume","btn.stop":"Stop","btn.cancel":"Cancel",
+  "sheet.title":"New task","sheet.sub":"Enter the test target and objectives. Expand advanced settings as needed.",
+  "f.name":"Name (optional)","f.name.ph":"Give the task a recognizable name, e.g. server audit",
+  "f.mission":"Mission","f.desc":"Description","f.desc.ph":"Test target and background, e.g. review the ./server folder for bugs",
+  "f.target":"Target","f.target.ph":"Desired result, e.g. find auth bypasses or injection",
+  "f.planner":"Planner brain","f.worker":"Worker brain","f.cap":"Workers","f.adv":"Advanced settings",
+  "f.heartbeat":"Planner re-plan rounds","f.firstintent":"Dispatch first intent directly","f.coverage":"Asset coverage features",
+  "mt.pentest":"Pentest","mt.redteam":"Red Team","mt.source":"Source Review","mt.design":"Design Review",
+  "tok.in":"Input","tok.cache":"Cache","tok.out":"Output","tok.cost":"Cost",
+  "panel.worker":"Worker execution session","panel.main":"Interactive","panel.situation":"Planner · situation",
+  "panel.noact":"No activity yet.","panel.nosys":"No system events yet.","panel.noworker":"No running Worker sessions.",
+  "tk.turn":"New turn","tk.command":"Command","tk.output":"Output","tk.reasoning":"Reasoning",
+  "g.empty":"No exploration data yet. Create a task so the planner and workers populate the graph.",
+  "g.nodes":"Nodes","g.edges":"Edges","g.zoomin":"Zoom in","g.zoomout":"Zoom out","g.fit":"Fit view",
+  "nk.start":"Start","nk.target":"Target","nk.intent":"Intent","nk.fact":"Fact","nk.finding":"Vulnerability","nk.hint":"Hint","nk.digest":"Compression",
+  "ek.derived":"Derived","ek.intent":"Intent chain","ek.output":"Output","ek.proof":"Proof","ek.covers":"Covers",
+  "find.empty":"No findings recorded yet.","find.open":"OPEN","find.resolved":"RESOLVED","find.verified":"verified",
+  "cov.empty":"No areas recorded as examined (including negatives).","cov.inprogress":"in progress",
+  "sev.critical":"Critical","sev.high":"High","sev.medium":"Medium","sev.low":"Low","sev.info":"Info",
+  "m.pick":"Select a project to create a task (planner + worker pool).",
+  "m.workers.none":"No workers yet. Create a task so the planner emits intents.",
+  "m.confirm.stop":"Stop this task? Running workers will be interrupted."
+});
+Object.assign(I18N.vi,{
+  "mtab.session":"Phiên","mtab.paths":"Đường khám phá","mtab.findings":"Lỗ hổng","mtab.coverage":"Độ phủ pentest",
+  "lane.main":"Agent chính","lane.planner":"Planner","lane.worker":"Worker","lane.workers":"Workers","lane.system":"Hệ thống",
+  "st.idle":"Nghỉ","st.running":"Đang chạy","st.paused":"Tạm dừng","st.done":"Hoàn tất","st.stopped":"Đã dừng","st.failed":"Thất bại","st.live":"Trực tiếp",
+  "btn.create":"Tạo","btn.creating":"Đang tạo","btn.newtask":"Nhiệm vụ mới","btn.pause":"Tạm dừng","btn.resume":"Tiếp tục","btn.stop":"Dừng","btn.cancel":"Huỷ",
+  "sheet.title":"Nhiệm vụ mới","sheet.sub":"Nhập mục tiêu kiểm thử và kết quả mong muốn. Mở cài đặt nâng cao nếu cần.",
+  "f.name":"Tên (tuỳ chọn)","f.name.ph":"Đặt tên dễ nhớ, vd: rà soát server",
+  "f.mission":"Loại nhiệm vụ","f.desc":"Mô tả","f.desc.ph":"Mục tiêu & bối cảnh, vd: rà soát thư mục ./server tìm lỗi",
+  "f.target":"Mục tiêu","f.target.ph":"Kết quả mong muốn, vd: tìm bypass xác thực hoặc injection",
+  "f.planner":"Não Planner","f.worker":"Não Worker","f.cap":"Số worker","f.adv":"Cài đặt nâng cao",
+  "f.heartbeat":"Số vòng re-plan của Planner","f.firstintent":"Giao intent đầu tiên trực tiếp","f.coverage":"Tính năng độ phủ",
+  "mt.pentest":"Pentest","mt.redteam":"Red Team","mt.source":"Soát mã nguồn","mt.design":"Soát thiết kế",
+  "tok.in":"Vào","tok.cache":"Cache","tok.out":"Ra","tok.cost":"Chi phí",
+  "panel.worker":"Phiên thực thi Worker","panel.main":"Tương tác","panel.situation":"Planner · tình huống",
+  "panel.noact":"Chưa có hoạt động.","panel.nosys":"Chưa có sự kiện hệ thống.","panel.noworker":"Không có phiên Worker đang chạy.",
+  "tk.turn":"Lượt mới","tk.command":"Lệnh","tk.output":"Kết quả","tk.reasoning":"Suy luận",
+  "g.empty":"Chưa có dữ liệu khám phá. Tạo nhiệm vụ để planner/worker sinh node.",
+  "g.nodes":"Node","g.edges":"Cạnh","g.zoomin":"Phóng to","g.zoomout":"Thu nhỏ","g.fit":"Vừa khung",
+  "nk.start":"Bắt đầu","nk.target":"Mục tiêu","nk.intent":"Intent","nk.fact":"Dữ kiện","nk.finding":"Lỗ hổng","nk.hint":"Gợi ý","nk.digest":"Nén",
+  "ek.derived":"Sinh ra","ek.intent":"Chuỗi intent","ek.output":"Đầu ra","ek.proof":"Bằng chứng","ek.covers":"Bao phủ",
+  "find.empty":"Chưa có lỗ hổng nào.","find.open":"MỞ","find.resolved":"ĐÃ XỬ LÝ","find.verified":"đã xác minh",
+  "cov.empty":"Chưa ghi vùng nào đã kiểm (kể cả kết quả âm).","cov.inprogress":"đang làm",
+  "sev.critical":"Nghiêm trọng","sev.high":"Cao","sev.medium":"Trung bình","sev.low":"Thấp","sev.info":"Thông tin",
+  "m.pick":"Chọn một project để tạo nhiệm vụ (planner + worker pool).",
+  "m.workers.none":"Chưa có worker. Tạo nhiệm vụ để planner sinh intent.",
+  "m.confirm.stop":"Dừng nhiệm vụ? Các worker đang chạy sẽ bị ngắt."
+});
+var LANG=(function(){ try{ return localStorage.getItem("afv-lang")||"en"; }catch(e){ return "en"; } })();
+function t(k){ var d=I18N[LANG]||I18N.en; var s=(d&&d[k]!=null)?d[k]:(I18N.en[k]!=null?I18N.en[k]:k);
+  for(var i=1;i<arguments.length;i++) s=s.split("{"+(i-1)+"}").join(arguments[i]); return s; }
+function applyLangStatic(){
+  var set=function(id,key){ var e=document.getElementById(id); if(e) e.textContent=t(key); };
+  set("t-console","app.console"); set("t-mission","app.mission");
+  set("t-agents","hdr.agents"); set("t-events","hdr.events"); set("t-reset","hdr.reset");
+  var lc=document.getElementById("lang-code"); if(lc) lc.textContent=LANG.toUpperCase();
+  var bt=document.getElementById("btn-theme"); if(bt) bt.title=t("hdr.theme");
+  var bl=document.getElementById("btn-lang"); if(bl) bl.title=t("hdr.lang");
+}
+function setLang(l){ LANG=(l==="vi"?"vi":"en"); try{localStorage.setItem("afv-lang",LANG);}catch(e){} applyLangStatic(); renderAll(); }
+
 /* ---------- icons (inline SVG, no deps) ---------- */
 var P={
   sat:'<path d="M5 13a7 7 0 0 1 7 7"/><path d="M5 17a3 3 0 0 1 3 3"/><circle cx="5.5" cy="19.5" r=".6" fill="currentColor"/><path d="M13.3 10.7 8.4 5.8m9.2 2.6-3.5-3.5a1 1 0 0 0-1.4 0l-2.1 2.1a1 1 0 0 0 0 1.4l3.5 3.5a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4ZM15 9l4-4"/>',
@@ -431,13 +605,15 @@ function md(src){
 var S={ conn:"connecting", agents:[], events:[], chat:{}, sess:{}, sel:null, projects:null, boards:{}, rtab:"fleet", models:{}, _mlive:{}, _mfetch:{},
   mode:"console", missions:{}, mgraphs:{}, mtab:"session", mlane:"planner", mlog:{} };
 var MODELS=[
-  {value:"",label:"Mặc định (tài khoản)",desc:"Để Claude Code tự chọn model"},
-  {value:"opus",label:"Opus 5.5",desc:"Mạnh toàn diện · việc phức tạp + hằng ngày"},
-  {value:"sonnet",label:"Sonnet 5.5",desc:"Hiệu quả cho việc đơn giản"},
-  {value:"haiku",label:"Haiku 5.5",desc:"Nhanh nhất, trả lời gọn"},
-  {value:"fable",label:"Fable 5.2",desc:"Cho thử thách khó nhất"}
+  {value:"",lk:"model.default.label",dk:"model.default.desc"},
+  {value:"opus",lk:"model.opus.label",dk:"model.opus.desc"},
+  {value:"sonnet",lk:"model.sonnet.label",dk:"model.sonnet.desc"},
+  {value:"haiku",lk:"model.haiku.label",dk:"model.haiku.desc"},
+  {value:"fable",lk:"model.fable.label",dk:"model.fable.desc"}
 ];
-var EFFORTS=[{value:"",label:"Effort: mặc định"},{value:"low",label:"Low"},{value:"medium",label:"Medium"},{value:"high",label:"High"},{value:"xhigh",label:"X-High"},{value:"max",label:"Max"}];
+var EFFORTS=[{value:"",lk:"effort.default"},{value:"low",label:"Low"},{value:"medium",label:"Medium"},{value:"high",label:"High"},{value:"xhigh",label:"X-High"},{value:"max",label:"Max"}];
+function optLabel(o){ return o.lk?t(o.lk):(o.label||o.value||""); }
+function optDesc(o){ return o.dk?t(o.dk):(o.desc||""); }
 var ws=null;
 
 /* ---------- static icons ---------- */
@@ -475,6 +651,10 @@ function setMode(mode){
 }
 document.getElementById("mode-console").addEventListener("click",function(){ setMode("console"); });
 document.getElementById("mode-mission").addEventListener("click",function(){ setMode("mission"); });
+
+/* ---------- language toggle (EN default · VI) ---------- */
+document.getElementById("btn-lang").addEventListener("click",function(){ setLang(LANG==="en"?"vi":"en"); });
+applyLangStatic();
 
 /* ---------- websocket ---------- */
 function connect(){
@@ -514,7 +694,7 @@ function sendWS(o){ if(ws&&ws.readyState===1) ws.send(JSON.stringify(o)); }
 
 /* ---------- header ---------- */
 function renderHeader(){
-  document.getElementById("conn").textContent=S.conn;
+  document.getElementById("conn").textContent=t({live:"conn.live",down:"conn.down",connecting:"conn.connecting"}[S.conn]||"conn.connecting");
   document.getElementById("ic-conn").innerHTML=svg("dot");
   document.getElementById("ic-conn").style.color=S.conn==="live"?"var(--run)":"var(--done)";
   document.getElementById("h-active").textContent=S.agents.filter(function(a){return a.status!=="done";}).length;
@@ -609,8 +789,8 @@ function renderChatHead(){
 function buildModelSelect(p,se){
   var list=(S.models[p.path]&&S.models[p.path].length)?S.models[p.path]:MODELS;
   var cur=se.pinned||"";
-  var sel=el("select",{class:"mdlsel",title:"Chọn model cho session này (đổi trực tiếp, không mất lịch sử)"});
-  list.forEach(function(o){ var op=el("option",{value:o.value}); op.textContent=o.label; if(o.desc) op.title=o.desc; if(o.value===cur) op.selected=true; sel.appendChild(op); });
+  var sel=el("select",{class:"mdlsel",title:t("picker.model.title")});
+  list.forEach(function(o){ var op=el("option",{value:o.value}); op.textContent=optLabel(o); var dd=optDesc(o); if(dd) op.title=dd; if(o.value===cur) op.selected=true; sel.appendChild(op); });
   sel.addEventListener("change",function(){
     sendWS({cmd:"chat.model",project:p.name,model:sel.value});
     var patch={pinned:sel.value||null,modelPinned:!!sel.value}; if(sel.value) patch.model=sel.value;
@@ -621,8 +801,8 @@ function buildModelSelect(p,se){
 }
 function buildEffortSelect(p,se){
   var cur=se.effort||"";
-  var sel=el("select",{class:"mdlsel",title:"Mức effort (độ sâu suy luận). Đổi trực tiếp giữa phiên."});
-  EFFORTS.forEach(function(o){ var op=el("option",{value:o.value}); op.textContent=o.label; if(o.value===cur) op.selected=true; sel.appendChild(op); });
+  var sel=el("select",{class:"mdlsel",title:t("picker.effort.title")});
+  EFFORTS.forEach(function(o){ var op=el("option",{value:o.value}); op.textContent=optLabel(o); if(o.value===cur) op.selected=true; sel.appendChild(op); });
   sel.addEventListener("change",function(){
     sendWS({cmd:"chat.effort",project:p.name,effort:sel.value});
     S.sess[p.path]=Object.assign(S.sess[p.path]||{},{effort:sel.value||null});
@@ -632,7 +812,7 @@ function buildEffortSelect(p,se){
 }
 function modelDesc(p,v){
   var list=(S.models[p.path]&&S.models[p.path].length)?S.models[p.path]:MODELS;
-  for(var i=0;i<list.length;i++) if(list[i].value===v) return list[i].desc||"";
+  for(var i=0;i<list.length;i++) if(list[i].value===v) return optDesc(list[i]);
   return "";
 }
 function loadModels(p){
@@ -642,7 +822,7 @@ function loadModels(p){
   api("/api/models?project="+encodeURIComponent(p.name)).then(function(r){
     S._mfetch[p.path]=false;
     if(r&&r.models&&r.models.length){
-      S.models[p.path]=[{value:"",label:"Mặc định (tài khoản)"}].concat(
+      S.models[p.path]=[{value:"",lk:"model.default.label",dk:"model.default.desc"}].concat(
         r.models.filter(function(m){return m.value&&m.value!=="default";}).map(function(m){
           return {value:m.value,label:m.displayName||m.value,desc:m.description||""}; }));
       S._mlive[p.path]=true;
@@ -652,7 +832,7 @@ function loadModels(p){
 }
 function renderChat(){
   var col=document.getElementById("chat"); clr(col); chatBody=null; working=null;
-  if(!S.sel){ col.appendChild(el("div",{class:"empty",style:"margin:auto;max-width:300px"},icon("bot"),el("div",{},"Chọn một project bên trái để bắt đầu chat với Claude Code."))); return; }
+  if(!S.sel){ col.appendChild(el("div",{class:"empty",style:"margin:auto;max-width:300px"},icon("bot"),el("div",{},t("chat.empty.pick")))); return; }
   var p=S.sel, se=S.sess[p.path]||{}, st=se.status||"idle";
   var head=el("div",{class:"chead",id:"chat-head"},
     el("span",{class:"avatar"},icon("bot")),
@@ -663,11 +843,11 @@ function renderChat(){
     el("button",{class:"iconbtn",title:"stop session",onclick:function(){ sendWS({cmd:"chat.stop",project:p.name}); }},icon("stop")));
   chatBody=el("div",{class:"cbody"}); liveBubble=null; emptyHint=null;
   var hist=S.chat[p.path]||[];
-  if(!hist.length){ emptyHint=el("div",{class:"empty"},icon("send"),el("div",{},"Gửi tin nhắn đầu tiên. Claude Code chạy trong thư mục này.")); chatBody.appendChild(emptyHint); }
+  if(!hist.length){ emptyHint=el("div",{class:"empty"},icon("send"),el("div",{},t("chat.empty.first"))); chatBody.appendChild(emptyHint); }
   hist.forEach(function(m){ var n=msgNode(m); if(n) chatBody.appendChild(n); });
   working=el("div",{class:"working",style:"display:none"},el("i"),el("i"),el("i"));
   chatBody.appendChild(working);
-  var ta=el("textarea",{rows:"1",placeholder:"Nhắn cho Claude Code…  (Enter gửi · Shift+Enter xuống dòng)"});
+  var ta=el("textarea",{rows:"1",placeholder:t("chat.placeholder")});
   var submit=function(){ var t=ta.value.trim(); if(!t) return; sendWS({cmd:"chat.send",project:p.name,text:t}); ta.value=""; ta.style.height="auto"; };
   ta.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); submit(); } });
   ta.addEventListener("input",function(){ ta.style.height="auto"; ta.style.height=Math.min(150,ta.scrollHeight)+"px"; });
@@ -696,7 +876,7 @@ function agentCard(a,child){
 function renderFleet(col){
   var ags=S.agents;
   col.appendChild(el("div",{class:"sec"},icon("users"),"Fleet"));
-  if(!ags.length) col.appendChild(el("div",{class:"empty"},icon("bot"),el("div",{},"Chưa có agent. Gửi một câu hỏi để Claude Code bắt đầu làm việc.")));
+  if(!ags.length) col.appendChild(el("div",{class:"empty"},icon("bot"),el("div",{},t("fleet.empty.agents"))));
   var roots=ags.filter(function(a){ return !a.parentId||!ags.some(function(x){return x.id===a.parentId;}); });
   roots.forEach(function(r){ col.appendChild(agentCard(r,false));
     ags.filter(function(a){ return a.parentId===r.id&&a.id!==r.id; }).forEach(function(k){ col.appendChild(agentCard(k,true)); }); });
@@ -704,7 +884,7 @@ function renderFleet(col){
   // handoffs = delegation edges (agents communicating)
   var edges=ags.filter(function(a){ return a.parentId; });
   col.appendChild(el("div",{class:"sec mt"},icon("link"),"Handoffs"));
-  if(!edges.length) col.appendChild(el("div",{class:"empty",style:"padding:14px"},"Chưa có ủy thác giữa các agent."));
+  if(!edges.length) col.appendChild(el("div",{class:"empty",style:"padding:14px"},t("fleet.empty.deleg")));
   edges.forEach(function(e){
     col.appendChild(el("div",{class:"hand"},
       el("span",{class:"from"},nameOf(e.parentId)),
@@ -725,11 +905,11 @@ function renderFleet(col){
 /* ---------- mission board ---------- */
 function timerow(ts){ return el("span",{class:"s",style:"color:var(--faint);font-size:10px"},ago(ts)); }
 function renderBoard(col){
-  if(!S.sel){ col.appendChild(el("div",{class:"empty",style:"margin-top:20px"},icon("bolt"),el("div",{},"Chọn project để xem Mission Board."))); return; }
+  if(!S.sel){ col.appendChild(el("div",{class:"empty",style:"margin-top:20px"},icon("bolt"),el("div",{},t("board.empty.pick")))); return; }
   var b=S.boards[S.sel.path]||{goals:[],findings:[],coverage:[],hypotheses:[],notes:[]};
   // goals
   col.appendChild(el("div",{class:"sec"},icon("activity"),"Goals"));
-  if(!(b.goals&&b.goals.length)) col.appendChild(el("div",{class:"empty",style:"padding:12px"},"Agent sẽ đặt goal khi nhận nhiệm vụ (mission_set_goals)."));
+  if(!(b.goals&&b.goals.length)) col.appendChild(el("div",{class:"empty",style:"padding:12px"},t("board.empty.goals")));
   (b.goals||[]).forEach(function(g){
     col.appendChild(el("div",{class:"brow"},
       el("span",{class:"dot "+(g.status!=="open"?"done":"run")}),
@@ -739,7 +919,7 @@ function renderBoard(col){
   // findings
   var fs=b.findings||[];
   col.appendChild(el("div",{class:"sec mt"},icon("bolt"),"Findings",el("span",{class:"tbadge",style:"background:var(--surface)"},fs.length)));
-  if(!fs.length) col.appendChild(el("div",{class:"empty",style:"padding:12px"},"Chưa có finding nào được ghi."));
+  if(!fs.length) col.appendChild(el("div",{class:"empty",style:"padding:12px"},t("board.empty.findings")));
   fs.forEach(function(f){
     col.appendChild(el("div",{class:"bcard"},
       el("div",{class:"t"},el("span",{class:"sev "+(f.severity||"info")},f.severity||"info"),f.title,
@@ -749,7 +929,7 @@ function renderBoard(col){
   // coverage
   var cv=b.coverage||[];
   col.appendChild(el("div",{class:"sec mt"},icon("users"),"Coverage",el("span",{class:"tbadge",style:"background:var(--surface)"},cv.length)));
-  if(!cv.length) col.appendChild(el("div",{class:"empty",style:"padding:12px"},"Chưa ghi vùng nào đã kiểm (kể cả kết quả âm)."));
+  if(!cv.length) col.appendChild(el("div",{class:"empty",style:"padding:12px"},t("board.empty.coverage")));
   cv.forEach(function(c){
     col.appendChild(el("div",{class:"brow"},
       el("span",{},c.surface+(c.area?" · "+c.area:"")),
@@ -785,9 +965,22 @@ function renderRight(){
 function fmtNum(n){ n=Number(n||0); if(n>=1e6) return (n/1e6).toFixed(1)+"M"; if(n>=1e3) return (n/1e3).toFixed(n>=1e5?0:1)+"k"; return ""+(n|0); }
 function trunc(s,n){ s=String(s||""); return s.length>n?s.slice(0,n-1)+"…":s; }
 function hhmm(t){ var d=new Date(t||Date.now()),z=function(x){return (x<10?"0":"")+x;}; return z(d.getHours())+":"+z(d.getMinutes())+":"+z(d.getSeconds()); }
-function stLabel(s){ return ({idle:"Idle",running:"Running",paused:"Paused",done:"Done",stopped:"Stopped"})[s]||s||"Idle"; }
-var NK={ start:["#64748b","Start"], target:["#16a34a","Target"], intent:["#4f46e5","Intent"], fact:["#d97706","Fact"], finding:["#dc2626","Vulnerability"], hint:["#db2777","Hint"], digest:["#0891b2","Compression"] };
-var EK={ derived:["#16a34a","Derived"], intent:["#4f46e5","Intent chain"], output:["#d97706","Output"], proof:["#dc2626","Proof"], covers:["#0891b2","Covers"] };
+function stLabel(s){ return t({idle:"st.idle",running:"st.running",paused:"st.paused",done:"st.done",stopped:"st.stopped",failed:"st.failed"}[s]||"st.idle"); }
+/* ARTEX exploration-graph taxonomy: [color, i18n-key] (exact ARTEX hex) */
+var NK={ start:["#64748b","nk.start"], target:["#10b981","nk.target"], intent:["#3b82f6","nk.intent"], fact:["#f59e0b","nk.fact"], finding:["#f43f5e","nk.finding"], hint:["#8b5cf6","nk.hint"], digest:["#14b8a6","nk.digest"] };
+var EK={ derived:["#10b981","ek.derived"], intent:["#6366f1","ek.intent"], output:["#f59e0b","ek.output"], proof:["#ef4444","ek.proof"], covers:["#14b8a6","ek.covers"] };
+function nkc(k){ return (NK[k]||["#64748b","nk.start"])[0]; }
+function nkl(k){ return t((NK[k]||["","nk.start"])[1]); }
+/* ARTEX SevBadge palette + order */
+var SEV={ critical:"#f85149", high:"#f0883e", medium:"#f0b429", low:"#58a6ff", info:"#9aa7b8", unknown:"#5c6773" };
+var SEV_ORDER=["critical","high","medium","low","info","unknown"];
+function sevBadge(sev){ sev=(sev||"info").toLowerCase(); var c=SEV[sev]||SEV.info;
+  var lbl=(I18N[LANG]&&I18N[LANG]["sev."+sev])||I18N.en["sev."+sev]||sev;
+  return el("span",{class:"sevb",style:"color:"+c+";border-color:"+c+"55"},el("span",{class:"sdot",style:"background:"+c}),lbl); }
+/* ARTEX lane accent colors: planner amber; workers cycle sky/violet/teal/pink/orange */
+var WCOL=["#38bdf8","#8b5cf6","#14b8a6","#ec4899","#f97316"];
+function laneCol(key){ if(key==="planner") return "#f59e0b"; if(key==="system") return "#64748b"; if(key==="main") return "var(--acc)";
+  var n=parseInt(String(key).replace(/\D/g,""),10)||0; return WCOL[n%WCOL.length]; }
 
 function applyEngineEv(ev){
   if(!ev||!ev.project) return; var p=ev.project;
@@ -818,7 +1011,7 @@ function missionP(){ return S.sel; }
 function projList(){ return (S.projects&&Array.isArray(S.projects.projects))?S.projects.projects:(Array.isArray(S.projects)?S.projects:[]); }
 function projectPicker(){
   var s=el("select",{class:"mdlsel"}); var ps=projList();
-  if(!ps.length){ var o=el("option",{value:""}); o.textContent="(chưa có project)"; s.appendChild(o); }
+  if(!ps.length){ var o=el("option",{value:""}); o.textContent="—"; s.appendChild(o); }
   ps.forEach(function(p){ var o=el("option",{value:p.path}); o.textContent=p.name; if(S.sel&&S.sel.path===p.path)o.selected=true; s.appendChild(o); });
   s.addEventListener("change",function(){ var p=projList().find(function(x){return x.path===s.value;}); if(p){ S.sel=p; renderMission(); } });
   return s;
@@ -826,8 +1019,8 @@ function projectPicker(){
 function capSel(cur,onch){ var s=el("select",{class:"mdlsel"}); [2,3,5,8,12].forEach(function(v){ var o=el("option",{value:v}); o.textContent=v+" worker"; if(v===cur)o.selected=true; s.appendChild(o); }); if(onch)s.addEventListener("change",function(){onch(Number(s.value));}); return s; }
 function modelMini(p,cur){
   var list=(p&&S.models[p.path]&&S.models[p.path].length)?S.models[p.path]:MODELS;
-  var s=el("select",{class:"mdlsel",title:"Chọn model (danh sách đầy đủ từ tài khoản)"}), seen=false;
-  list.forEach(function(o){ var op=el("option",{value:o.value}); op.textContent=o.label; if(o.desc)op.title=o.desc; if(o.value===cur){op.selected=true;seen=true;} s.appendChild(op); });
+  var s=el("select",{class:"mdlsel",title:t("picker.model.full")}), seen=false;
+  list.forEach(function(o){ var op=el("option",{value:o.value}); op.textContent=optLabel(o); var dd=optDesc(o); if(dd)op.title=dd; if(o.value===cur){op.selected=true;seen=true;} s.appendChild(op); });
   if(!seen&&cur){ var op=el("option",{value:cur}); op.textContent=cur; op.selected=true; s.insertBefore(op,s.firstChild); }
   return s;
 }
@@ -839,7 +1032,7 @@ function renderMission(){
   var dr=col.querySelector(".mtask"); if(dr) S._taskDraft=dr.value;
   clr(col);
   var p=missionP();
-  if(!p){ col.appendChild(el("div",{class:"empty",style:"margin:auto;max-width:360px"},icon("crosshair"),el("div",{},"Chọn một project để chạy Mission (planner + worker pool)."),el("div",{style:"margin-top:12px"},projectPicker()))); return; }
+  if(!p){ col.appendChild(el("div",{class:"empty",style:"margin:auto;max-width:360px"},icon("crosshair"),el("div",{},t("m.pick")),el("div",{style:"margin-top:12px"},projectPicker()))); return; }
   if(S.models[p.path]===undefined) loadModels(p);
   var ms=S.missions[p.path]||{state:"idle",workers:[],tokens:{},sys:[],counts:{}};
   var g=S.mgraphs[p.path]||{counts:{}};
@@ -848,36 +1041,80 @@ function renderMission(){
   col.appendChild(el("div",{class:"mview",id:"mview"}));
   renderMissionBody();
 }
+function statusBadge(st){
+  return el("span",{class:"mstate "+st},el("span",{class:"dot "+(st==="running"?"run":st==="done"?"done":st==="paused"?"warn":"")}),stLabel(st));
+}
 function renderMBar(p,ms,g){
   var st=ms.state||"idle", bar=el("div",{class:"mbar"});
-  bar.appendChild(el("span",{class:"mstate "+st},el("span",{class:"dot "+(st==="running"?"run":st==="done"?"done":"")}),stLabel(st)));
+  bar.appendChild(statusBadge(st));
   bar.appendChild(projectPicker());
+  if(ms.task) bar.appendChild(el("span",{class:"mtaskname",title:ms.task},trunc(ms.task,64)));
   if(st==="running"||st==="paused"){
-    if(st==="paused") bar.appendChild(el("button",{class:"mbtn",onclick:function(){sendWS({cmd:"mission.resume",project:p.name});}},icon("play"),"Resume"));
-    else bar.appendChild(el("button",{class:"mbtn ghost2",onclick:function(){sendWS({cmd:"mission.pause",project:p.name});}},icon("pause"),"Pause"));
-    bar.appendChild(el("button",{class:"mbtn danger",onclick:function(){ if(confirm("Dừng mission? Các worker đang chạy sẽ bị ngắt.")) sendWS({cmd:"mission.stop",project:p.name}); }},icon("stop"),"Stop"));
-    bar.appendChild(labeled("",capSel(ms.cap||3,function(v){sendWS({cmd:"mission.cap",project:p.name,cap:v});})));
+    if(st==="paused") bar.appendChild(el("button",{class:"mbtn",onclick:function(){sendWS({cmd:"mission.resume",project:p.name});}},icon("play"),t("btn.resume")));
+    else bar.appendChild(el("button",{class:"mbtn ghost2",onclick:function(){sendWS({cmd:"mission.pause",project:p.name});}},icon("pause"),t("btn.pause")));
+    bar.appendChild(el("button",{class:"mbtn danger",onclick:function(){ if(confirm(t("m.confirm.stop"))) sendWS({cmd:"mission.stop",project:p.name}); }},icon("stop"),t("btn.stop")));
+    bar.appendChild(labeled(t("f.cap"),capSel(ms.cap||3,function(v){sendWS({cmd:"mission.cap",project:p.name,cap:v});})));
     bar.appendChild(el("span",{class:"grow"}));
-    var t=ms.tokens||{};
-    bar.appendChild(el("span",{class:"mtoks"},tok("In",fmtNum(t.in)),tok("Cache",fmtNum(t.cache)),tok("Out",fmtNum(t.out)),tok("$",Number(t.cost||0).toFixed(3))));
+    var tk=ms.tokens||{};
+    bar.appendChild(el("span",{class:"mtoks"},tok(t("tok.in"),fmtNum(tk.in)),tok(t("tok.cache"),fmtNum(tk.cache)),tok(t("tok.out"),fmtNum(tk.out)),tok("$",Number(tk.cost||0).toFixed(3))));
   } else {
-    var task=el("input",{class:"mtask",placeholder:"Mô tả nhiệm vụ cho mission — planner sẽ chia thành intents cho worker…",value:S._taskDraft||ms.task||""});
-    var pm=modelMini(p,ms.plannerModel||"opus"), wm=modelMini(p,ms.workerModel||"sonnet"), cap=capSel(ms.cap||3);
-    bar.appendChild(task);
-    bar.appendChild(labeled("Planner",pm)); bar.appendChild(labeled("Worker",wm)); bar.appendChild(cap);
-    bar.appendChild(el("button",{class:"mbtn",onclick:function(){
-      var tv=task.value.trim(); if(!tv){ task.focus(); return; }
-      sendWS({cmd:"mission.start",project:p.name,task:tv,plannerModel:pm.value,model:wm.value,cap:Number(cap.value)});
-      S._taskDraft="";
-    }},icon("play"),"Start mission"));
+    bar.appendChild(el("span",{class:"grow"}));
+    if((ms.tokens&&ms.tokens.cost)){ var tk2=ms.tokens; bar.appendChild(el("span",{class:"mtoks"},tok(t("tok.in"),fmtNum(tk2.in)),tok(t("tok.out"),fmtNum(tk2.out)),tok("$",Number(tk2.cost||0).toFixed(3)))); }
+    bar.appendChild(el("button",{class:"mbtn",onclick:function(){ openTaskSheet(p,ms); }},icon("plus"),t("btn.newtask")));
   }
   return bar;
 }
+/* ARTEX "New task" right-side Sheet */
+function openTaskSheet(p,ms){
+  if(S.models[p.path]===undefined) loadModels(p);
+  var ov=el("div",{class:"sheet-ov",onclick:function(e){ if(e.target===ov) close(); }});
+  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+  var nameIn=el("input",{class:"inp",placeholder:t("f.name.ph")});
+  var missionSel=el("select",{class:"mdlsel"});
+  [["pentest","mt.pentest"],["redteam","mt.redteam"],["source","mt.source"],["design","mt.design"]].forEach(function(m){ var o=el("option",{value:m[0]}); o.textContent=t(m[1]); missionSel.appendChild(o); });
+  var descIn=el("textarea",{class:"inp ta",rows:"3",placeholder:t("f.desc.ph")});
+  var targetIn=el("textarea",{class:"inp ta",rows:"2",placeholder:t("f.target.ph")});
+  var pm=modelMini(p,(ms&&ms.plannerModel)||"opus"), wm=modelMini(p,(ms&&ms.workerModel)||"sonnet"), cap=capSel((ms&&ms.cap)||3);
+  var rounds=el("input",{class:"inp",type:"number",min:"1",max:"20",value:String((ms&&ms.maxPlannerRuns)||8),style:"width:84px"});
+  var firstIntent=el("input",{type:"checkbox"});
+  var coverage=el("input",{type:"checkbox"}); coverage.checked=true;
+  var adv=el("div",{class:"sheet-adv",style:"display:none"},
+    field(t("f.heartbeat"),rounds),
+    el("label",{class:"chk"},firstIntent,t("f.firstintent")),
+    el("label",{class:"chk"},coverage,t("f.coverage")));
+  var advBtn=el("button",{class:"sheet-advtog",onclick:function(){ var show=adv.style.display==="none"; adv.style.display=show?"grid":"none"; advBtn.firstChild&&(advBtn.textContent=""); advBtn.appendChild(icon(show?"minus":"plus")); advBtn.appendChild(document.createTextNode(" "+t("f.adv"))); }},icon("plus")," "+t("f.adv"));
+  function field(lbl,node){ return el("label",{class:"sheet-f"},el("span",{class:"sheet-lbl"},lbl),node); }
+  var sheet=el("div",{class:"sheet"},
+    el("div",{class:"sheet-hd"},el("div",{class:"sheet-t"},t("sheet.title")),el("button",{class:"sheet-x",onclick:close},icon("x"))),
+    el("div",{class:"sheet-sub"},t("sheet.sub")),
+    el("div",{class:"sheet-body"},
+      field(t("f.name"),nameIn),
+      field(t("f.mission"),missionSel),
+      field(t("f.desc"),descIn),
+      field(t("f.target"),targetIn),
+      el("div",{class:"sheet-row"},field(t("f.planner"),pm),field(t("f.worker"),wm),field(t("f.cap"),cap)),
+      advBtn, adv),
+    el("div",{class:"sheet-ft"},
+      el("button",{class:"mbtn ghost2",onclick:close},t("btn.cancel")),
+      el("button",{class:"mbtn",onclick:function(){
+        var desc=descIn.value.trim(); if(!desc){ descIn.focus(); return; }
+        var parts=["["+missionSel.options[missionSel.selectedIndex].text+"] "+desc];
+        if(targetIn.value.trim()) parts.push("Target / objective: "+targetIn.value.trim());
+        if(coverage.checked) parts.push("Record coverage for every area examined, including negative (no_issue) results.");
+        if(firstIntent.checked) parts.push("You may dispatch the first intent directly.");
+        sendWS({cmd:"mission.start",project:p.name,name:nameIn.value.trim()||undefined,task:parts.join("\n"),
+          plannerModel:pm.value,model:wm.value,cap:Number(cap.value),maxPlannerRuns:Number(rounds.value)||8});
+        close();
+      }},icon("play"),t("btn.create"))));
+  ov.appendChild(sheet);
+  (document.getElementById("mission")||document.body).appendChild(ov);
+  setTimeout(function(){ try{ descIn.focus(); }catch(e){} },30);
+}
 function renderMTabs(p,g){
   var c=(g&&g.counts)||{}, tabs=el("div",{class:"mtabs"});
-  [["session","Session","cpu",null],["paths","Exploration paths","net",c.nodes],["findings","Findings","shield",c.findings],["coverage","Coverage","clipboard",null]].forEach(function(t){
-    tabs.appendChild(el("button",{class:"mtab2"+(S.mtab===t[0]?" on":""),onclick:function(){ S.mtab=t[0]; renderMission(); }},
-      icon(t[2]), t[1], (t[3]?el("span",{class:"tbadge",text:String(t[3])}):null)));
+  [["session","mtab.session","cpu",null],["paths","mtab.paths","net",c.nodes],["findings","mtab.findings","shield",c.findings],["coverage","mtab.coverage","clipboard",null]].forEach(function(tt){
+    tabs.appendChild(el("button",{class:"mtab2"+(S.mtab===tt[0]?" on":""),onclick:function(){ S.mtab=tt[0]; renderMission(); }},
+      icon(tt[2]), t(tt[1]), (tt[3]?el("span",{class:"tbadge",text:String(tt[3])}):null)));
   });
   return tabs;
 }
@@ -890,99 +1127,143 @@ function renderMissionBody(){
 }
 function laneItem(key,o){
   var n=el("div",{class:"lane"+(S.mlane===key?" on":""),onclick:function(){ S.mlane=key; renderMissionBody(); }});
+  n.appendChild(el("span",{class:"lane-acc",style:"background:"+laneCol(key)}));
   if(o.wid) n.appendChild(el("span",{class:"wid",text:o.wid}));
   n.appendChild(el("span",{class:"wt",text:o.title||key}));
   if(o.live) n.appendChild(el("span",{class:"spin"}));
   else if(o.status==="done") n.appendChild(el("span",{class:"okc"},icon("check")));
   else if(o.status==="failed") n.appendChild(el("span",{class:"errc"},icon("x")));
-  if(o.live) n.appendChild(el("span",{class:"live",text:"Live"}));
+  if(o.live) n.appendChild(el("span",{class:"live",text:t("st.live")}));
   return n;
 }
 function renderSession(mv,p){
   var ms=S.missions[p.path]||{workers:[]}, lg=S.mlog[p.path]||{planner:[],system:[],workers:{}};
   var wrap=el("div",{class:"sess-wrap"}), lanes=el("div",{class:"lanes"});
-  lanes.appendChild(el("div",{class:"lane-g"},icon("cpu"),"Planner"));
-  lanes.appendChild(laneItem("planner",{title:"Planner · situation",live:ms.plannerBusy}));
-  lanes.appendChild(el("div",{class:"lane-g"},icon("activity"),"System audit"));
-  lanes.appendChild(laneItem("system",{title:"System events"}));
-  lanes.appendChild(el("div",{class:"lane-g"},icon("users"),"Workers"));
+  lanes.appendChild(el("div",{class:"lane-g"},icon("cpu"),t("lane.planner")));
+  lanes.appendChild(laneItem("planner",{title:t("panel.situation"),live:ms.plannerBusy}));
+  lanes.appendChild(el("div",{class:"lane-g"},icon("users"),t("lane.workers")));
   var wmap={}; (ms.workers||[]).forEach(function(w){wmap[w.id]=w;});
   Object.keys(lg.workers||{}).forEach(function(k){ if(!wmap[k]) wmap[k]={id:k,status:"done"}; });
   var ids=Object.keys(wmap).sort(function(a,b){return (parseInt(b.slice(1))||0)-(parseInt(a.slice(1))||0);});
-  if(!ids.length) lanes.appendChild(el("div",{class:"empty",style:"padding:14px 6px;text-align:left"},"Chưa có worker. Start mission để planner sinh intent."));
-  ids.forEach(function(id){ var w=wmap[id]; lanes.appendChild(laneItem(id,{wid:id,title:trunc(w.title||"(worker)",30),status:w.status,live:w.status==="running"})); });
+  if(!ids.length) lanes.appendChild(el("div",{class:"empty",style:"padding:14px 6px;text-align:left"},t("m.workers.none")));
+  ids.forEach(function(id){ var w=wmap[id]; lanes.appendChild(laneItem(id,{wid:id,title:trunc(w.title||t("lane.worker"),30),status:w.status,live:w.status==="running"})); });
+  lanes.appendChild(el("div",{class:"lane-g"},icon("activity"),t("lane.system")));
+  lanes.appendChild(laneItem("system",{title:t("lane.system")}));
   wrap.appendChild(lanes);
-  var tr=el("div",{class:"transcript",id:"mtranscript"});
+
   var lane=S.mlane;
-  tr.appendChild(el("div",{class:"thead"}, lane==="planner"?"Planner":lane==="system"?"System events":lane));
+  var panel=el("div",{class:"spanel"});
+  // panel header: title + Live + token metrics
+  var title, live=false;
+  if(lane==="planner"){ title=t("lane.planner"); live=!!ms.plannerBusy; }
+  else if(lane==="system"){ title=t("lane.system"); }
+  else { var w=wmap[lane]||{}; title=t("panel.worker")+" "+lane; live=(w.status==="running"); }
+  var tk=ms.tokens||{};
+  var head=el("div",{class:"spanel-hd"},
+    el("span",{class:"lane-acc",style:"background:"+laneCol(lane)}),
+    el("span",{class:"spanel-t"},title),
+    live?el("span",{class:"live",text:t("st.live")}):null,
+    el("span",{class:"grow"}),
+    el("span",{class:"spanel-tok"},t("tok.in")+" "+fmtNum(tk.in)+" · "+t("tok.cache")+" "+fmtNum(tk.cache)+" · "+t("tok.out")+" "+fmtNum(tk.out)));
+  panel.appendChild(head);
+  var tr=el("div",{class:"transcript",id:"mtranscript"});
   if(lane==="system"){
     var sys=lg.system||[];
-    if(!sys.length) tr.appendChild(el("div",{class:"empty",style:"text-align:left"},"Chưa có sự kiện hệ thống."));
+    if(!sys.length) tr.appendChild(el("div",{class:"empty",style:"text-align:left"},t("panel.nosys")));
     sys.forEach(function(e){ tr.appendChild(el("div",{class:"sysline"+(e.level==="error"?" error":"")},el("span",{class:"tm",text:hhmm(e.t)}),el("span",{},e.text))); });
   } else {
     var arr = lane==="planner" ? lg.planner : (lg.workers&&lg.workers[lane])||[];
-    if(!arr.length) tr.appendChild(el("div",{class:"empty",style:"text-align:left"},"Chưa có hoạt động."));
+    if(!arr.length) tr.appendChild(el("div",{class:"empty",style:"text-align:left"},t("panel.noact")));
     arr.forEach(function(m){ var node=msgNode(m); if(node) tr.appendChild(node); });
   }
-  wrap.appendChild(tr); mv.appendChild(wrap);
+  panel.appendChild(tr); wrap.appendChild(panel); mv.appendChild(wrap);
   tr.scrollTop=tr.scrollHeight;
 }
 function svgEl(tag,attrs){ var n=document.createElementNS("http://www.w3.org/2000/svg",tag); if(attrs) for(var k in attrs) n.setAttribute(k,attrs[k]); return n; }
 function legendEl(){
-  var box=el("div",{class:"glegend"}), r1=el("div",{}), r2=el("div",{style:"margin-top:7px"});
-  Object.keys(NK).forEach(function(k){ r1.appendChild(el("span",{class:"lg"},el("span",{class:"sw",style:"background:"+NK[k][0]}),NK[k][1])); });
-  Object.keys(EK).forEach(function(k){ r2.appendChild(el("span",{class:"lg"},el("span",{class:"ln",style:"background:"+EK[k][0]}),EK[k][1])); });
+  var box=el("div",{class:"glegend"});
+  var r1=el("div",{},el("span",{class:"lg-h"},t("g.nodes")+": "));
+  Object.keys(NK).forEach(function(k){ r1.appendChild(el("span",{class:"lg"},el("span",{class:"sw",style:"background:"+NK[k][0]}),nkl(k))); });
+  var r2=el("div",{style:"margin-top:7px"},el("span",{class:"lg-h"},t("g.edges")+": "));
+  Object.keys(EK).forEach(function(k){ r2.appendChild(el("span",{class:"lg"},el("span",{class:"ln",style:"background:"+EK[k][0]}),t(EK[k][1]))); });
   box.appendChild(r1); box.appendChild(r2); return box;
+}
+function gnodeDrawer(p,n){
+  var c=nkc(n.kind);
+  var row=function(k,v){ return v?el("div",{class:"gd-row"},el("span",{class:"gd-k"},k),el("span",{class:"gd-v"},String(v))):null; };
+  return el("div",{class:"gdrawer"},
+    el("div",{class:"gd-hd"},el("span",{class:"gd-chip",style:"background:"+c+"22;color:"+c+";border-color:"+c+"55"},nkl(n.kind)),
+      el("span",{class:"grow"}),el("button",{class:"sheet-x",onclick:function(){ S._gsel=null; renderMissionBody(); }},icon("x"))),
+    el("div",{class:"gd-title"},n.title||n.body||"—"),
+    (n.kind==="finding"&&n.severity)?el("div",{style:"margin:6px 0"},sevBadge(n.severity)):null,
+    row("State",n.status), row("Priority",n.priority), row("By",n.by), row(t("f.target"),n.kind==="target"?n.title:null),
+    row("Time",n.t?hhmm(n.t):null), row("Id",n.id),
+    n.body?el("div",{class:"gd-body"},n.body):null);
 }
 function renderPaths(mv,p){
   var g=S.mgraphs[p.path]||{nodes:[],edges:[]};
   var wrap=el("div",{class:"graph-wrap"});
-  if(!g.nodes.length){ wrap.appendChild(el("div",{class:"empty",style:"position:absolute;inset:0;display:grid;place-content:center"},icon("net"),el("div",{},"Chưa có đồ thị. Start mission để planner/worker sinh node."))); mv.appendChild(wrap); return; }
+  if(!g.nodes.length){ wrap.appendChild(el("div",{class:"empty",style:"position:absolute;inset:0;display:grid;place-content:center;max-width:380px;margin:auto"},icon("net"),el("div",{},t("g.empty")))); mv.appendChild(wrap); return; }
   var adj={}; g.edges.forEach(function(e){ (adj[e.from]=adj[e.from]||[]).push(e.to); });
   var start=g.startId||((g.nodes[0]||{}).id), depth={}, q=[start]; depth[start]=0;
   while(q.length){ var u=q.shift(); (adj[u]||[]).forEach(function(v){ if(depth[v]==null){ depth[v]=depth[u]+1; q.push(v); } }); }
   g.nodes.forEach(function(n){ if(depth[n.id]==null) depth[n.id]=0; });
   var cols={}; g.nodes.forEach(function(n){ (cols[depth[n.id]]=cols[depth[n.id]]||[]).push(n); });
-  var COLW=196,ROWH=50,NW=150,NH=34,PAD=72,pos={},maxRows=0,ncols=0;
+  var COLW=208,ROWH=54,NW=160,NH=40,PAD=76,pos={},maxRows=0,ncols=0;
   Object.keys(cols).forEach(function(d){ var arr=cols[d]; d=+d; ncols=Math.max(ncols,d+1); if(arr.length>maxRows)maxRows=arr.length; arr.forEach(function(n,i){ pos[n.id]={x:PAD+d*COLW,y:PAD+i*ROWH}; }); });
   var W=PAD*2+ncols*COLW, H=PAD*2+maxRows*ROWH;
   var svg=svgEl("svg",{viewBox:"0 0 "+Math.max(W,700)+" "+Math.max(H,460)}), rootG=svgEl("g");
   g.edges.forEach(function(e){ var a=pos[e.from],b=pos[e.to]; if(!a||!b)return; var x1=a.x+NW,y1=a.y+NH/2,x2=b.x,y2=b.y+NH/2,mx=(x1+x2)/2,c=(EK[e.kind]||["#888"])[0];
-    rootG.appendChild(svgEl("path",{d:"M"+x1+" "+y1+" C"+mx+" "+y1+" "+mx+" "+y2+" "+x2+" "+y2,fill:"none",stroke:c,"stroke-width":"1.4","stroke-opacity":".5"})); });
-  g.nodes.forEach(function(n){ var pp=pos[n.id],c=(NK[n.kind]||["#888","?"])[0],kl=(NK[n.kind]||["","?"])[1];
-    var gg=svgEl("g",{class:"gnode",transform:"translate("+pp.x+","+pp.y+")"});
-    gg.appendChild(svgEl("rect",{x:0,y:0,width:NW,height:NH,rx:7,fill:c,"fill-opacity":(n.kind==="intent"&&n.status==="done")?".24":".13",stroke:c,"stroke-width":n.kind==="finding"?"1.7":"1","stroke-opacity":".85",...(n.kind==="intent"&&n.status==="open"?{"stroke-dasharray":"3 2"}:{})}));
-    var kt=svgEl("text",{x:8,y:13,class:"gk",fill:c}); kt.textContent=(kl+(n.kind==="intent"?" · "+(n.status||""):"")).toUpperCase(); gg.appendChild(kt);
-    var tt=svgEl("text",{x:8,y:26}); tt.textContent=trunc(n.title||n.body||"",27); gg.appendChild(tt);
-    var tip=svgEl("title"); tip.textContent=(n.kind.toUpperCase())+(n.by?(" · "+n.by):"")+"\n"+(n.title||"")+(n.body?("\n"+n.body):""); gg.appendChild(tip);
+    var pth=svgEl("path",{d:"M"+x1+" "+y1+" C"+mx+" "+y1+" "+mx+" "+y2+" "+x2+" "+y2,fill:"none",stroke:c,"stroke-width":"1.5","stroke-opacity":".55"}); rootG.appendChild(pth); });
+  g.nodes.forEach(function(n){ var pp=pos[n.id],c=nkc(n.kind),kl=nkl(n.kind);
+    var gg=svgEl("g",{class:"gnode"+(S._gsel===n.id?" sel":""),transform:"translate("+pp.x+","+pp.y+")"});
+    gg.addEventListener("click",function(){ S._gsel=(S._gsel===n.id?null:n.id); renderMissionBody(); });
+    gg.appendChild(svgEl("rect",{x:0,y:0,width:NW,height:NH,rx:9,fill:c,"fill-opacity":(n.kind==="intent"&&n.status==="done")?".24":".13",stroke:c,"stroke-width":(n.kind==="finding"||S._gsel===n.id)?"1.8":"1.1","stroke-opacity":S._gsel===n.id?"1":".85",...(n.kind==="intent"&&n.status==="open"?{"stroke-dasharray":"3 2"}:{})}));
+    var kt=svgEl("text",{x:9,y:15,class:"gk",fill:c}); kt.textContent=(kl+(n.kind==="intent"&&n.status?" · "+n.status:"")).toUpperCase(); gg.appendChild(kt);
+    var tt=svgEl("text",{x:9,y:30}); tt.textContent=trunc(n.title||n.body||"",29); gg.appendChild(tt);
+    var tip=svgEl("title"); tip.textContent=kl.toUpperCase()+(n.by?(" · "+n.by):"")+"\n"+(n.title||"")+(n.body?("\n"+n.body):""); gg.appendChild(tip);
     rootG.appendChild(gg); });
   svg.appendChild(rootG);
   S._gview=S._gview||{}; var view=S._gview[p.path]||{k:1,x:0,y:0}; S._gview[p.path]=view;
   function apply(){ rootG.setAttribute("transform","translate("+view.x+","+view.y+") scale("+view.k+")"); }
   apply();
-  var drag=false,sx,sy;
-  svg.addEventListener("mousedown",function(e){ drag=true; sx=e.clientX-view.x; sy=e.clientY-view.y; svg.classList.add("drag"); });
-  svg.addEventListener("mousemove",function(e){ if(!drag)return; view.x=e.clientX-sx; view.y=e.clientY-sy; apply(); });
+  var drag=false,sx,sy,moved=false;
+  svg.addEventListener("mousedown",function(e){ drag=true; moved=false; sx=e.clientX-view.x; sy=e.clientY-view.y; svg.classList.add("drag"); });
+  svg.addEventListener("mousemove",function(e){ if(!drag)return; moved=true; view.x=e.clientX-sx; view.y=e.clientY-sy; apply(); });
   var end=function(){ drag=false; svg.classList.remove("drag"); }; svg.addEventListener("mouseup",end); svg.addEventListener("mouseleave",end);
   svg.addEventListener("wheel",function(e){ e.preventDefault(); var f=e.deltaY<0?1.1:0.9; view.k=Math.max(0.2,Math.min(3,view.k*f)); apply(); },{passive:false});
   wrap.appendChild(svg); wrap.appendChild(legendEl());
   wrap.appendChild(el("div",{class:"gzoom"},
-    el("button",{title:"Phóng to",onclick:function(){view.k=Math.min(3,view.k*1.2);apply();}},icon("plus")),
-    el("button",{title:"Thu nhỏ",onclick:function(){view.k=Math.max(0.2,view.k/1.2);apply();}},icon("minus")),
-    el("button",{title:"Vừa khung",onclick:function(){view.k=1;view.x=0;view.y=0;apply();}},icon("fit"))));
+    el("button",{title:t("g.zoomin"),onclick:function(){view.k=Math.min(3,view.k*1.2);apply();}},icon("plus")),
+    el("button",{title:t("g.zoomout"),onclick:function(){view.k=Math.max(0.2,view.k/1.2);apply();}},icon("minus")),
+    el("button",{title:t("g.fit"),onclick:function(){view.k=1;view.x=0;view.y=0;apply();}},icon("fit"))));
+  if(S._gsel){ var sn=g.nodes.find(function(n){return n.id===S._gsel;}); if(sn) wrap.appendChild(gnodeDrawer(p,sn)); }
   mv.appendChild(wrap);
 }
 function renderMList(mv,p,kind){
   var g=S.mgraphs[p.path]||{nodes:[]}, list=el("div",{class:"mlist"});
   var nodes = kind==="finding" ? g.nodes.filter(function(n){return n.kind==="finding";}) : g.nodes.filter(function(n){return n.meta&&n.meta.coverage;});
-  if(!nodes.length){ list.appendChild(el("div",{class:"empty"},kind==="finding"?"Chưa có finding.":"Chưa có coverage.")); mv.appendChild(list); return; }
+  if(kind==="finding") nodes.sort(function(a,b){ return SEV_ORDER.indexOf((a.severity||"info"))-SEV_ORDER.indexOf((b.severity||"info")); });
+  if(!nodes.length){ list.appendChild(el("div",{class:"empty"},kind==="finding"?t("find.empty"):t("cov.empty"))); mv.appendChild(list); return; }
+  if(kind==="finding"){
+    // ARTEX FindingsPanel: per-severity summary chips
+    var cnt={}; nodes.forEach(function(n){ var s=(n.severity||"info").toLowerCase(); cnt[s]=(cnt[s]||0)+1; });
+    var sum=el("div",{class:"fsum"});
+    SEV_ORDER.forEach(function(s){ if(cnt[s]) sum.appendChild(el("span",{class:"fsum-c",style:"color:"+SEV[s]},el("span",{class:"sdot",style:"background:"+SEV[s]}),cnt[s]+" "+((I18N[LANG]&&I18N[LANG]["sev."+s])||s))); });
+    list.appendChild(sum);
+  }
   nodes.forEach(function(n){
     if(kind==="finding") list.appendChild(el("div",{class:"fcard"},
-      el("div",{class:"t"},el("span",{class:"sev "+(n.severity||"info")},n.severity||"info"),n.title||"(finding)",n.verified?el("span",{class:"fstat verified",text:"verified"}):null,el("span",{class:"by",text:n.by||""})),
+      el("div",{class:"t"},sevBadge(n.severity),el("span",{class:"fttl"},n.title||"(finding)"),
+        el("span",{class:"fstat "+(n.resolved?"resolved":"open")},n.resolved?t("find.resolved"):t("find.open")),
+        n.verified?el("span",{class:"fstat verified"},t("find.verified")):null,
+        el("span",{class:"by",text:n.by||""})),
       n.body?el("div",{class:"e",text:n.body}):null));
-    else { var mo=n.meta||{}; list.appendChild(el("div",{class:"fcard"},
-      el("div",{class:"t"},el("span",{class:"ochip "+(mo.outcome||"")},mo.outcome||"in_progress"),mo.surface||"",el("span",{class:"by",text:n.by||""})),
-      (mo.area||n.body)?el("div",{class:"e",text:[mo.area,n.body].filter(Boolean).join(" · ")}):null)); }
+    else { var mo=n.meta||{}, oc=mo.outcome||"in_progress";
+      list.appendChild(el("div",{class:"fcard"},
+        el("div",{class:"t"},el("span",{class:"ochip "+oc},oc==="in_progress"?t("cov.inprogress"):oc.replace(/_/g," ")),
+          el("span",{class:"fttl"},mo.surface||""),el("span",{class:"by",text:n.by||""})),
+        (mo.area||n.body)?el("div",{class:"e",text:[mo.area,n.body].filter(Boolean).join(" · ")}):null)); }
   });
   mv.appendChild(list);
 }
