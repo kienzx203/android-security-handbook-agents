@@ -33,6 +33,7 @@ class ChatSession {
     this.status = "starting";
     this.toolUseAgent = new Map();  // Agent tool_use_id -> caller agentId
     this.toolUseName = new Map();   // Agent tool_use_id -> subagent name
+    this.spawnChild = new Map();    // Agent tool_use_id -> spawned child agentId
     this.q = null;
     this.run();
   }
@@ -102,11 +103,23 @@ class ChatSession {
       const agentId = m.agent_id || null;
       const p = m.parent_tool_use_id;
       if (agentId && p) {
+        this.spawnChild.set(p, agentId);
         const parent = this.toolUseAgent.get(p);
         const name = this.toolUseName.get(p);
         if (parent) fleet.linkParent(agentId, parent);
         fleet.ingest({ session_id: this.sdkSessionId, agent_id: agentId, agent_type: name || undefined },
           { event: "SubagentStart", source: "chat" });
+      }
+      // A subagent finishing shows up as the Agent tool's tool_result in the parent context —
+      // flip that child to "done".
+      const content = m.message && m.message.content;
+      if (Array.isArray(content)) {
+        for (const b of content) {
+          if (b && b.type === "tool_result" && b.tool_use_id && this.spawnChild.has(b.tool_use_id)) {
+            fleet.ingest({ session_id: this.sdkSessionId, agent_id: this.spawnChild.get(b.tool_use_id) },
+              { event: "SubagentStop", source: "chat" });
+          }
+        }
       }
       return;
     }
