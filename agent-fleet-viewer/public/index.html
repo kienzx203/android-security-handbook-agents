@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agent Fleet Viewer</title>
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --border:#30363d; --fg:#e6edf3; --muted:#8b949e;
+          --run:#3fb950; --done:#6e7681; --acc:#58a6ff; --warn:#d29922; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  header { display:flex; align-items:center; gap:16px; padding:10px 16px; border-bottom:1px solid var(--border); background:var(--panel); position:sticky; top:0; z-index:2; }
+  header h1 { font-size:15px; margin:0; letter-spacing:.3px; }
+  .dot { width:9px; height:9px; border-radius:50%; display:inline-block; }
+  .dot.run { background:var(--run); box-shadow:0 0 6px var(--run); }
+  .dot.done { background:var(--done); }
+  .pill { color:var(--muted); background:#0d1117; border:1px solid var(--border); border-radius:20px; padding:2px 10px; }
+  .pill b { color:var(--fg); }
+  button { background:#21262d; color:var(--fg); border:1px solid var(--border); border-radius:6px; padding:4px 10px; cursor:pointer; }
+  button:hover { border-color:var(--acc); }
+  main { display:grid; grid-template-columns: minmax(320px,38%) 1fr; height:calc(100vh - 51px); }
+  .col { overflow:auto; padding:12px; }
+  .col.left { border-right:1px solid var(--border); }
+  h2 { font-size:12px; text-transform:uppercase; color:var(--muted); letter-spacing:1px; margin:0 0 10px; }
+  .agent { border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin:0 0 8px; background:var(--panel); cursor:pointer; }
+  .agent:hover { border-color:var(--acc); }
+  .agent.sel { border-color:var(--acc); box-shadow:0 0 0 1px var(--acc); }
+  .agent.child { margin-left:18px; border-left:2px solid var(--acc); }
+  .agent .name { font-weight:600; }
+  .agent .meta { color:var(--muted); font-size:12px; margin-top:3px; display:flex; gap:12px; flex-wrap:wrap; }
+  .ev { display:grid; grid-template-columns:72px 120px 110px 1fr; gap:10px; padding:4px 6px; border-bottom:1px solid #1c222b; }
+  .ev:hover { background:#11161d; }
+  .ev .t { color:var(--muted); }
+  .ev .name { color:var(--acc); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ev .k { color:var(--warn); }
+  .ev .d { color:var(--fg); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .empty { color:var(--muted); padding:20px; text-align:center; }
+  .filterbar { margin-bottom:8px; color:var(--muted); }
+  code { color:var(--acc); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script type="text/babel">
+const { useState, useEffect, useRef, useMemo } = React;
+
+function ago(ts) { const s = Math.max(0,(Date.now()-ts)/1000); return s<60?`${s|0}s`:`${(s/60)|0}m`; }
+function short(v, n=70){ if(v==null) return ""; let s=typeof v==="string"?v:JSON.stringify(v); return s.length>n?s.slice(0,n)+"…":s; }
+function detail(e){
+  if(e.event==="PreToolUse"||e.event==="PostToolUse") return short(e.toolInput ?? e.toolResponse);
+  if(e.event==="UserPromptSubmit") return short(e.prompt);
+  if(e.event==="Notification") return short(e.message);
+  return "";
+}
+
+function useFleet(){
+  const [state,setState]=useState({agents:[],events:[],sessions:[]});
+  const [conn,setConn]=useState("connecting");
+  const ref=useRef(null);
+  useEffect(()=>{
+    let stop=false;
+    function connect(){
+      const ws=new WebSocket(`ws://${location.host}/ws`); ref.current=ws;
+      ws.onopen=()=>setConn("live");
+      ws.onclose=()=>{ setConn("down"); if(!stop) setTimeout(connect,1000); };
+      ws.onmessage=(m)=>{ const msg=JSON.parse(m.data);
+        if(msg.type==="snapshot") setState({agents:msg.agents,events:msg.events,sessions:msg.sessions});
+        else if(msg.type==="reset") setState({agents:[],events:[],sessions:[]});
+        else if(msg.type==="event") setState(s=>({
+          ...s,
+          agents: msg.agents || s.agents,            // server sends the authoritative agent tree
+          events: [...s.events, msg.event].slice(-300),
+        }));
+      };
+    }
+    connect();
+    return ()=>{ stop=true; ref.current&&ref.current.close(); };
+  },[]);
+  return {state,conn};
+}
+
+function Agents({agents,sel,setSel}){
+  const roots=agents.filter(a=>!a.parentId||!agents.some(x=>x.id===a.parentId));
+  const kids=(id)=>agents.filter(a=>a.parentId===id&&a.id!==id);
+  const Card=({a,child})=> (
+    <div className={`agent ${child?"child":""} ${sel===a.id?"sel":""}`} onClick={()=>setSel(sel===a.id?null:a.id)}>
+      <div className="name"><span className={`dot ${a.status==="done"?"done":"run"}`}></span> {a.name||a.id}</div>
+      <div className="meta">
+        <span>tools: <b style={{color:"#e6edf3"}}>{a.toolCalls||0}</b></span>
+        {a.lastTool&&<span>last: <code>{a.lastTool}</code></span>}
+        {a.lastEvent&&<span>{a.lastEvent}</span>}
+        {a.lastTs&&<span>{ago(a.lastTs)} ago</span>}
+      </div>
+    </div>
+  );
+  if(!agents.length) return <div className="empty">No agents yet. Run Claude Code with the hooks installed.</div>;
+  return <div>{roots.map(r=>(<div key={r.id}><Card a={r}/>{kids(r.id).map(k=><Card key={k.id} a={k} child/>)}</div>))}</div>;
+}
+
+function Timeline({events,sel}){
+  const list=useMemo(()=> (sel?events.filter(e=>e.agentId===sel):events).slice().reverse(),[events,sel]);
+  if(!list.length) return <div className="empty">No events yet.</div>;
+  return <div>{list.map((e,i)=>(
+    <div className="ev" key={i}>
+      <span className="t">{new Date(e.ts).toLocaleTimeString()}</span>
+      <span className="name" title={e.agentName||e.agentId}>{e.agentName||e.agentId}</span>
+      <span className="k">{e.event}{e.tool?`:${e.tool}`:""}</span>
+      <span className="d" title={detail(e)}>{detail(e)}</span>
+    </div>))}</div>;
+}
+
+function App(){
+  const {state,conn}=useFleet();
+  const [sel,setSel]=useState(null);
+  const active=state.agents.filter(a=>a.status!=="done").length;
+  async function reset(){ await fetch("/api/reset",{method:"POST"}); setSel(null); }
+  return (<>
+    <header>
+      <h1>🛰️ Agent Fleet Viewer</h1>
+      <span className="pill"><span className={`dot ${conn==="live"?"run":"done"}`}></span> {conn}</span>
+      <span className="pill">agents <b>{active}</b>/<b>{state.agents.length}</b></span>
+      <span className="pill">events <b>{state.events.length}</b></span>
+      <span style={{flex:1}}></span>
+      {sel&&<button onClick={()=>setSel(null)}>clear filter</button>}
+      <button onClick={reset}>reset</button>
+    </header>
+    <main>
+      <div className="col left"><h2>Agents {sel?"(filtering timeline)":""}</h2><Agents agents={state.agents} sel={sel} setSel={setSel}/></div>
+      <div className="col"><h2>Live events {sel?`· ${sel}`:""}</h2><Timeline events={state.events} sel={sel}/></div>
+    </main>
+  </>);
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>

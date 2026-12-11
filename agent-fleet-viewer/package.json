@@ -1,0 +1,23 @@
+{
+  "name": "agent-fleet-viewer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Live viewer for Claude Code subagent activity, fed by hooks over HTTP + WebSocket.",
+  "type": "module",
+  "bin": {
+    "afv-hook": "hooks/forward.js"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "demo": "node scripts/demo-feed.js",
+    "hooks:print": "node scripts/print-hooks-config.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

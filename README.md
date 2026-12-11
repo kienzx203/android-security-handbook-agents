@@ -17,6 +17,10 @@
 `ash-orchestrator` tự phân rã, gọi đúng các expert `ash-<nn>-<slug>-expert`, chuyền kết quả giữa
 chúng rồi tổng hợp. Chạy chắc chắn nhất khi làm agent chính: `claude --agent ash-orchestrator`.
 
+**Xem agent chạy (tool kèm theo):** [`agent-fleet-viewer/`](./agent-fleet-viewer/) — dashboard web
+theo dõi subagent live qua Claude Code hooks (cây agent + timeline). `cd agent-fleet-viewer &&
+npm install && npm start` → mở `http://127.0.0.1:4317`; `npm run demo` để xem thử ngay.
+
 **Tài liệu:** [ROUTING.md](./ROUTING.md) (bảng định tuyến 81 chương) · [README_AI.md](./README_AI.md) (bootstrap cho AI agent) · [RESOURCES.md](./RESOURCES.md) (repo liên quan) · [ATTRIBUTION.md](./ATTRIBUTION.md)
 
 ---
