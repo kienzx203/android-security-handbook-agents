@@ -126,7 +126,6 @@
   .app[data-page="chat"] #pg-chat{display:grid;grid-template-columns:272px 1fr 384px;}
   .app[data-page="tasks"] #pg-tasks{display:flex;}
   .app[data-page="findings"] #pg-findings{display:block;overflow:auto;}
-  .app[data-page="toolexec"] #pg-toolexec{display:block;overflow:auto;}
   .app[data-page="workspace"] #pg-workspace{display:block;overflow:auto;}
   .app[data-page="library"] #pg-library{display:block;overflow:auto;}
   .app[data-page="agent"] #pg-agent{display:block;overflow:auto;}
@@ -710,7 +709,7 @@
       <button class="tb-search" id="tb-search" title="Search"><span class="ic" id="ic-search"></span><span class="tb-search-ph" id="tb-search-ph">Search…</span><kbd class="tb-kbd">Ctrl K</kbd></button>
       <span class="grow"></span>
       <span class="tb-conn" id="st-conn" title="connection"><span class="ic" id="ic-conn"></span></span>
-      <span class="tb-ver" id="tb-ver">Version · artex-14</span>
+      <span class="tb-ver" id="tb-ver">Version · artex-15</span>
       <button class="tb-ic" id="btn-theme" title="Theme"><span class="ic" id="ic-theme"></span></button>
       <button class="tb-ic" id="btn-reset" title="Reset"><span class="ic" id="ic-reset"></span></button>
       <span class="tb-account" id="tb-account" title="Operator"><span class="nu-av sm">OP</span></span>
@@ -724,7 +723,6 @@
       </div>
       <div class="page-view page-tasks" id="pg-tasks"><div class="col" id="mission"></div></div>
       <div class="page-view page-findings" id="pg-findings"><div id="findings-page"></div></div>
-      <div class="page-view page-toolexec" id="pg-toolexec"><div id="toolexec-page"></div></div>
       <div class="page-view page-workspace" id="pg-workspace"><div id="workspace-page"></div></div>
       <div class="page-view page-library" id="pg-library"><div id="library-page"></div></div>
       <div class="page-view page-agent" id="pg-agent"><div id="agent-page"></div></div>
@@ -738,7 +736,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-14";
+var AFV_BUILD="artex-15";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -897,7 +895,7 @@ Object.assign(I18N.en,{
   "br.ph":"Leave empty to use the built-in default for this role…","br.custom":"Custom","br.inherit":"Inherit default",
   "br.saved":"Brain saved","br.save":"Save","br.reset":"Clear","br.loaddef":"Load default","br.ph.empty":"empty = built-in default",
   "br.role.planner":"How the planner decomposes the task into intents.","br.role.worker":"How a worker executes its assigned intent and records results.",
-  "nav.toolexec":"Tool executions","nav.workspace":"Workspace",
+  "nav.workspace":"Workspace",
   "te.sub":"Every tool call any agent made — searchable, newest first.","te.search":"Search tool, input, output, agent…","te.allproj":"All projects",
   "te.stats":"Statistics","te.refresh":"Refresh","te.empty":"No tool calls yet. Run a chat or task to populate this.","te.nomatch":"No tool calls match your filter.",
   "te.col.time":"Time","te.col.proj":"Project","te.col.agent":"Agent","te.col.tool":"Tool","te.col.input":"Input","te.col.status":"Status",
@@ -960,7 +958,7 @@ Object.assign(I18N.vi,{
   "br.ph":"Để trống để dùng prompt mặc định built-in cho vai trò này…","br.custom":"Tùy chỉnh","br.inherit":"Dùng mặc định",
   "br.saved":"Đã lưu brain","br.save":"Lưu","br.reset":"Xóa","br.loaddef":"Nạp mặc định","br.ph.empty":"để trống = mặc định built-in",
   "br.role.planner":"Cách planner tách nhiệm vụ thành các intent.","br.role.worker":"Cách worker thực thi intent được giao và ghi kết quả.",
-  "nav.toolexec":"Tool executions","nav.workspace":"Workspace",
+  "nav.workspace":"Workspace",
   "te.sub":"Mọi tool-call của mọi agent — tìm kiếm được, mới nhất lên đầu.","te.search":"Tìm tool, input, output, agent…","te.allproj":"Tất cả project",
   "te.stats":"Thống kê","te.refresh":"Tải lại","te.empty":"Chưa có tool-call. Chạy chat hoặc task để có dữ liệu.","te.nomatch":"Không có tool-call khớp bộ lọc.",
   "te.col.time":"Thời gian","te.col.proj":"Project","te.col.agent":"Agent","te.col.tool":"Tool","te.col.input":"Input","te.col.status":"Trạng thái",
@@ -1133,7 +1131,7 @@ function md(src){
 var S={ conn:"connecting", agents:[], events:[], chat:{}, sess:{}, sel:null, projects:null, boards:{}, rtab:"fleet", models:{}, _mlive:{}, _mfetch:{},
   page:(function(){ try{ return localStorage.getItem("afv-page")||"dashboard"; }catch(e){ return "dashboard"; } })(),
   missions:{}, mgraphs:{}, mtab:"session", mlane:"planner", mlog:{}, library:null, brains:null, mission:"pentest",
-  te:{q:"",project:"",page:1,size:50,data:null}, ws:{path:"",data:null}, llm:null, tools:null,
+  ws:{path:"",data:null}, llm:null, tools:null,
   conv:null, convs:{} };
 var MODELS=[
   {value:"",lk:"model.default.label",dk:"model.default.desc"},
@@ -1176,7 +1174,6 @@ var NAV=[
     {id:"chat",      icon:"msg",       title:"nav.chat"},
     {id:"tasks",     icon:"crosshair", title:"nav.tasks"},
     {id:"findings",  icon:"shield",    title:"nav.findings"},
-    {id:"toolexec",  icon:"terminal",  title:"nav.toolexec"},
     {id:"workspace", icon:"folder",    title:"nav.workspace"}
   ]},
   {group:"nav.g.system", items:[
@@ -1941,7 +1938,6 @@ function renderAll(){
     if(S.page==="tasks") renderMission();
     else if(S.page==="dashboard") renderDashboard();
     else if(S.page==="findings") renderFindingsPage();
-    else if(S.page==="toolexec") renderToolExec();
     else if(S.page==="workspace") renderWorkspace();
     else if(S.page==="library") renderLibrary();
     else if(S.page==="agent") renderAgents();
@@ -2210,106 +2206,8 @@ function renderBrains(){
       el("div",{class:"u-card-c"},grid)));
   });
 }
-/* ---------- Tool executions (searchable tool-call log) ---------- */
+/* ---------- Workspace helpers ---------- */
 function fmtBytes(n){ n=Number(n)||0; if(n<1024) return n+" B"; if(n<1048576) return (n/1024).toFixed(1)+" KB"; return (n/1048576).toFixed(1)+" MB"; }
-function projNameByPath(p){ if(!p) return "—"; var l=projList(); for(var i=0;i<l.length;i++) if(l[i].path===p) return l[i].name; return p.split("/").pop(); }
-function teStatus(s){ if(s==="error") return el("span",{class:"u-badge dstr tiny",text:t("te.err")}); if(s==="ok") return el("span",{class:"u-badge okb tiny",text:t("te.ok")}); return el("span",{class:"u-badge sec tiny",text:t("te.running")}); }
-function loadToolExec(){
-  var te=S.te; var qs="?page="+te.page+"&size="+te.size+(te.project?"&project="+encodeURIComponent(te.project):"")+(te.q?"&q="+encodeURIComponent(te.q):"");
-  return api("/api/tool-execs"+qs).then(function(d){ te.data=d||{items:[],total:0,page:1,pages:1}; if(S.page==="toolexec") renderToolExec(); }).catch(function(){});
-}
-function renderToolExec(){
-  var root=document.getElementById("toolexec-page"); if(!root) return; clr(root); root.className="u-page";
-  var te=S.te;
-  var total=te.data?te.data.total:0;
-  root.appendChild(el("div",{class:"u-head"},
-    el("div",{class:"u-h1"},icon("terminal"),el("span",{text:t("nav.toolexec")}),el("span",{class:"u-badge sec tiny u-num",text:String(total)}))));
-  var qin=el("input",{class:"u-in",placeholder:t("te.search")}); qin.value=te.q;
-  var deb; qin.addEventListener("input",function(){ clearTimeout(deb); deb=setTimeout(function(){ te.q=qin.value.trim(); te.page=1; loadToolExec(); },300); });
-  var psel=el("select",{class:"u-sel",style:"width:auto;min-width:150px"}); var oAll=el("option",{value:""}); oAll.textContent=t("te.allproj"); psel.appendChild(oAll);
-  projList().forEach(function(p){ var o=el("option",{value:p.path}); o.textContent=p.name; psel.appendChild(o); });
-  psel.value=te.project; psel.addEventListener("change",function(){ te.project=psel.value; te.page=1; loadToolExec(); });
-  var statsBtn=el("button",{class:"u-btn out sm",onclick:function(){ openToolStats(); }},icon("grid"),t("te.stats"));
-  var bar=el("div",{class:"u-row",style:"gap:8px"},
-    el("div",{class:"u-search",style:"flex:1;max-width:360px"},icon("search"),qin), psel, statsBtn);
-  if(te.data){ var d0=te.data; bar.appendChild(el("div",{class:"u-row u-mta u-num",style:"gap:6px;font-size:12px;color:var(--muted)"},
-    el("span",{text:d0.total+" · "+d0.page+" / "+d0.pages}),
-    el("button",{class:"u-ic sm",title:"prev",onclick:function(){ if(te.page>1){te.page--; loadToolExec();} }},el("span",{text:"‹"})),
-    el("button",{class:"u-ic sm",title:"next",onclick:function(){ if(te.page<d0.pages){te.page++; loadToolExec();} }},el("span",{text:"›"})),
-    el("button",{class:"u-ic sm",title:t("te.refresh"),onclick:function(){ loadToolExec(); }},icon("refresh")))); }
-  root.appendChild(bar);
-  if(!te.data){ loadToolExec(); root.appendChild(el("div",{class:"u-empty",text:t("lib.loading")})); return; }
-  var d=te.data;
-  if(!d.items.length){ root.appendChild(el("div",{class:"u-card"},el("div",{class:"u-empty",text:te.q||te.project?t("te.nomatch"):t("te.empty")}))); return; }
-  var tb=el("table",{class:"u-table"});
-  tb.appendChild(el("thead",{},el("tr",{},
-    el("th",{style:"width:132px",text:t("te.col.time")}),
-    el("th",{style:"width:120px",text:t("te.col.proj")}),
-    el("th",{style:"width:92px",text:t("te.col.agent")}),
-    el("th",{style:"width:120px",text:t("te.col.tool")}),
-    el("th",{text:t("te.col.input")}),
-    el("th",{style:"width:92px",text:t("te.col.status")}))));
-  var tbody=el("tbody");
-  d.items.forEach(function(r){
-    tbody.appendChild(el("tr",{class:"click",onclick:function(){ openToolExecDetail(r); }},
-      el("td",{class:"u-mono u-num",style:"font-size:12px;color:var(--muted)",text:new Date(r.ts).toLocaleString().replace(",","").slice(0,18)}),
-      el("td",{text:projNameByPath(r.project)}),
-      el("td",{},el("span",{class:"u-badge out tiny u-mono",text:r.agent||"-"})),
-      el("td",{},el("span",{class:"u-badge sec tiny u-mono",text:r.tool||"-"})),
-      el("td",{},el("code",{class:"u-mono",style:"font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:440px",text:(r.input||"").replace(/\s+/g," ").slice(0,120)})),
-      el("td",{},teStatus(r.status))));
-  });
-  tb.appendChild(tbody);
-  root.appendChild(el("div",{class:"u-tablewrap"},el("div",{class:"u-tablescroll",style:"max-height:calc(100vh - 230px)"},tb)));
-}
-function openToolExecDetail(r){
-  var ov=el("div",{class:"u-ov",onclick:function(e){ if(e.target===ov) close(); }});
-  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
-  var badges=el("div",{class:"u-row",style:"gap:6px;margin-top:7px"},
-    el("span",{class:"u-badge out tiny",text:projNameByPath(r.project)}),
-    r.agent?el("span",{class:"u-badge out tiny u-mono",text:r.agent}):null,
-    el("span",{class:"u-badge sec tiny u-mono",text:r.tool||"-"}),
-    teStatus(r.status));
-  function pane(label,text,err){
-    return el("div",{style:"flex:1;min-height:0;display:flex;flex-direction:column"},
-      el("div",{style:"padding:8px 16px;border-bottom:1px solid var(--border);font-size:12px;font-weight:500;color:var(--muted)",text:label}),
-      el("pre",{class:"u-mono",style:"flex:1;overflow:auto;padding:16px;margin:0;font-size:12px;white-space:pre-wrap;word-break:break-all"+(err?";color:var(--err)":""),text:text}));
-  }
-  var out=pane(t("te.output"),r.output||(r.status==="running"?t("te.running"):"—"),r.isError);
-  var inp=pane(t("te.input"),r.input||"—",false); inp.style.borderBottom="1px solid var(--border)";
-  var sheet=el("div",{class:"u-sheet w45"},
-    el("div",{class:"u-sheet-h"},
-      el("div",{class:"u-card-t",text:t("te.detail")}),
-      el("div",{class:"u-card-d u-mono",text:new Date(r.ts).toLocaleString()+(r.durMs!=null?(" · "+r.durMs+"ms"):"")}),
-      badges,
-      el("button",{class:"u-ic u-sheet-x",onclick:close},icon("x"))),
-    el("div",{class:"u-sheet-b p0",style:"display:flex;flex-direction:column"},inp,out));
-  ov.appendChild(sheet); document.body.appendChild(ov);
-}
-function openToolStats(){
-  var te=S.te; var qs="?"+(te.project?"project="+encodeURIComponent(te.project)+"&":"")+(te.q?"q="+encodeURIComponent(te.q):"");
-  var ov=el("div",{class:"u-ov",style:"display:grid;place-items:center",onclick:function(e){ if(e.target===ov) close(); }});
-  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
-  var body=el("div",{style:"max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:4px"},el("div",{class:"u-empty",text:t("lib.loading")}));
-  var sub=el("div",{class:"u-card-d"},"");
-  var dlg=el("div",{style:"width:min(540px,94vw);background:var(--surface);border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column;gap:12px;padding:16px"},
-    el("div",{},el("div",{class:"u-row",style:"justify-content:space-between"},el("div",{class:"u-card-t",text:t("te.stats")}),el("button",{class:"u-ic",onclick:close},icon("x"))),sub),
-    body);
-  ov.appendChild(dlg); document.body.appendChild(ov);
-  api("/api/tool-execs/stats"+qs).then(function(d){ clr(body); d=d||{tools:[],total:0,errors:0};
-    sub.textContent=t("te.count",String(d.total))+" · "+t("te.errs",String(d.errors));
-    if(!d.tools.length){ body.appendChild(el("div",{class:"u-empty",text:t("te.empty")})); return; }
-    var max=d.tools[0].total||1, tot=d.total||1;
-    d.tools.forEach(function(s){
-      var pct=Math.max(2,Math.round(s.total/max*100));
-      body.appendChild(el("div",{style:"display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 4px"},
-        el("div",{},
-          el("div",{class:"u-row",style:"gap:6px"},el("span",{class:"u-mono",style:"font-size:12px;font-weight:500",text:s.tool}),s.errors?el("span",{style:"font-size:11px;color:var(--err)",text:t("te.err")+" "+s.errors}):null),
-          el("div",{style:"height:6px;border-radius:999px;background:var(--elev);overflow:hidden;margin-top:5px"},el("div",{style:"height:100%;border-radius:999px;background:"+(s.errors?"var(--err)":"var(--primary)")+";width:"+pct+"%"}))),
-        el("div",{class:"u-row",style:"gap:6px;justify-content:flex-end"},el("span",{class:"u-num",style:"font-size:12px;font-weight:600",text:String(s.total)}),el("span",{style:"font-size:11px;color:var(--muted)",text:(s.total/tot*100).toFixed(1)+"%"}))));
-    });
-  }).catch(function(){ clr(body); body.appendChild(el("div",{class:"u-empty",text:t("lib.import.fail")})); });
-}
 
 /* ---------- Workspace (per-project file manager) ---------- */
 function wsJoin(a,b){ return a?(a+"/"+b):b; }

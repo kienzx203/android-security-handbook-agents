@@ -16,7 +16,6 @@ import * as engine from "./engine.js";
 import * as graph from "./graph.js";
 import * as library from "./library.js";
 import * as brains from "./brains.js";
-import * as toolexec from "./toolexec.js";
 import * as workspace from "./workspace.js";
 import * as llm from "./llm.js";
 import * as toolcat from "./tools.js";
@@ -70,10 +69,6 @@ app.post("/api/library/import", wrap((req) => { const r = library.importItems(re
 // mission brains (editable system prompts per mission/role)
 app.get("/api/brains", wrap(() => brains.list()));
 app.put("/api/brains/:mission/:role", wrap((req) => brains.setBrain(req.params.mission, req.params.role, req.body?.body ?? "")));
-
-// tool executions (searchable log of every tool call)
-app.get("/api/tool-execs", wrap((req) => toolexec.list({ project: req.query.project || "", q: req.query.q || "", page: Number(req.query.page) || 1, size: Number(req.query.size) || 50 })));
-app.get("/api/tool-execs/stats", wrap((req) => toolexec.stats({ project: req.query.project || "", q: req.query.q || "" })));
 
 // workspace file manager (per-project, path-confined)
 app.get("/api/workspace/list", wrap((req) => workspace.list(req.query.project, req.query.path || "")));

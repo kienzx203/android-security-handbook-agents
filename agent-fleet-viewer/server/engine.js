@@ -14,7 +14,6 @@ import fs from "node:fs";
 import * as G from "./graph.js";
 import * as fleet from "./fleet.js";
 import * as brains from "./brains.js";
-import * as toolexec from "./toolexec.js";
 import * as llm from "./llm.js";
 
 // Flatten a tool_result's content (string | array of blocks) into plain text for the log.
@@ -255,20 +254,13 @@ class Mission {
   // Map an agent's streamed messages to UI events + the fleet tree.
   onAgentMsg(role, workerId, m) {
     const chan = role === "planner" ? "planner" : "worker";
-    const who = workerId || role;
     if (m.type === "assistant") {
       for (const b of (m.message?.content || [])) {
         if (b.type === "text" && b.text) this.emit({ type: chan + "_msg", worker: workerId, sub: "assistant", text: b.text });
         if (b.type === "thinking" && b.thinking) this.emit({ type: chan + "_msg", worker: workerId, sub: "thinking", text: b.thinking });
         if (b.type === "tool_use") {
           this.emit({ type: chan + "_msg", worker: workerId, sub: "tool", tool: b.name, input: b.input });
-          toolexec.recordUse({ project: this.project, agent: who, tool: b.name, toolUseId: b.id, input: b.input });
         }
-      }
-    } else if (m.type === "user") {
-      for (const b of (m.message?.content || [])) {
-        if (b && b.type === "tool_result" && b.tool_use_id)
-          toolexec.recordResult({ toolUseId: b.tool_use_id, output: toolResultText(b.content), isError: !!b.is_error });
       }
     } else if (m.type === "stream_event") {
       const ev = m.event;

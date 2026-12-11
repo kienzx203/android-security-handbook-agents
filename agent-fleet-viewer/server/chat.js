@@ -8,7 +8,6 @@ import { execSync } from "node:child_process";
 import fs from "node:fs";
 import * as fleet from "./fleet.js";
 import * as board from "./board.js";
-import * as toolexec from "./toolexec.js";
 import * as llm from "./llm.js";
 import * as conversations from "./conversations.js";
 import * as projects from "./projects.js";
@@ -174,7 +173,6 @@ class ChatSession {
             this.toolUseName.set(b.id, b.input?.subagent_type || b.input?.description || null);
           }
           this.emit({ sub: "tool", tool: b.name, input: b.input, agentId, toolUseId: b.id });
-          toolexec.recordUse({ project: this.cwd, agent: agentId || "main", tool: b.name, toolUseId: b.id, input: b.input });
         }
       }
       return;
@@ -196,7 +194,6 @@ class ChatSession {
       if (Array.isArray(content)) {
         for (const b of content) {
           if (b && b.type === "tool_result" && b.tool_use_id) {
-            toolexec.recordResult({ toolUseId: b.tool_use_id, output: toolResultText(b.content), isError: !!b.is_error });
             if (this.spawnChild.has(b.tool_use_id)) {
               fleet.ingest({ session_id: this.sdkSessionId, agent_id: this.spawnChild.get(b.tool_use_id) },
                 { event: "SubagentStop", source: "chat" });

@@ -3,7 +3,6 @@
 // agent (not user-editable — agents already have real Bash/WebFetch, so custom exec-tools from
 // ARTEX aren't ported); "MCP" tools are the in-process `mission` blackboard tools this app
 // defines (chat board + planner/worker). Call counts come from the tool-executions log.
-import * as toolexec from "./toolexec.js";
 
 // Claude Code built-in tools the Agent SDK grants to chat + mission agents.
 const SYSTEM = [
@@ -47,11 +46,7 @@ const MCP = [
 ];
 
 export function catalog() {
-  const st = toolexec.stats({});
-  const by = new Map();
-  for (const s of st.tools) by.set(s.tool, s);
-  const cnt = (name) => by.get(name) || { total: 0, errors: 0 };
-  const system = SYSTEM.map((t) => { const c = cnt(t.key); return { ...t, kind: "system", calls: c.total, errors: c.errors }; });
-  const mcp = MCP.map((t) => { const c = cnt("mcp__mission__" + t.key); return { ...t, kind: "mcp", server: "mission", loggedAs: "mcp__mission__" + t.key, calls: c.total, errors: c.errors }; });
-  return { system, mcp, counts: { system: system.length, mcp: mcp.length, totalCalls: st.total } };
+  const system = SYSTEM.map((t) => ({ ...t, kind: "system" }));
+  const mcp = MCP.map((t) => ({ ...t, kind: "mcp", server: "mission", loggedAs: "mcp__mission__" + t.key }));
+  return { system, mcp, counts: { system: system.length, mcp: mcp.length } };
 }
