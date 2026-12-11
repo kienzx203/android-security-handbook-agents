@@ -357,10 +357,10 @@
   .bcard .t{font-weight:600;font-size:12.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .bcard .d{color:var(--muted);font-size:11px;margin-top:5px;word-break:break-word;line-height:1.5;}
   .sev{font-size:9.5px;font-weight:700;text-transform:uppercase;border-radius:5px;padding:2px 7px;letter-spacing:.5px;flex:none;}
-  .sev.critical{background:color-mix(in srgb,var(--err) 15%,transparent);color:var(--err);}
-  .sev.high{background:color-mix(in srgb,#f97316 16%,transparent);color:#ea580c;}
-  .sev.medium{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn);}
-  .sev.low{background:color-mix(in srgb,var(--run) 15%,transparent);color:var(--run);}
+  .sev.critical{background:#e11d48;color:#fff;}
+  .sev.high{background:rgba(239,68,68,.16);color:#dc2626;} html[data-theme="hacker"] .sev.high,html[data-theme="dark"] .sev.high{color:#f87171;}
+  .sev.medium{background:rgba(245,158,11,.16);color:#d97706;} html[data-theme="hacker"] .sev.medium,html[data-theme="dark"] .sev.medium{color:#fbbf24;}
+  .sev.low{background:rgba(100,116,139,.16);color:#64748b;} html[data-theme="hacker"] .sev.low,html[data-theme="dark"] .sev.low{color:#94a3b8;}
   .sev.info{background:var(--surface2);color:var(--muted);}
   .fstat{font-size:10px;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:1px 6px;margin-left:auto;}
   .fstat.verified{color:var(--run);border-color:color-mix(in srgb,var(--run) 30%,transparent);}
@@ -439,7 +439,7 @@
   .lane .wid{font-size:10px;color:var(--faint);font-family:ui-monospace,monospace;flex:none;}
   .lane .wt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
   .lane .live{font-size:9px;font-weight:700;color:var(--run);border:1px solid color-mix(in srgb,var(--run) 35%,transparent);border-radius:999px;padding:0 6px;flex:none;}
-  .lane .spin{width:12px;height:12px;flex:none;border:2px solid var(--border2);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite;}
+  .lane .spin{width:auto;height:auto;flex:none;border:none;border-radius:0;color:#2563eb;animation:cvspin .8s linear infinite;display:inline-grid;} html[data-theme="hacker"] .lane .spin,html[data-theme="dark"] .lane .spin{color:#60a5fa;} .lane .spin svg{width:13px;height:13px;}
   @keyframes spin{to{transform:rotate(360deg);}}
   .lane .okc{color:var(--run);flex:none;display:grid;} .lane .okc svg{width:14px;height:14px;}
   .lane .errc{color:var(--err);flex:none;display:grid;} .lane .errc svg{width:14px;height:14px;}
@@ -746,6 +746,20 @@
   .d-stats{display:grid;gap:12px;grid-template-columns:repeat(2,1fr);} @media(min-width:640px){.d-stats{grid-template-columns:repeat(3,1fr);}} @media(min-width:1040px){.d-stats{grid-template-columns:repeat(5,1fr);}}
   .d-feed{display:flex;flex-direction:column;} .d-feed .it{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;} .d-feed .it:last-child{border-bottom:none;}
   .d-wk{flex:none;border:1px solid var(--border);border-radius:5px;padding:1px 6px;font-family:ui-monospace,monospace;font-size:9px;color:var(--muted);height:fit-content;}
+  /* ARTEX StatusBadge (task/engine/intent/severity tones) */
+  .u-sb{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;border-radius:7px;padding:2px 9px;font-size:12px;font-weight:500;white-space:nowrap;}
+  .u-sb .u-sb-dot{width:6px;height:6px;border-radius:999px;background:currentColor;flex:none;}
+  .u-sb.neutral{background:var(--elev);color:var(--muted);}
+  .u-sb.blue{background:rgba(59,130,246,.15);color:#2563eb;border-color:rgba(59,130,246,.22);} html[data-theme="hacker"] .u-sb.blue,html[data-theme="dark"] .u-sb.blue{color:#60a5fa;}
+  .u-sb.green{background:rgba(16,185,129,.15);color:#059669;border-color:rgba(16,185,129,.22);} html[data-theme="hacker"] .u-sb.green,html[data-theme="dark"] .u-sb.green{color:#34d399;}
+  .u-sb.amber{background:rgba(245,158,11,.15);color:#d97706;border-color:rgba(245,158,11,.22);} html[data-theme="hacker"] .u-sb.amber,html[data-theme="dark"] .u-sb.amber{color:#fbbf24;}
+  .u-sb.red{background:rgba(239,68,68,.15);color:#dc2626;border-color:rgba(239,68,68,.22);} html[data-theme="hacker"] .u-sb.red,html[data-theme="dark"] .u-sb.red{color:#f87171;}
+  .u-sb.slate{background:rgba(100,116,139,.15);color:#64748b;border-color:rgba(100,116,139,.22);} html[data-theme="hacker"] .u-sb.slate,html[data-theme="dark"] .u-sb.slate{color:#94a3b8;}
+  .u-sb.violet{background:rgba(139,92,246,.15);color:#7c3aed;border-color:rgba(139,92,246,.22);} html[data-theme="hacker"] .u-sb.violet,html[data-theme="dark"] .u-sb.violet{color:#a78bfa;}
+  .u-sb.rose{background:#e11d48;color:#fff;border-color:#e11d48;} .u-sb.rose .u-sb-dot{background:#fff;}
+  .mtabs-row{flex:none;padding:10px 18px;border-bottom:1px solid var(--border);overflow-x:auto;}
+  .u-idchip{font-family:ui-monospace,monospace;font-size:10px;background:var(--elev);color:var(--muted);border-radius:4px;padding:1px 5px;flex:none;font-variant-numeric:tabular-nums;}
+  .tokmeter{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;color:var(--muted);} .tokmeter .tm-l{color:var(--muted);} .tokmeter .u-badge{height:18px;padding:0 6px;font-family:ui-monospace,monospace;}
   .u-search{position:relative;} .u-search .ic{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--faint);pointer-events:none;} .u-search .ic svg{width:15px;height:15px;} .u-search .u-in{padding-left:32px;}
   .u-ov{position:fixed;inset:0;background:rgba(0,0,0,.12);backdrop-filter:blur(2px);z-index:60;animation:ovin .15s;}
   .u-sheet{position:fixed;top:0;right:0;height:100%;background:var(--surface);border-left:1px solid var(--border);box-shadow:-10px 0 34px rgba(0,0,0,.14);z-index:61;display:flex;flex-direction:column;width:min(640px,94vw);animation:shin .2s cubic-bezier(.2,.8,.2,1);}
@@ -785,7 +799,7 @@
       <button class="tb-search" id="tb-search" title="Search"><span class="ic" id="ic-search"></span><span class="tb-search-ph" id="tb-search-ph">Search…</span><kbd class="tb-kbd">Ctrl K</kbd></button>
       <span class="grow"></span>
       <span class="tb-conn" id="st-conn" title="connection"><span class="ic" id="ic-conn"></span></span>
-      <span class="tb-ver" id="tb-ver">Version · artex-19</span>
+      <span class="tb-ver" id="tb-ver">Version · artex-20</span>
       <button class="tb-ic" id="btn-theme" title="Theme"><span class="ic" id="ic-theme"></span></button>
       <button class="tb-ic" id="btn-reset" title="Reset"><span class="ic" id="ic-reset"></span></button>
       <span class="tb-account" id="tb-account" title="Operator"><span class="nu-av sm">OP</span></span>
@@ -811,7 +825,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-19";
+var AFV_BUILD="artex-20";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -1873,11 +1887,13 @@ var EK={ derived:["#10b981","ek.derived"], intent:["#6366f1","ek.intent"], outpu
 function nkc(k){ return (NK[k]||["#64748b","nk.start"])[0]; }
 function nkl(k){ return t((NK[k]||["","nk.start"])[1]); }
 /* ARTEX SevBadge palette + order */
-var SEV={ critical:"#f85149", high:"#f0883e", medium:"#f0b429", low:"#58a6ff", info:"#9aa7b8", unknown:"#5c6773" };
+/* ARTEX SevBadge palette: critical=rose(solid), high=red, medium=amber, low=slate */
+var SEV={ critical:"#e11d48", high:"#ef4444", medium:"#f59e0b", low:"#64748b", info:"#9aa7b8", unknown:"#5c6773" };
 var SEV_ORDER=["critical","high","medium","low","info","unknown"];
 function sevBadge(sev){ sev=(sev||"info").toLowerCase(); var c=SEV[sev]||SEV.info;
   var lbl=(I18N[LANG]&&I18N[LANG]["sev."+sev])||I18N.en["sev."+sev]||sev;
-  return el("span",{class:"sevb",style:"color:"+c+";border-color:"+c+"55"},el("span",{class:"sdot",style:"background:"+c}),lbl); }
+  if(sev==="critical") return el("span",{class:"sevb",style:"color:#fff;background:#e11d48;border-color:#e11d48"},el("span",{class:"sdot",style:"background:#fff"}),lbl);
+  return el("span",{class:"sevb",style:"color:"+c+";border-color:"+c+"44;background:"+c+"22"},el("span",{class:"sdot",style:"background:"+c}),lbl); }
 /* ARTEX lane accent colors: planner amber; workers cycle sky/violet/teal/pink/orange */
 var WCOL=["#38bdf8","#8b5cf6","#14b8a6","#ec4899","#f97316"];
 function laneCol(key){ if(key==="planner") return "#f59e0b"; if(key==="system") return "#64748b"; if(key==="main") return "var(--acc)";
@@ -1942,8 +1958,15 @@ function renderMission(){
   col.appendChild(el("div",{class:"mview",id:"mview"}));
   renderMissionBody();
 }
+var STTONE={running:"blue",paused:"amber",done:"green",stopped:"slate",failed:"red",idle:"neutral"};
 function statusBadge(st){
-  return el("span",{class:"mstate "+st},el("span",{class:"dot "+(st==="running"?"run":st==="done"?"done":st==="paused"?"warn":"")}),stLabel(st));
+  return el("span",{class:"u-sb "+(STTONE[st]||"neutral")},el("span",{class:"u-sb-dot"}),stLabel(st));
+}
+function tokMeter(tk){
+  tk=tk||{}; var m=el("span",{class:"tokmeter"});
+  [[t("tok.in"),tk.in],[t("tok.cache"),tk.cache],[t("tok.out"),tk.out]].forEach(function(p){
+    m.appendChild(el("span",{class:"tm-l",text:p[0]})); m.appendChild(el("span",{class:"u-badge sec",text:fmtNum(p[1])||"0"})); });
+  return m;
 }
 function renderMBar(p,ms,g){
   var st=ms.state||"idle", bar=el("div",{class:"mbar"});
@@ -2012,12 +2035,12 @@ function openTaskSheet(p,ms){
   setTimeout(function(){ try{ descIn.focus(); }catch(e){} },30);
 }
 function renderMTabs(p,g){
-  var c=(g&&g.counts)||{}, tabs=el("div",{class:"mtabs"});
-  [["session","mtab.session","cpu",null],["paths","mtab.paths","net",c.nodes],["findings","mtab.findings","shield",c.findings],["coverage","mtab.coverage","clipboard",null]].forEach(function(tt){
-    tabs.appendChild(el("button",{class:"mtab2"+(S.mtab===tt[0]?" on":""),onclick:function(){ S.mtab=tt[0]; renderMission(); }},
-      icon(tt[2]), t(tt[1]), (tt[3]?el("span",{class:"tbadge",text:String(tt[3])}):null)));
+  var c=(g&&g.counts)||{}, tabs=el("div",{class:"u-tabs"});
+  [["session","mtab.session",null],["paths","mtab.paths",c.nodes],["findings","mtab.findings",c.findings],["coverage","mtab.coverage",null]].forEach(function(tt){
+    tabs.appendChild(el("button",{class:"u-tab"+(S.mtab===tt[0]?" on":""),onclick:function(){ S.mtab=tt[0]; renderMission(); }},
+      el("span",{text:t(tt[1])}), (tt[2]?el("span",{class:"u-badge sec tiny",text:String(tt[2])}):null)));
   });
-  return tabs;
+  return el("div",{class:"mtabs-row"},tabs);
 }
 function renderMissionBody(){
   var mv=document.getElementById("mview"); if(!mv) return; clr(mv); var p=missionP(); if(!p) return;
@@ -2029,12 +2052,13 @@ function renderMissionBody(){
 function laneItem(key,o){
   var n=el("div",{class:"lane"+(S.mlane===key?" on":""),onclick:function(){ S.mlane=key; renderMissionBody(); }});
   n.appendChild(el("span",{class:"lane-acc",style:"background:"+laneCol(key)}));
-  if(o.wid) n.appendChild(el("span",{class:"wid",text:o.wid}));
+  if(o.wid) n.appendChild(el("span",{class:"u-idchip",text:o.wid}));
   n.appendChild(el("span",{class:"wt",text:o.title||key}));
-  if(o.live) n.appendChild(el("span",{class:"spin"}));
+  if(o.live) n.appendChild(el("span",{class:"spin"},icon("spinner")));
   else if(o.status==="done") n.appendChild(el("span",{class:"okc"},icon("check")));
   else if(o.status==="failed") n.appendChild(el("span",{class:"errc"},icon("x")));
-  if(o.live) n.appendChild(el("span",{class:"live",text:t("st.live")}));
+  else if(o.status==="paused") n.appendChild(el("span",{style:"color:#d97706;display:grid;flex:none"},icon("pause")));
+  if(o.live) n.appendChild(el("span",{class:"live"},el("span",{class:"d"}),t("st.live")));
   return n;
 }
 function renderSession(mv,p){
@@ -2063,9 +2087,9 @@ function renderSession(mv,p){
   var head=el("div",{class:"spanel-hd"},
     el("span",{class:"lane-acc",style:"background:"+laneCol(lane)}),
     el("span",{class:"spanel-t"},title),
-    live?el("span",{class:"live",text:t("st.live")}):null,
+    live?el("span",{class:"live"},el("span",{class:"d"}),t("st.live")):null,
     el("span",{class:"grow"}),
-    el("span",{class:"spanel-tok"},t("tok.in")+" "+fmtNum(tk.in)+" · "+t("tok.cache")+" "+fmtNum(tk.cache)+" · "+t("tok.out")+" "+fmtNum(tk.out)));
+    tokMeter(tk));
   panel.appendChild(head);
   var tr=el("div",{class:"transcript",id:"mtranscript"});
   if(lane==="system"){
