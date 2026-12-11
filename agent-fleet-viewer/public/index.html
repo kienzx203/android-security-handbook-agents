@@ -332,7 +332,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="mission-3";
+var AFV_BUILD="mission-4";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -815,11 +815,12 @@ var _mraf=0;
 function scheduleMission(){ if(_mraf) return; _mraf=requestAnimationFrame(function(){ _mraf=0; if(S.mode==="mission") renderMission(); }); }
 function missionP(){ return S.sel; }
 
+function projList(){ return (S.projects&&Array.isArray(S.projects.projects))?S.projects.projects:(Array.isArray(S.projects)?S.projects:[]); }
 function projectPicker(){
-  var s=el("select",{class:"mdlsel"}); var ps=S.projects||[];
+  var s=el("select",{class:"mdlsel"}); var ps=projList();
   if(!ps.length){ var o=el("option",{value:""}); o.textContent="(chưa có project)"; s.appendChild(o); }
   ps.forEach(function(p){ var o=el("option",{value:p.path}); o.textContent=p.name; if(S.sel&&S.sel.path===p.path)o.selected=true; s.appendChild(o); });
-  s.addEventListener("change",function(){ var p=(S.projects||[]).find(function(x){return x.path===s.value;}); if(p){ S.sel=p; renderMission(); } });
+  s.addEventListener("change",function(){ var p=projList().find(function(x){return x.path===s.value;}); if(p){ S.sel=p; renderMission(); } });
   return s;
 }
 function capSel(cur,onch){ var s=el("select",{class:"mdlsel"}); [2,3,5,8,12].forEach(function(v){ var o=el("option",{value:v}); o.textContent=v+" worker"; if(v===cur)o.selected=true; s.appendChild(o); }); if(onch)s.addEventListener("change",function(){onch(Number(s.value));}); return s; }
