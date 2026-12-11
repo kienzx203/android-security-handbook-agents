@@ -12,6 +12,8 @@ import * as fleet from "./fleet.js";
 import * as chat from "./chat.js";
 import * as projects from "./projects.js";
 import * as board from "./board.js";
+import * as engine from "./engine.js";
+import * as graph from "./graph.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.AFV_PORT ? Number(process.env.AFV_PORT) : 4317;
@@ -53,6 +55,16 @@ app.post("/api/chat/send", wrap((req) => chat.send(projects.resolveProjectPath(r
 app.post("/api/chat/stop", wrap((req) => chat.stop(projects.resolveProjectPath(req.body.project))));
 app.post("/api/chat/interrupt", wrap((req) => chat.interrupt(projects.resolveProjectPath(req.body.project))));
 app.get("/api/models", wrap((req) => chat.listModels(projects.resolveProjectPath(req.query.project))));
+
+// mission orchestrator (planner + worker pool)
+app.get("/api/mission", wrap((req) => engine.missionState(projects.resolveProjectPath(req.query.project))));
+app.get("/api/graph", wrap((req) => graph.snapshot(projects.resolveProjectPath(req.query.project))));
+app.post("/api/mission/start", wrap((req) => engine.startMission(projects.resolveProjectPath(req.body.project), projects.resolveProjectPath(req.body.project), req.body)));
+app.post("/api/mission/pause", wrap((req) => engine.pauseMission(projects.resolveProjectPath(req.body.project))));
+app.post("/api/mission/resume", wrap((req) => engine.resumeMission(projects.resolveProjectPath(req.body.project))));
+app.post("/api/mission/stop", wrap((req) => engine.stopMission(projects.resolveProjectPath(req.body.project))));
+app.post("/api/mission/cap", wrap((req) => engine.setCap(projects.resolveProjectPath(req.body.project), Number(req.body.cap))));
+app.post("/api/graph/reset", wrap((req) => graph.reset(projects.resolveProjectPath(req.body.project))));
 app.post("/api/chat/model", wrap((req) => chat.setModel(projects.resolveProjectPath(req.body.project), req.body.model)));
 app.post("/api/chat/effort", wrap((req) => chat.setEffort(projects.resolveProjectPath(req.body.project), req.body.effort)));
 
@@ -72,6 +84,15 @@ function broadcast(msg) {
 }
 fleet.bus.on("fleet", broadcast);
 board.bus.on("board", broadcast);
+// engine (mission/planner/worker/system) + graph (blackboard) streams
+const missionLog = [];
+const MISSIONLOG_MAX = 1200;
+engine.bus.on("event", (m) => {
+  // keep transcript/system events for replay; mission snapshots are state (not logged)
+  if (m.type !== "mission") { missionLog.push(m); if (missionLog.length > MISSIONLOG_MAX) missionLog.shift(); }
+  broadcast({ type: "engine", ev: m });
+});
+graph.bus.on("graph", (m) => broadcast({ type: "graphev", ev: m }));
 chat.bus.on("event", (m) => {
   // delta/delta_stop are live-only streaming frames — don't persist them (history keeps the
   // full replayOnly assistant message instead).
@@ -81,7 +102,7 @@ chat.bus.on("event", (m) => {
 });
 
 wss.on("connection", (ws) => {
-  ws.send(JSON.stringify({ ...fleet.snapshot(), chatLog, boards: board.all() }));
+  ws.send(JSON.stringify({ ...fleet.snapshot(), chatLog, boards: board.all(), missions: engine.allMissions(), graphs: graph.all(), missionLog }));
   ws.on("message", (buf) => {
     let m; try { m = JSON.parse(buf.toString()); } catch { return; }
     try {
@@ -90,6 +111,11 @@ wss.on("connection", (ws) => {
       else if (m.cmd === "chat.interrupt") chat.interrupt(projects.resolveProjectPath(m.project));
       else if (m.cmd === "chat.model") chat.setModel(projects.resolveProjectPath(m.project), m.model);
       else if (m.cmd === "chat.effort") chat.setEffort(projects.resolveProjectPath(m.project), m.effort);
+      else if (m.cmd === "mission.start") engine.startMission(projects.resolveProjectPath(m.project), projects.resolveProjectPath(m.project), m);
+      else if (m.cmd === "mission.pause") engine.pauseMission(projects.resolveProjectPath(m.project));
+      else if (m.cmd === "mission.resume") engine.resumeMission(projects.resolveProjectPath(m.project));
+      else if (m.cmd === "mission.stop") engine.stopMission(projects.resolveProjectPath(m.project));
+      else if (m.cmd === "mission.cap") engine.setCap(projects.resolveProjectPath(m.project), Number(m.cap));
     } catch (e) {
       ws.send(JSON.stringify({ type: "chat", sub: "system", project: m.project, text: "ERROR: " + (e.message || e) }));
     }

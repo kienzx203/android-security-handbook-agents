@@ -233,11 +233,89 @@
   .empty{color:var(--faint);padding:30px 14px;text-align:center;font-size:12.5px;}
   .empty .ic{display:inline-grid;margin-bottom:8px;color:var(--border2);}
   .empty .ic svg{width:28px;height:28px;}
+
+  /* ===== mode toggle + Mission orchestration view ===== */
+  .modeseg{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:2px;gap:2px;}
+  .modeseg button{border:none;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;cursor:pointer;
+    padding:4px 11px;border-radius:7px;display:inline-flex;align-items:center;gap:6px;transition:.14s ease;}
+  .modeseg button svg{width:13px;height:13px;}
+  .modeseg button.on{background:var(--primary);color:var(--primary-fg);}
+  main.mm{grid-template-columns:1fr;}
+  main.mm>#projects,main.mm>#chat,main.mm>#right{display:none;}
+  #mission{display:none;} main.mm>#mission{display:flex;flex-direction:column;overflow:hidden;background:var(--bg);}
+
+  .mbar{flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid var(--border);background:var(--bg);}
+  .mstate{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;border:1px solid var(--border);border-radius:999px;padding:4px 12px;color:var(--muted);background:var(--surface2);}
+  .mstate .dot{width:7px;height:7px;}
+  .mstate.running{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent);}
+  .mstate.paused{color:var(--warn);} .mstate.done{color:var(--run);} .mstate.stopped{color:var(--err);}
+  .mtask{flex:1;min-width:220px;}
+  .mtoks{display:flex;gap:7px;flex-wrap:wrap;}
+  .mtok{font-size:11px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:3px 9px;}
+  .mtok b{color:var(--fg);font-weight:600;}
+  .mbtn{height:32px;padding:0 13px;border-radius:9px;border:1px solid var(--primary);background:var(--primary);color:var(--primary-fg);
+    font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.14s ease;}
+  .mbtn:hover{opacity:.88;} .mbtn svg{width:14px;height:14px;}
+  .mbtn.ghost2{background:var(--surface);color:var(--muted);border-color:var(--border);}
+  .mbtn.ghost2:hover{color:var(--fg);border-color:var(--border2);background:var(--elev);}
+  .mbtn.danger{background:transparent;color:var(--err);border-color:color-mix(in srgb,var(--err) 35%,transparent);}
+
+  .mtabs{flex:none;display:flex;gap:4px;padding:8px 14px 0;border-bottom:1px solid var(--border);background:var(--bg);overflow-x:auto;}
+  .mtab2{border:none;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;
+    padding:8px 12px;border-bottom:2px solid transparent;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:.14s ease;}
+  .mtab2:hover{color:var(--fg);} .mtab2 svg{width:14px;height:14px;}
+  .mtab2.on{color:var(--fg);border-bottom-color:var(--acc);}
+  .mtab2 .tbadge{background:var(--acc-weak);color:var(--acc);}
+  .mview{flex:1;overflow:hidden;position:relative;}
+
+  /* session tab: lanes | transcript */
+  .sess-wrap{display:grid;grid-template-columns:252px 1fr;height:100%;}
+  .lanes{border-right:1px solid var(--border);background:var(--bg2);overflow:auto;padding:12px 10px;}
+  .lane-g{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);font-weight:600;margin:14px 4px 7px;display:flex;align-items:center;gap:7px;}
+  .lane-g:first-child{margin-top:2px;} .lane-g svg{width:13px;height:13px;}
+  .lane{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:9px;border:1px solid transparent;cursor:pointer;font-size:12.5px;margin-bottom:3px;transition:.12s ease;}
+  .lane:hover{background:var(--elev);}
+  .lane.on{background:var(--surface);border-color:var(--border);box-shadow:var(--sh);}
+  .lane .wid{font-size:10px;color:var(--faint);font-family:ui-monospace,monospace;flex:none;}
+  .lane .wt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
+  .lane .live{font-size:9px;font-weight:700;color:var(--run);border:1px solid color-mix(in srgb,var(--run) 35%,transparent);border-radius:999px;padding:0 6px;flex:none;}
+  .lane .spin{width:12px;height:12px;flex:none;border:2px solid var(--border2);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .lane .okc{color:var(--run);flex:none;display:grid;} .lane .okc svg{width:14px;height:14px;}
+  .lane .errc{color:var(--err);flex:none;display:grid;} .lane .errc svg{width:14px;height:14px;}
+  .transcript{overflow:auto;padding:20px 22px;display:flex;flex-direction:column;gap:11px;}
+  .thead{font-weight:650;font-size:13.5px;margin-bottom:2px;display:flex;align-items:center;gap:8px;}
+  .sysline{font-size:11.5px;color:var(--muted);display:flex;gap:9px;padding:4px 2px;border-bottom:1px solid var(--border);align-items:baseline;}
+  .sysline:last-child{border:none;} .sysline .tm{color:var(--faint);font-family:ui-monospace,monospace;flex:none;}
+  .sysline.error{color:var(--err);}
+
+  /* exploration graph */
+  .graph-wrap{position:absolute;inset:0;overflow:hidden;background:var(--bg);}
+  .graph-wrap svg{width:100%;height:100%;display:block;cursor:grab;}
+  .graph-wrap svg.drag{cursor:grabbing;}
+  .glegend{position:absolute;top:12px;left:12px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:11px;box-shadow:var(--sh);backdrop-filter:blur(6px);max-width:300px;}
+  .glegend .lg{display:inline-flex;align-items:center;gap:6px;margin:2px 10px 2px 0;color:var(--muted);}
+  .glegend .sw{width:10px;height:10px;border-radius:3px;flex:none;} .glegend .ln{width:16px;height:2px;border-radius:2px;flex:none;}
+  .gzoom{position:absolute;bottom:14px;left:14px;display:flex;flex-direction:column;gap:6px;}
+  .gzoom button{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;display:grid;place-items:center;font-size:16px;box-shadow:var(--sh);}
+  .gzoom button:hover{color:var(--fg);border-color:var(--border2);background:var(--elev);} .gzoom button svg{width:15px;height:15px;}
+  .gnode rect{rx:7;} .gnode text{font-size:9px;fill:var(--fg);} .gnode .gk{font-size:7.5px;font-weight:700;}
+
+  /* findings / coverage lists */
+  .mlist{position:absolute;inset:0;overflow:auto;padding:18px 20px;}
+  .mlist .fcard{border:1px solid var(--border);border-radius:11px;padding:11px 13px;margin-bottom:9px;background:var(--surface);box-shadow:var(--sh);}
+  .mlist .fcard .t{font-weight:600;font-size:13px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+  .mlist .fcard .e{color:var(--muted);font-size:12px;margin-top:6px;line-height:1.55;white-space:pre-wrap;word-break:break-word;}
+  .mlist .by{font-size:10px;color:var(--faint);font-family:ui-monospace,monospace;margin-left:auto;}
 </style>
 </head>
 <body>
 <header>
   <div class="brand"><span class="logo" id="logo"></span> <b>Agent Fleet Console</b></div>
+  <span class="modeseg">
+    <button id="mode-console" class="on"><span class="ic" id="ic-console"></span>Console</button>
+    <button id="mode-mission"><span class="ic" id="ic-mission"></span>Mission</button>
+  </span>
   <span class="grow"></span>
   <span class="stat" id="st-conn"><span class="ic" id="ic-conn"></span><span id="conn">connecting</span></span>
   <span class="stat"><span class="ic" id="ic-ag"></span>agents <b id="h-active">0</b><span style="color:var(--faint)">/</span><b id="h-total">0</b></span>
@@ -249,6 +327,7 @@
   <div class="col proj" id="projects"></div>
   <div class="col chat" id="chat"></div>
   <div class="col fleet" id="right"></div>
+  <div class="col" id="mission"></div>
 </main>
 
 <script>
@@ -272,7 +351,17 @@ var P={
   users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
   dot:'<circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>',
   moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
-  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  crosshair:'<circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>',
+  play:'<path d="M6 4l14 8-14 8z" fill="currentColor" stroke="none"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  cpu:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+  net:'<circle cx="5" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="M7.3 7.2 16.7 11M7.3 16.8 16.7 13"/>',
+  shield:'<path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/>',
+  minus:'<path d="M5 12h14"/>',
+  fit:'<path d="M3 9V5a2 2 0 0 1 2-2h4M21 9V5a2 2 0 0 0-2-2h-4M3 15v4a2 2 0 0 0 2 2h4M21 15v4a2 2 0 0 1-2 2h-4"/>',
+  clipboard:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h4"/>'
 };
 function svg(name){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(P[name]||"")+'</svg>'; }
 function icon(name,cls){ var s=document.createElement("span"); s.className="ic"+(cls?" "+cls:""); s.innerHTML=svg(name); return s; }
@@ -324,7 +413,8 @@ function md(src){
 }
 
 /* ---------- state ---------- */
-var S={ conn:"connecting", agents:[], events:[], chat:{}, sess:{}, sel:null, projects:null, boards:{}, rtab:"fleet", models:{}, _mlive:{}, _mfetch:{} };
+var S={ conn:"connecting", agents:[], events:[], chat:{}, sess:{}, sel:null, projects:null, boards:{}, rtab:"fleet", models:{}, _mlive:{}, _mfetch:{},
+  mode:"console", missions:{}, mgraphs:{}, mtab:"session", mlane:"planner", mlog:{} };
 var MODELS=[
   {value:"",label:"Mặc định (tài khoản)",desc:"Để Claude Code tự chọn model"},
   {value:"opus",label:"Opus 5.5",desc:"Mạnh toàn diện · việc phức tạp + hằng ngày"},
@@ -357,6 +447,19 @@ document.getElementById("ic-reset").innerHTML=svg("refresh");
   });
 })();
 
+/* ---------- mode toggle (Console / Mission) ---------- */
+document.getElementById("ic-console").innerHTML=svg("grid");
+document.getElementById("ic-mission").innerHTML=svg("crosshair");
+function setMode(mode){
+  S.mode=mode;
+  document.getElementById("mode-console").classList.toggle("on",mode==="console");
+  document.getElementById("mode-mission").classList.toggle("on",mode==="mission");
+  document.querySelector("main").classList.toggle("mm",mode==="mission");
+  renderAll();
+}
+document.getElementById("mode-console").addEventListener("click",function(){ setMode("console"); });
+document.getElementById("mode-mission").addEventListener("click",function(){ setMode("mission"); });
+
 /* ---------- websocket ---------- */
 function connect(){
   ws=new WebSocket((location.protocol==="https:"?"wss":"ws")+"://"+location.host+"/ws");
@@ -372,8 +475,12 @@ function connect(){
         if(c.type==="chat"){ (S.chat[c.project]=S.chat[c.project]||[]).push(c); }
         else if(c.type==="session"){ S.sess[c.project]=Object.assign(S.sess[c.project]||{},c); }
       });
+      S.missions=m.missions||{}; S.mgraphs=m.graphs||{}; S.mlog={};
+      (m.missionLog||[]).forEach(applyEngineEv);
       renderAll();
-    } else if(m.type==="reset"){ S.agents=[]; S.events=[]; renderHeader(); renderRight(); }
+    } else if(m.type==="engine"){ applyEngineEv(m.ev); if(S.mode==="mission") scheduleMission(); }
+    else if(m.type==="graphev"){ applyGraphEv(m.ev); if(S.mode==="mission") scheduleMission(); }
+    else if(m.type==="reset"){ S.agents=[]; S.events=[]; renderHeader(); renderRight(); }
     else if(m.type==="event"){ S.agents=m.agents||S.agents; if(m.event){ S.events.push(m.event); if(S.events.length>500) S.events.shift(); } renderHeader(); renderRight(); }
     else if(m.type==="board"){ S.boards[m.project]=m.board; renderRight(); }
     else if(m.type==="chat"){
@@ -402,7 +509,7 @@ document.getElementById("btn-reset").addEventListener("click",function(){ fetch(
 
 /* ---------- projects ---------- */
 function api(u,o){ return fetch(u,o).then(function(r){return r.json();}); }
-function loadProjects(){ return api("/api/projects").then(function(d){ S.projects=d; renderProjects(); }); }
+function loadProjects(){ return api("/api/projects").then(function(d){ S.projects=d; renderProjects(); if(S.mode==="mission") renderMission(); }); }
 function renderProjects(){
   var root=document.getElementById("projects"); clr(root);
   var d=S.projects||{root:"",projects:[]};
@@ -658,7 +765,205 @@ function renderRight(){
   if(S.rtab==="board") renderBoard(content); else renderFleet(content);
 }
 
-function renderAll(){ renderHeader(); renderProjects(); renderChat(); renderRight(); }
+/* ================= MISSION (planner + worker orchestration) ================= */
+function fmtNum(n){ n=Number(n||0); if(n>=1e6) return (n/1e6).toFixed(1)+"M"; if(n>=1e3) return (n/1e3).toFixed(n>=1e5?0:1)+"k"; return ""+(n|0); }
+function trunc(s,n){ s=String(s||""); return s.length>n?s.slice(0,n-1)+"…":s; }
+function hhmm(t){ var d=new Date(t||Date.now()),z=function(x){return (x<10?"0":"")+x;}; return z(d.getHours())+":"+z(d.getMinutes())+":"+z(d.getSeconds()); }
+function stLabel(s){ return ({idle:"Idle",running:"Running",paused:"Paused",done:"Done",stopped:"Stopped"})[s]||s||"Idle"; }
+var NK={ start:["#64748b","Start"], target:["#16a34a","Target"], intent:["#4f46e5","Intent"], fact:["#d97706","Fact"], finding:["#dc2626","Vulnerability"], hint:["#db2777","Hint"], digest:["#0891b2","Compression"] };
+var EK={ derived:["#16a34a","Derived"], intent:["#4f46e5","Intent chain"], output:["#d97706","Output"], proof:["#dc2626","Proof"], covers:["#0891b2","Covers"] };
+
+function applyEngineEv(ev){
+  if(!ev||!ev.project) return; var p=ev.project;
+  if(ev.type==="mission"){ S.missions[p]=ev.snap; return; }
+  var lg=S.mlog[p]=S.mlog[p]||{planner:[],system:[],workers:{}};
+  if(ev.type==="system"){ lg.system.push({t:ev.t||Date.now(),text:ev.text,level:ev.level}); if(lg.system.length>400)lg.system.shift(); return; }
+  if(ev.type==="planner_msg"){ pushMsg(lg.planner,ev); return; }
+  if(ev.type==="worker_msg"){ var w=ev.worker||"#?"; lg.workers[w]=lg.workers[w]||[]; pushMsg(lg.workers[w],ev); return; }
+}
+function pushMsg(arr,ev){ if(ev.sub==="delta") return; arr.push({sub:ev.sub,text:ev.text,tool:ev.tool,input:ev.input,cost:ev.cost,numTurns:ev.numTurns}); if(arr.length>500) arr.shift(); }
+function recount(g){ var I=g.nodes.filter(function(n){return n.kind==="intent";});
+  g.counts={ nodes:g.nodes.length, edges:g.edges.length, intents:I.length,
+    open:I.filter(function(n){return n.status==="open";}).length, claimed:I.filter(function(n){return n.status==="claimed";}).length,
+    done:I.filter(function(n){return n.status==="done";}).length, failed:I.filter(function(n){return n.status==="failed";}).length,
+    findings:g.nodes.filter(function(n){return n.kind==="finding";}).length, facts:g.nodes.filter(function(n){return n.kind==="fact";}).length }; }
+function applyGraphEv(ev){
+  if(!ev||!ev.project) return; var p=ev.project;
+  var g=S.mgraphs[p]=S.mgraphs[p]||{nodes:[],edges:[],counts:{},startId:null};
+  if(ev.type==="reset"){ S.mgraphs[p]={nodes:[],edges:[],counts:{},startId:null}; return; }
+  if((ev.type==="node"||ev.type==="finding")&&ev.node){ var i=g.nodes.findIndex(function(n){return n.id===ev.node.id;}); if(i>=0)g.nodes[i]=ev.node; else g.nodes.push(ev.node); if(ev.node.kind==="start")g.startId=ev.node.id; recount(g); return; }
+  if(ev.type==="edge"&&ev.edge){ if(!g.edges.some(function(e){return e.id===ev.edge.id;})){ g.edges.push(ev.edge); recount(g); } return; }
+}
+
+var _mraf=0;
+function scheduleMission(){ if(_mraf) return; _mraf=requestAnimationFrame(function(){ _mraf=0; if(S.mode==="mission") renderMission(); }); }
+function missionP(){ return S.sel; }
+
+function projectPicker(){
+  var s=el("select",{class:"mdlsel"}); var ps=S.projects||[];
+  if(!ps.length){ var o=el("option",{value:""}); o.textContent="(chưa có project)"; s.appendChild(o); }
+  ps.forEach(function(p){ var o=el("option",{value:p.path}); o.textContent=p.name; if(S.sel&&S.sel.path===p.path)o.selected=true; s.appendChild(o); });
+  s.addEventListener("change",function(){ var p=(S.projects||[]).find(function(x){return x.path===s.value;}); if(p){ S.sel=p; renderMission(); } });
+  return s;
+}
+function capSel(cur,onch){ var s=el("select",{class:"mdlsel"}); [2,3,5,8,12].forEach(function(v){ var o=el("option",{value:v}); o.textContent=v+" worker"; if(v===cur)o.selected=true; s.appendChild(o); }); if(onch)s.addEventListener("change",function(){onch(Number(s.value));}); return s; }
+function modelMini(cur){ var s=el("select",{class:"mdlsel"}); [["opus","Opus"],["sonnet","Sonnet"],["haiku","Haiku"],["fable","Fable"]].forEach(function(m){ var o=el("option",{value:m[0]}); o.textContent=m[1]; if(m[0]===cur)o.selected=true; s.appendChild(o); }); return s; }
+function labeled(lbl,node){ return el("span",{class:"mlbl",style:"gap:6px;white-space:nowrap"},lbl,node); }
+function tok(name,val){ return el("span",{class:"mtok"},name+" ",el("b",{text:val||"0"})); }
+
+function renderMission(){
+  var col=document.getElementById("mission"); if(!col) return;
+  var dr=col.querySelector(".mtask"); if(dr) S._taskDraft=dr.value;
+  clr(col);
+  var p=missionP();
+  if(!p){ col.appendChild(el("div",{class:"empty",style:"margin:auto;max-width:360px"},icon("crosshair"),el("div",{},"Chọn một project để chạy Mission (planner + worker pool)."),el("div",{style:"margin-top:12px"},projectPicker()))); return; }
+  var ms=S.missions[p.path]||{state:"idle",workers:[],tokens:{},sys:[],counts:{}};
+  var g=S.mgraphs[p.path]||{counts:{}};
+  col.appendChild(renderMBar(p,ms,g));
+  col.appendChild(renderMTabs(p,g));
+  col.appendChild(el("div",{class:"mview",id:"mview"}));
+  renderMissionBody();
+}
+function renderMBar(p,ms,g){
+  var st=ms.state||"idle", bar=el("div",{class:"mbar"});
+  bar.appendChild(el("span",{class:"mstate "+st},el("span",{class:"dot "+(st==="running"?"run":st==="done"?"done":"")}),stLabel(st)));
+  bar.appendChild(projectPicker());
+  if(st==="running"||st==="paused"){
+    if(st==="paused") bar.appendChild(el("button",{class:"mbtn",onclick:function(){sendWS({cmd:"mission.resume",project:p.name});}},icon("play"),"Resume"));
+    else bar.appendChild(el("button",{class:"mbtn ghost2",onclick:function(){sendWS({cmd:"mission.pause",project:p.name});}},icon("pause"),"Pause"));
+    bar.appendChild(el("button",{class:"mbtn danger",onclick:function(){ if(confirm("Dừng mission? Các worker đang chạy sẽ bị ngắt.")) sendWS({cmd:"mission.stop",project:p.name}); }},icon("stop"),"Stop"));
+    bar.appendChild(labeled("",capSel(ms.cap||3,function(v){sendWS({cmd:"mission.cap",project:p.name,cap:v});})));
+    bar.appendChild(el("span",{class:"grow"}));
+    var t=ms.tokens||{};
+    bar.appendChild(el("span",{class:"mtoks"},tok("In",fmtNum(t.in)),tok("Cache",fmtNum(t.cache)),tok("Out",fmtNum(t.out)),tok("$",Number(t.cost||0).toFixed(3))));
+  } else {
+    var task=el("input",{class:"mtask",placeholder:"Mô tả nhiệm vụ cho mission — planner sẽ chia thành intents cho worker…",value:S._taskDraft||ms.task||""});
+    var pm=modelMini(ms.plannerModel||"opus"), wm=modelMini(ms.workerModel||"sonnet"), cap=capSel(ms.cap||3);
+    bar.appendChild(task);
+    bar.appendChild(labeled("Planner",pm)); bar.appendChild(labeled("Worker",wm)); bar.appendChild(cap);
+    bar.appendChild(el("button",{class:"mbtn",onclick:function(){
+      var tv=task.value.trim(); if(!tv){ task.focus(); return; }
+      sendWS({cmd:"mission.start",project:p.name,task:tv,plannerModel:pm.value,model:wm.value,cap:Number(cap.value)});
+      S._taskDraft="";
+    }},icon("play"),"Start mission"));
+  }
+  return bar;
+}
+function renderMTabs(p,g){
+  var c=(g&&g.counts)||{}, tabs=el("div",{class:"mtabs"});
+  [["session","Session","cpu",null],["paths","Exploration paths","net",c.nodes],["findings","Findings","shield",c.findings],["coverage","Coverage","clipboard",null]].forEach(function(t){
+    tabs.appendChild(el("button",{class:"mtab2"+(S.mtab===t[0]?" on":""),onclick:function(){ S.mtab=t[0]; renderMission(); }},
+      icon(t[2]), t[1], (t[3]?el("span",{class:"tbadge",text:String(t[3])}):null)));
+  });
+  return tabs;
+}
+function renderMissionBody(){
+  var mv=document.getElementById("mview"); if(!mv) return; clr(mv); var p=missionP(); if(!p) return;
+  if(S.mtab==="paths") renderPaths(mv,p);
+  else if(S.mtab==="findings") renderMList(mv,p,"finding");
+  else if(S.mtab==="coverage") renderMList(mv,p,"coverage");
+  else renderSession(mv,p);
+}
+function laneItem(key,o){
+  var n=el("div",{class:"lane"+(S.mlane===key?" on":""),onclick:function(){ S.mlane=key; renderMissionBody(); }});
+  if(o.wid) n.appendChild(el("span",{class:"wid",text:o.wid}));
+  n.appendChild(el("span",{class:"wt",text:o.title||key}));
+  if(o.live) n.appendChild(el("span",{class:"spin"}));
+  else if(o.status==="done") n.appendChild(el("span",{class:"okc"},icon("check")));
+  else if(o.status==="failed") n.appendChild(el("span",{class:"errc"},icon("x")));
+  if(o.live) n.appendChild(el("span",{class:"live",text:"Live"}));
+  return n;
+}
+function renderSession(mv,p){
+  var ms=S.missions[p.path]||{workers:[]}, lg=S.mlog[p.path]||{planner:[],system:[],workers:{}};
+  var wrap=el("div",{class:"sess-wrap"}), lanes=el("div",{class:"lanes"});
+  lanes.appendChild(el("div",{class:"lane-g"},icon("cpu"),"Planner"));
+  lanes.appendChild(laneItem("planner",{title:"Planner · situation",live:ms.plannerBusy}));
+  lanes.appendChild(el("div",{class:"lane-g"},icon("activity"),"System audit"));
+  lanes.appendChild(laneItem("system",{title:"System events"}));
+  lanes.appendChild(el("div",{class:"lane-g"},icon("users"),"Workers"));
+  var wmap={}; (ms.workers||[]).forEach(function(w){wmap[w.id]=w;});
+  Object.keys(lg.workers||{}).forEach(function(k){ if(!wmap[k]) wmap[k]={id:k,status:"done"}; });
+  var ids=Object.keys(wmap).sort(function(a,b){return (parseInt(b.slice(1))||0)-(parseInt(a.slice(1))||0);});
+  if(!ids.length) lanes.appendChild(el("div",{class:"empty",style:"padding:14px 6px;text-align:left"},"Chưa có worker. Start mission để planner sinh intent."));
+  ids.forEach(function(id){ var w=wmap[id]; lanes.appendChild(laneItem(id,{wid:id,title:trunc(w.title||"(worker)",30),status:w.status,live:w.status==="running"})); });
+  wrap.appendChild(lanes);
+  var tr=el("div",{class:"transcript",id:"mtranscript"});
+  var lane=S.mlane;
+  tr.appendChild(el("div",{class:"thead"}, lane==="planner"?"Planner":lane==="system"?"System events":lane));
+  if(lane==="system"){
+    var sys=lg.system||[];
+    if(!sys.length) tr.appendChild(el("div",{class:"empty",style:"text-align:left"},"Chưa có sự kiện hệ thống."));
+    sys.forEach(function(e){ tr.appendChild(el("div",{class:"sysline"+(e.level==="error"?" error":"")},el("span",{class:"tm",text:hhmm(e.t)}),el("span",{},e.text))); });
+  } else {
+    var arr = lane==="planner" ? lg.planner : (lg.workers&&lg.workers[lane])||[];
+    if(!arr.length) tr.appendChild(el("div",{class:"empty",style:"text-align:left"},"Chưa có hoạt động."));
+    arr.forEach(function(m){ var node=msgNode(m); if(node) tr.appendChild(node); });
+  }
+  wrap.appendChild(tr); mv.appendChild(wrap);
+  tr.scrollTop=tr.scrollHeight;
+}
+function svgEl(tag,attrs){ var n=document.createElementNS("http://www.w3.org/2000/svg",tag); if(attrs) for(var k in attrs) n.setAttribute(k,attrs[k]); return n; }
+function legendEl(){
+  var box=el("div",{class:"glegend"}), r1=el("div",{}), r2=el("div",{style:"margin-top:7px"});
+  Object.keys(NK).forEach(function(k){ r1.appendChild(el("span",{class:"lg"},el("span",{class:"sw",style:"background:"+NK[k][0]}),NK[k][1])); });
+  Object.keys(EK).forEach(function(k){ r2.appendChild(el("span",{class:"lg"},el("span",{class:"ln",style:"background:"+EK[k][0]}),EK[k][1])); });
+  box.appendChild(r1); box.appendChild(r2); return box;
+}
+function renderPaths(mv,p){
+  var g=S.mgraphs[p.path]||{nodes:[],edges:[]};
+  var wrap=el("div",{class:"graph-wrap"});
+  if(!g.nodes.length){ wrap.appendChild(el("div",{class:"empty",style:"position:absolute;inset:0;display:grid;place-content:center"},icon("net"),el("div",{},"Chưa có đồ thị. Start mission để planner/worker sinh node."))); mv.appendChild(wrap); return; }
+  var adj={}; g.edges.forEach(function(e){ (adj[e.from]=adj[e.from]||[]).push(e.to); });
+  var start=g.startId||((g.nodes[0]||{}).id), depth={}, q=[start]; depth[start]=0;
+  while(q.length){ var u=q.shift(); (adj[u]||[]).forEach(function(v){ if(depth[v]==null){ depth[v]=depth[u]+1; q.push(v); } }); }
+  g.nodes.forEach(function(n){ if(depth[n.id]==null) depth[n.id]=0; });
+  var cols={}; g.nodes.forEach(function(n){ (cols[depth[n.id]]=cols[depth[n.id]]||[]).push(n); });
+  var COLW=196,ROWH=50,NW=150,NH=34,PAD=72,pos={},maxRows=0,ncols=0;
+  Object.keys(cols).forEach(function(d){ var arr=cols[d]; d=+d; ncols=Math.max(ncols,d+1); if(arr.length>maxRows)maxRows=arr.length; arr.forEach(function(n,i){ pos[n.id]={x:PAD+d*COLW,y:PAD+i*ROWH}; }); });
+  var W=PAD*2+ncols*COLW, H=PAD*2+maxRows*ROWH;
+  var svg=svgEl("svg",{viewBox:"0 0 "+Math.max(W,700)+" "+Math.max(H,460)}), rootG=svgEl("g");
+  g.edges.forEach(function(e){ var a=pos[e.from],b=pos[e.to]; if(!a||!b)return; var x1=a.x+NW,y1=a.y+NH/2,x2=b.x,y2=b.y+NH/2,mx=(x1+x2)/2,c=(EK[e.kind]||["#888"])[0];
+    rootG.appendChild(svgEl("path",{d:"M"+x1+" "+y1+" C"+mx+" "+y1+" "+mx+" "+y2+" "+x2+" "+y2,fill:"none",stroke:c,"stroke-width":"1.4","stroke-opacity":".5"})); });
+  g.nodes.forEach(function(n){ var pp=pos[n.id],c=(NK[n.kind]||["#888","?"])[0],kl=(NK[n.kind]||["","?"])[1];
+    var gg=svgEl("g",{class:"gnode",transform:"translate("+pp.x+","+pp.y+")"});
+    gg.appendChild(svgEl("rect",{x:0,y:0,width:NW,height:NH,rx:7,fill:c,"fill-opacity":(n.kind==="intent"&&n.status==="done")?".24":".13",stroke:c,"stroke-width":n.kind==="finding"?"1.7":"1","stroke-opacity":".85",...(n.kind==="intent"&&n.status==="open"?{"stroke-dasharray":"3 2"}:{})}));
+    var kt=svgEl("text",{x:8,y:13,class:"gk",fill:c}); kt.textContent=(kl+(n.kind==="intent"?" · "+(n.status||""):"")).toUpperCase(); gg.appendChild(kt);
+    var tt=svgEl("text",{x:8,y:26}); tt.textContent=trunc(n.title||n.body||"",27); gg.appendChild(tt);
+    var tip=svgEl("title"); tip.textContent=(n.kind.toUpperCase())+(n.by?(" · "+n.by):"")+"\n"+(n.title||"")+(n.body?("\n"+n.body):""); gg.appendChild(tip);
+    rootG.appendChild(gg); });
+  svg.appendChild(rootG);
+  S._gview=S._gview||{}; var view=S._gview[p.path]||{k:1,x:0,y:0}; S._gview[p.path]=view;
+  function apply(){ rootG.setAttribute("transform","translate("+view.x+","+view.y+") scale("+view.k+")"); }
+  apply();
+  var drag=false,sx,sy;
+  svg.addEventListener("mousedown",function(e){ drag=true; sx=e.clientX-view.x; sy=e.clientY-view.y; svg.classList.add("drag"); });
+  svg.addEventListener("mousemove",function(e){ if(!drag)return; view.x=e.clientX-sx; view.y=e.clientY-sy; apply(); });
+  var end=function(){ drag=false; svg.classList.remove("drag"); }; svg.addEventListener("mouseup",end); svg.addEventListener("mouseleave",end);
+  svg.addEventListener("wheel",function(e){ e.preventDefault(); var f=e.deltaY<0?1.1:0.9; view.k=Math.max(0.2,Math.min(3,view.k*f)); apply(); },{passive:false});
+  wrap.appendChild(svg); wrap.appendChild(legendEl());
+  wrap.appendChild(el("div",{class:"gzoom"},
+    el("button",{title:"Phóng to",onclick:function(){view.k=Math.min(3,view.k*1.2);apply();}},icon("plus")),
+    el("button",{title:"Thu nhỏ",onclick:function(){view.k=Math.max(0.2,view.k/1.2);apply();}},icon("minus")),
+    el("button",{title:"Vừa khung",onclick:function(){view.k=1;view.x=0;view.y=0;apply();}},icon("fit"))));
+  mv.appendChild(wrap);
+}
+function renderMList(mv,p,kind){
+  var g=S.mgraphs[p.path]||{nodes:[]}, list=el("div",{class:"mlist"});
+  var nodes = kind==="finding" ? g.nodes.filter(function(n){return n.kind==="finding";}) : g.nodes.filter(function(n){return n.meta&&n.meta.coverage;});
+  if(!nodes.length){ list.appendChild(el("div",{class:"empty"},kind==="finding"?"Chưa có finding.":"Chưa có coverage.")); mv.appendChild(list); return; }
+  nodes.forEach(function(n){
+    if(kind==="finding") list.appendChild(el("div",{class:"fcard"},
+      el("div",{class:"t"},el("span",{class:"sev "+(n.severity||"info")},n.severity||"info"),n.title||"(finding)",n.verified?el("span",{class:"fstat verified",text:"verified"}):null,el("span",{class:"by",text:n.by||""})),
+      n.body?el("div",{class:"e",text:n.body}):null));
+    else { var mo=n.meta||{}; list.appendChild(el("div",{class:"fcard"},
+      el("div",{class:"t"},el("span",{class:"ochip "+(mo.outcome||"")},mo.outcome||"in_progress"),mo.surface||"",el("span",{class:"by",text:n.by||""})),
+      (mo.area||n.body)?el("div",{class:"e",text:[mo.area,n.body].filter(Boolean).join(" · ")}):null)); }
+  });
+  mv.appendChild(list);
+}
+
+function renderAll(){ renderHeader(); if(S.mode==="mission"){ renderMission(); } else { renderProjects(); renderChat(); renderRight(); } }
 
 /* ---------- boot ---------- */
 renderAll(); loadProjects(); connect();
