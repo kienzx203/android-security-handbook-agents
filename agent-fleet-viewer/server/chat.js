@@ -109,10 +109,11 @@ class ChatSession {
       else await new Promise((r) => this.waiters.push(r));
     }
   }
-  push(text) {
-    this.queue.push({ type: "user", message: { role: "user", content: text }, parent_tool_use_id: null });
+  push(text, opts = {}) {
+    const content = opts.prompt != null ? opts.prompt : text;
+    this.queue.push({ type: "user", message: { role: "user", content }, parent_tool_use_id: null });
     const w = this.waiters.shift(); if (w) w();
-    this.emit({ sub: "user", text });
+    this.emit({ sub: "user", text, ...(opts.attachments && opts.attachments.length ? { attachments: opts.attachments } : {}) });
   }
   emit(o) { bus.emit("event", { type: "chat", conv: this.convId, project: this.cwd, ...o }); }
   session(o) { bus.emit("event", { type: "session", conv: this.convId, project: this.cwd, ...o }); }
@@ -245,7 +246,7 @@ class ChatSession {
 // Resolve a conversation to its project workspace path (cwd for the SDK session).
 function cwdOf(conv) { return projects.resolveProjectPath(conv.project); }
 
-export function send(convId, text) {
+export function send(convId, text, attachments) {
   const conv = conversations.get(convId);
   if (!conv) throw new Error("unknown conversation");
   let s = sessions.get(convId);
@@ -259,7 +260,13 @@ export function send(convId, text) {
     sessions.set(convId, s);
   }
   conversations.touch(convId);
-  s.push(text);
+  const atts = Array.isArray(attachments) ? attachments.filter((a) => a && a.path) : [];
+  let prompt = text;
+  if (atts.length) {
+    const lines = atts.map((a) => "- " + a.path).join("\n");
+    prompt = (text ? text + "\n\n" : "") + "[Attached files — read them with the Read tool:\n" + lines + "\n]";
+  }
+  s.push(text, { prompt, attachments: atts });
   return { ok: true };
 }
 export function interrupt(convId) { sessions.get(convId)?.interrupt(); return { ok: true }; }

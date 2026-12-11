@@ -6,6 +6,7 @@
 import express from "express";
 import { WebSocketServer } from "ws";
 import http from "node:http";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as fleet from "./fleet.js";
@@ -104,9 +105,30 @@ app.patch("/api/conversations/:id", wrap((req) => conversations.update(req.param
 app.delete("/api/conversations/:id", wrap((req) => { try { chat.stop(req.params.id); } catch {} return conversations.remove(req.params.id); }));
 
 // chat (also available over WS) — keyed by conversation id
-app.post("/api/chat/send", wrap((req) => chat.send(req.body.conv, String(req.body.text || ""))));
+app.post("/api/chat/send", wrap((req) => chat.send(req.body.conv, String(req.body.text || ""), req.body.attachments)));
 app.post("/api/chat/stop", wrap((req) => chat.stop(req.body.conv)));
 app.post("/api/chat/interrupt", wrap((req) => chat.interrupt(req.body.conv)));
+// chat file upload — base64 JSON (avoids a multipart dependency); saved into the
+// conversation's workspace under uploads/ so the agent can Read them by relative path.
+app.post("/api/chat/upload", wrap((req) => {
+  const conv = conversations.get(req.body.conv);
+  if (!conv) throw new Error("unknown conversation");
+  const cwd = projects.resolveProjectPath(conv.project);
+  const dir = path.join(cwd, "uploads");
+  fs.mkdirSync(dir, { recursive: true });
+  const dirAbs = path.resolve(dir);
+  const out = [];
+  for (const f of (Array.isArray(req.body.files) ? req.body.files : [])) {
+    let name = path.basename(String(f.name || "file")).replace(/[^\w.\- ]/g, "_").slice(0, 120) || "file";
+    const abs = path.join(dir, name);
+    if (!path.resolve(abs).startsWith(dirAbs + path.sep)) continue; // confine to uploads/
+    const buf = Buffer.from(String(f.dataB64 || ""), "base64");
+    if (buf.length > 10 * 1024 * 1024) continue; // 10 MiB per file
+    fs.writeFileSync(abs, buf);
+    out.push({ name, path: "uploads/" + name, size: buf.length });
+  }
+  return { attachments: out };
+}));
 app.get("/api/models", wrap((req) => chat.listModels(req.query.conv)));
 
 // mission orchestrator (planner + worker pool)
@@ -162,7 +184,7 @@ wss.on("connection", (ws) => {
   ws.on("message", (buf) => {
     let m; try { m = JSON.parse(buf.toString()); } catch { return; }
     try {
-      if (m.cmd === "chat.send") chat.send(m.conv, String(m.text || ""));
+      if (m.cmd === "chat.send") chat.send(m.conv, String(m.text || ""), m.attachments);
       else if (m.cmd === "chat.stop") chat.stop(m.conv);
       else if (m.cmd === "chat.interrupt") chat.interrupt(m.conv);
       else if (m.cmd === "chat.model") chat.setModel(m.conv, m.model);

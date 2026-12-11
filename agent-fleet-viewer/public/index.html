@@ -183,6 +183,13 @@
   .cv-draft .circ{width:48px;height:48px;border-radius:999px;background:color-mix(in srgb,var(--primary) 12%,transparent);display:grid;place-items:center;} .cv-draft .circ svg{width:24px;height:24px;color:var(--primary);}
   .cv-draft .t{font-size:13px;font-weight:500;} .cv-draft .d{font-size:12px;color:var(--muted);max-width:28rem;}
   .cmp{border-top:1px solid var(--border);padding:12px;flex:none;}
+  .cmp-atts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+  .cmp-att{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:color-mix(in srgb,var(--elev) 55%,transparent);border-radius:6px;padding:3px 8px;font-size:11px;}
+  .cmp-att .ic svg{width:12px;height:12px;color:var(--primary);} .cmp-att .nm{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .cmp-att .sz{color:var(--muted);}
+  .cmp-att .rm{border:none;background:transparent;color:var(--muted);cursor:pointer;display:grid;padding:0;} .cmp-att .rm:hover{color:var(--fg);} .cmp-att .rm svg{width:11px;height:11px;}
+  .cmp-clip{flex:none;width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;} .cmp-clip:hover{color:var(--fg);background:var(--elev);} .cmp-clip svg{width:16px;height:16px;} .cmp-clip:disabled{opacity:.5;cursor:not-allowed;}
+  .msg-atts{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+  .msg-att{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:6px;padding:2px 7px;font-size:11px;color:var(--muted);} .msg-att svg{width:11px;height:11px;color:var(--primary);}
   .cmp-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;}
   .cmp-ta{flex:1;min-width:0;max-height:160px;min-height:40px;resize:none;border:1px solid var(--border);background:transparent;border-radius:8px;padding:9px 11px;font:inherit;font-size:13px;color:var(--fg);line-height:1.5;}
   .cmp-ta:focus{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px var(--acc-weak);}
@@ -778,7 +785,7 @@
       <button class="tb-search" id="tb-search" title="Search"><span class="ic" id="ic-search"></span><span class="tb-search-ph" id="tb-search-ph">Search…</span><kbd class="tb-kbd">Ctrl K</kbd></button>
       <span class="grow"></span>
       <span class="tb-conn" id="st-conn" title="connection"><span class="ic" id="ic-conn"></span></span>
-      <span class="tb-ver" id="tb-ver">Version · artex-18</span>
+      <span class="tb-ver" id="tb-ver">Version · artex-19</span>
       <button class="tb-ic" id="btn-theme" title="Theme"><span class="ic" id="ic-theme"></span></button>
       <button class="tb-ic" id="btn-reset" title="Reset"><span class="ic" id="ic-reset"></span></button>
       <span class="tb-account" id="tb-account" title="Operator"><span class="nu-av sm">OP</span></span>
@@ -804,7 +811,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-18";
+var AFV_BUILD="artex-19";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -992,7 +999,8 @@ Object.assign(I18N.en,{
   "conv.allagents":"All Agents","conv.total":"{0} total","conv.none":"No conversations yet","conv.none.agent":"No conversations for this Agent","conv.untitled":"New conversation","conv.running":"Running",
   "conv.dblrename":"Double-click to rename","conv.custom":"Custom","conv.live":"Live","conv.turns":"turns","conv.turns.t":"Agent loop iterations (model calls)",
   "conv.start1":"Start a conversation with “","conv.start2":"”","conv.ph":"Enter a message, Enter to send","conv.ph.running":"Agent is responding…","conv.send":"Send message","conv.stop":"Stop this run","conv.interrupt":"Interrupt",
-  "conv.cc":"Claude Code","conv.selmulti":"Select multiple","conv.selected":"{0} selected","conv.done":"Done","conv.bulk.title":"Delete the selected {0} conversations?","conv.del.body2":"This action cannot be undone.","conv.loadmore":"Load more"
+  "conv.cc":"Claude Code","conv.selmulti":"Select multiple","conv.selected":"{0} selected","conv.done":"Done","conv.bulk.title":"Delete the selected {0} conversations?","conv.del.body2":"This action cannot be undone.","conv.loadmore":"Load more",
+  "conv.tok.t":"Input / cache read / output tokens","conv.tok.in":"Input","conv.tok.cache":"· Cache","conv.tok.out":"· Output","conv.attach":"Upload file","conv.attach.rm":"Remove","conv.att.fail":"Upload failed: "
 });
 Object.assign(I18N.vi,{
   "nav.g.workspace":"Chức năng","nav.g.system":"Hệ thống",
@@ -1058,7 +1066,8 @@ Object.assign(I18N.vi,{
   "conv.allagents":"Tất cả Agent","conv.total":"{0} tổng","conv.none":"Chưa có hội thoại","conv.none.agent":"Không có hội thoại cho Agent này","conv.untitled":"Hội thoại mới","conv.running":"Đang chạy",
   "conv.dblrename":"Nhấp đúp để đổi tên","conv.custom":"Custom","conv.live":"Live","conv.turns":"lượt","conv.turns.t":"Số vòng lặp agent (lần gọi model)",
   "conv.start1":"Bắt đầu hội thoại với “","conv.start2":"”","conv.ph":"Nhập tin nhắn, Enter để gửi","conv.ph.running":"Agent đang trả lời…","conv.send":"Gửi tin nhắn","conv.stop":"Dừng lượt chạy","conv.interrupt":"Ngắt",
-  "conv.cc":"Claude Code","conv.selmulti":"Chọn nhiều","conv.selected":"Đã chọn {0}","conv.done":"Xong","conv.bulk.title":"Xóa {0} hội thoại đã chọn?","conv.del.body2":"Không thể hoàn tác.","conv.loadmore":"Tải thêm"
+  "conv.cc":"Claude Code","conv.selmulti":"Chọn nhiều","conv.selected":"Đã chọn {0}","conv.done":"Xong","conv.bulk.title":"Xóa {0} hội thoại đã chọn?","conv.del.body2":"Không thể hoàn tác.","conv.loadmore":"Tải thêm",
+  "conv.tok.t":"Token input / cache / output","conv.tok.in":"Input","conv.tok.cache":"· Cache","conv.tok.out":"· Output","conv.attach":"Tải file lên","conv.attach.rm":"Bỏ","conv.att.fail":"Tải lên lỗi: "
 });
 var LANG=(function(){ try{ return localStorage.getItem("afv-lang")||"en"; }catch(e){ return "en"; } })();
 function t(k){ var d=I18N[LANG]||I18N.en; var s=(d&&d[k]!=null)?d[k]:(I18N.en[k]!=null?I18N.en[k]:k);
@@ -1119,6 +1128,7 @@ var P={
   dotsh:'<circle cx="5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.2" fill="currentColor" stroke="none"/>',
   arrowup:'<path d="M12 19V5M5 12l7-7 7 7"/>',
   spinner:'<path d="M21 12a9 9 0 1 1-6.2-8.5"/>',
+  clip:'<path d="M21.44 11.05 12.25 20.24a5 5 0 0 1-7.07-7.07l9.19-9.19a3 3 0 0 1 4.24 4.24l-9.2 9.19a1 1 0 0 1-1.41-1.41l8.49-8.49"/>',
   sparkles:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 14.5l.65 1.85L21.5 17l-1.85.65L19 19.5l-.65-1.85L16.5 17l1.85-.65z"/>',
   ellipsis:'<circle cx="12" cy="5" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.1" fill="currentColor" stroke="none"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
@@ -1212,7 +1222,7 @@ var S={ conn:"connecting", agents:[], events:[], chat:{}, sess:{}, sel:null, pro
   page:(function(){ try{ return localStorage.getItem("afv-page")||"dashboard"; }catch(e){ return "dashboard"; } })(),
   missions:{}, mgraphs:{}, mtab:"session", mlane:"planner", mlog:{}, library:null, brains:null, mission:"pentest",
   ws:{path:"",data:null}, llm:null, tools:null,
-  conv:null, convs:{}, convFilter:"", convCollapsed:{}, convRename:null, draft:null, convSelMode:false, convSel:{}, convShown:100 };
+  conv:null, convs:{}, convFilter:"", convCollapsed:{}, convRename:null, draft:null, convSelMode:false, convSel:{}, convShown:100, att:{}, _carryInput:"" };
 var MODELS=[
   {value:"",lk:"model.default.label",dk:"model.default.desc"},
   {value:"opus",lk:"model.opus.label",dk:"model.opus.desc"},
@@ -1396,6 +1406,11 @@ function agentNameOf(slug){ if(!slug) return t("conv.cc"); var a=chatAgents(); f
 function agentDescOf(slug){ if(!slug) return ""; var a=chatAgents(); for(var i=0;i<a.length;i++) if(a[i].id===slug) return a[i].description||""; return ""; }
 function convAgentName(slug){ return slug?agentNameOf(slug):""; }
 function convRunning(id){ var se=S.sess[id]; return !!(se&&se.status==="running"); }
+function fmtTok(n){ n=Number(n||0); if(n>=1e6) return (n/1e6).toFixed(1)+"M"; if(n>=1e3) return (n/1e3).toFixed(1)+"k"; return String(n|0); }
+function convTokens(cid){ var h=S.chat[cid]||[], i=0,o=0,cr=0,turns=0; h.forEach(function(m){ if(m.sub==="result"){ turns+=(m.numTurns||0); var u=m.usage||{}; i+=(u.input_tokens||0); o+=(u.output_tokens||0); cr+=(u.cache_read_input_tokens||0); } }); return {i:i,o:o,cr:cr,turns:turns,any:(i+o+cr)>0}; }
+function fillMeta(meta,cid){ clr(meta); var tk=convTokens(cid);
+  if(tk.turns) meta.appendChild(el("span",{title:t("conv.turns.t"),text:tk.turns+" "+t("conv.turns")}));
+  if(tk.any) meta.appendChild(el("span",{title:t("conv.tok.t"),text:t("conv.tok.in")+" "+fmtTok(tk.i)+" "+t("conv.tok.cache")+" "+fmtTok(tk.cr)+" "+t("conv.tok.out")+" "+fmtTok(tk.o)})); }
 function convObj(){ if(!S.sel||!S.conv) return null; var l=S.convs[S.sel.name]||[]; for(var i=0;i<l.length;i++) if(l[i].id===S.conv) return l[i]; return null; }
 function ensureChatProject(){
   if(S.sel) return true;
@@ -1547,7 +1562,9 @@ function streamLive(m){
 }
 function msgNode(m){
   var isSub=!!m.agentId;
-  if(m.sub==="user") return el("div",{class:"msg-user"},el("div",{class:"bub"},m.text));
+  if(m.sub==="user"){ var un=el("div",{class:"msg-user"},el("div",{class:"bub"},m.text));
+    if(m.attachments&&m.attachments.length){ var ar=el("div",{class:"msg-atts"}); m.attachments.forEach(function(a){ ar.appendChild(el("span",{class:"msg-att"},icon("clip"),a.name)); }); un.appendChild(ar); }
+    return un; }
   if(m.sub==="assistant"){
     var col=el("div",{},isSub?el("div",{class:"who"},icon("bot"),m.agentId):null,el("div",{class:"bub",html:md(m.text)}));
     return el("div",{class:"row msg-asst"+(isSub?" sub":"")},el("span",{class:"avatar sm"+(isSub?" sub":"")},icon("bot")),col);
@@ -1574,11 +1591,7 @@ function updateWorking(){ if(!working||!S.conv) return; var st=(S.sess[S.conv]||
 function renderChatHead(){
   var h=document.getElementById("chat-head"); if(!h||!S.conv) return;
   var se=S.sess[S.conv]||{};
-  var meta=h.querySelector(".meta"); if(meta){ clr(meta);
-    var turns=(S.chat[S.conv]||[]).filter(function(m){return m.sub==="result";}).length;
-    if(turns) meta.appendChild(el("span",{title:t("conv.turns.t"),text:turns+" "+t("conv.turns")}));
-    if(se.model) meta.appendChild(el("span",{text:se.model+(se.effort?(" · "+se.effort):"")}));
-  }
+  var meta=h.querySelector(".meta"); if(meta) fillMeta(meta,S.conv);
   var live=h.querySelector(".live"); var running=se.status==="running";
   if(running&&!live){ h.insertBefore(el("span",{class:"live"},el("span",{class:"d"}),t("conv.live")), meta); }
   else if(!running&&live&&live.parentNode){ live.parentNode.removeChild(live); }
@@ -1655,21 +1668,63 @@ function createConvThenSend(d,text){
     sendWS({cmd:"chat.send",conv:c.id,text:text});
   }).catch(function(){ toast("request failed","err"); });
 }
+function postUpload(convId,files,done){
+  api("/api/chat/upload",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({conv:convId,files:files})})
+    .then(function(r){ if(r&&r.error){ toast(t("conv.att.fail")+r.error,"err"); done([]); return; } done((r&&r.attachments)||[]); })
+    .catch(function(){ toast(t("conv.att.fail")+"request failed","err"); done([]); });
+}
+function uploadFiles(convId,fileList,done){
+  var files=[].slice.call(fileList||[]); if(!files.length){ done([]); return; }
+  var payload=[], left=files.length;
+  files.forEach(function(f){ var r=new FileReader();
+    r.onloadend=function(){ var b64=String(r.result||"").split(",")[1]||""; payload.push({name:f.name,size:f.size,dataB64:b64}); if(--left===0) postUpload(convId,payload,done); };
+    try{ r.readAsDataURL(f); }catch(e){ if(--left===0) postUpload(convId,payload,done); } });
+}
+function attChips(atts,onRemove){
+  if(!atts||!atts.length) return null;
+  var row=el("div",{class:"cmp-atts"});
+  atts.forEach(function(a){ row.appendChild(el("div",{class:"cmp-att"},el("span",{class:"ic"},icon("clip")),el("span",{class:"nm",text:a.name}),el("span",{class:"sz",text:fmtBytes(a.size)}),
+    onRemove?el("button",{class:"rm",title:t("conv.attach.rm"),onclick:function(){ onRemove(a); }},icon("x")):null)); });
+  return row;
+}
+function draftPickFiles(d,fileList){
+  api("/api/conversations",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({project:S.sel.name,title:"",agent:d.agent||"",model:d.model||"",effort:d.effort||""})}).then(function(c){
+    if(c&&c.error){ toast(c.error,"err"); return; }
+    (S.convs[S.sel.name]=S.convs[S.sel.name]||[]).unshift(c);
+    S.conv=c.id; S._carryInput=d.input||""; S.draft={agent:d.agent||"",model:d.model||"",effort:d.effort||"",input:""};
+    loadModels(c.id); renderConvRail(); renderChat();
+    uploadFiles(c.id,fileList,function(atts){ S.att[c.id]=(S.att[c.id]||[]).concat(atts); if(S.conv===c.id) renderChat(); });
+  }).catch(function(){ toast("request failed","err"); });
+}
 function buildComposer(cid,se,running,draft){
+  var atts=draft?null:(S.att[cid]||[]);
   var ta=el("textarea",{class:"cmp-ta",rows:"1",placeholder:running?t("conv.ph.running"):t("conv.ph")});
-  if(draft) ta.value=draft.input||"";
+  if(draft) ta.value=draft.input||""; else if(S._carryInput){ ta.value=S._carryInput; S._carryInput=""; }
   ta.addEventListener("input",function(){ ta.style.height="auto"; ta.style.height=Math.min(160,ta.scrollHeight)+"px"; if(draft) draft.input=ta.value; });
-  var submit=function(){ var tx=ta.value.trim(); if(!tx) return;
-    if(draft){ createConvThenSend(draft,tx); } else { sendWS({cmd:"chat.send",conv:cid,text:tx}); ta.value=""; ta.style.height="auto"; }
+  var submit=function(){ var tx=ta.value.trim(); var pend=draft?null:(S.att[cid]||[]);
+    if(!tx&&(!pend||!pend.length)) return;
+    if(draft){ createConvThenSend(draft,tx); }
+    else { sendWS({cmd:"chat.send",conv:cid,text:tx,attachments:pend}); S.att[cid]=[]; ta.value=""; ta.style.height="auto"; renderChat(); }
   };
   ta.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); if(!(running&&!draft)) submit(); } });
+  var fi=el("input",{type:"file",multiple:"true",style:"display:none"});
+  fi.addEventListener("change",function(){ var fl=fi.files; fi.value="";
+    var clip=fi._clip; if(clip){ clip.disabled=true; }
+    if(draft){ draftPickFiles(draft,fl); }
+    else { uploadFiles(cid,fl,function(a){ S.att[cid]=(S.att[cid]||[]).concat(a); renderChat(); }); }
+  });
+  var clip=el("button",{class:"cmp-clip",title:t("conv.attach"),onclick:function(){ fi.click(); }},icon("clip")); fi._clip=clip;
   var sendBtn=(running&&!draft)
     ? el("button",{class:"cmp-send stop",title:t("conv.stop"),onclick:function(){ sendWS({cmd:"chat.stop",conv:cid}); }},icon("stop"))
     : el("button",{class:"cmp-send",title:t("conv.send"),onclick:submit},icon("arrowup"));
   var rowKids=[];
   if(draft) rowKids.push(draftAgentPicker(draft));
-  rowKids.push(ta, sendBtn);
-  var row=el("div",{class:"cmp"},el("div",{class:"cmp-row"},rowKids));
+  rowKids.push(clip, fi, ta, sendBtn);
+  var inner=[];
+  var chips=attChips(atts,function(a){ S.att[cid]=(S.att[cid]||[]).filter(function(x){return x.path!==a.path;}); renderChat(); });
+  if(chips) inner.push(chips);
+  inner.push(el("div",{class:"cmp-row"},rowKids));
+  var row=el("div",{class:"cmp"},inner);
   var llr=el("div",{class:"llr"},el("span",{class:"z"},icon("bolt")),
     draft?draftModelSelect(draft):buildModelSelect(cid,se),
     draft?draftEffortSelect(draft):buildEffortSelect(cid,se));
@@ -1691,10 +1746,7 @@ function renderChat(){
   if(!S.conv||!c){ renderDraft(col); return; }
   var cid=S.conv, se=S.sess[cid]||{}, running=se.status==="running";
   var ag=c.agent, agName=agentNameOf(ag), agDesc=agentDescOf(ag);
-  var meta=el("div",{class:"meta"});
-  var turns=(S.chat[cid]||[]).filter(function(m){return m.sub==="result";}).length;
-  if(turns) meta.appendChild(el("span",{title:t("conv.turns.t"),text:turns+" "+t("conv.turns")}));
-  if(se.model) meta.appendChild(el("span",{text:se.model+(se.effort?(" · "+se.effort):"")}));
+  var meta=el("div",{class:"meta"}); fillMeta(meta,cid);
   var head=el("div",{class:"cvh",id:"chat-head"},
     el("span",{class:"bot"},icon("bot")),
     el("span",{class:"nm",text:agName}),
