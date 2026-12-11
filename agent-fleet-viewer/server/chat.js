@@ -59,6 +59,7 @@ export const bus = new EventEmitter();
 const AGENT_TOOLS = new Set(["Agent", "Task"]);
 const sessions = new Map(); // projectPath -> ChatSession
 const desiredModel = new Map(); // projectPath -> model id/alias (null = account default)
+const desiredEffort = new Map(); // projectPath -> effort level (null = model default)
 
 // The SDK may ship the wrong-platform native binary (e.g. win32 when installed on a /mnt/c
 // path). Prefer an already-installed, logged-in `claude` CLI via pathToClaudeCodeExecutable.
@@ -73,9 +74,10 @@ const CLAUDE_BIN = detectClaude();
 if (CLAUDE_BIN) console.log("chat: using claude executable", CLAUDE_BIN);
 
 class ChatSession {
-  constructor(cwd, model) {
+  constructor(cwd, model, effort) {
     this.cwd = cwd;
     this.model = model || null; // pinned model (null = account default)
+    this.effort = effort || null; // reasoning effort (null = model default)
     this.queue = [];
     this.waiters = [];
     this.closed = false;
@@ -114,11 +116,14 @@ class ChatSession {
           mcpServers: { mission: missionServer(this.cwd) },
           allowedTools: ["mcp__mission"],
           ...(this.model ? { model: this.model } : {}),
+          ...(this.effort ? { effort: this.effort } : {}),
           ...(CLAUDE_BIN ? { pathToClaudeCodeExecutable: CLAUDE_BIN } : {}),
         },
       });
       this.status = "running";
-      this.session({ status: "running", ...(this.model ? { model: this.model, pinned: this.model, modelPinned: true } : {}) });
+      this.session({ status: "running",
+        ...(this.model ? { model: this.model, pinned: this.model, modelPinned: true } : {}),
+        ...(this.effort ? { effort: this.effort } : {}) });
       for await (const m of this.q) this.handle(m);
       this.status = "ended";
       this.session({ status: "ended" });
@@ -206,6 +211,13 @@ class ChatSession {
     if (this.model) ev.model = this.model;
     this.session(ev);
   }
+  // Switch reasoning effort live via the flag-settings layer (null = model default).
+  async applyEffort(effort) {
+    this.effort = effort || null;
+    try { await this.q?.applyFlagSettings?.({ effortLevel: effort || null }); }
+    catch (e) { this.emit({ sub: "system", text: "effort switch failed: " + (e?.message || e) }); }
+    this.session({ status: this.status === "running" ? "running" : "idle", effort: this.effort });
+  }
   async models() {
     try { const a = await this.q?.supportedModels?.(); return Array.isArray(a) ? a : null; } catch { return null; }
   }
@@ -216,7 +228,7 @@ class ChatSession {
 
 export function send(projectPath, text) {
   let s = sessions.get(projectPath);
-  if (!s) { s = new ChatSession(projectPath, desiredModel.get(projectPath) || null); sessions.set(projectPath, s); }
+  if (!s) { s = new ChatSession(projectPath, desiredModel.get(projectPath) || null, desiredEffort.get(projectPath) || null); sessions.set(projectPath, s); }
   s.push(text);
   return { ok: true };
 }
@@ -234,13 +246,22 @@ export function setModel(projectPath, model) {
   if (s) s.applyModel(m);
   return { ok: true, model: m };
 }
+// Pin a reasoning effort for this project. Applies live; remembered for the next session.
+export function setEffort(projectPath, effort) {
+  const e = effort ? String(effort) : null;
+  desiredEffort.set(projectPath, e);
+  const s = sessions.get(projectPath);
+  if (s) s.applyEffort(e);
+  return { ok: true, effort: e };
+}
 // List models the account can use (live session only); null → client uses its static fallback.
 export async function listModels(projectPath) {
   const s = sessions.get(projectPath);
   const models = s ? await s.models() : null;
   const current = desiredModel.has(projectPath) ? desiredModel.get(projectPath) : (s ? s.model : null);
-  return { current: current || "", models };
+  const effort = desiredEffort.has(projectPath) ? desiredEffort.get(projectPath) : (s ? s.effort : null);
+  return { current: current || "", effort: effort || "", models };
 }
 export function status() {
-  return [...sessions.entries()].map(([p, s]) => ({ project: p, status: s.status, sdkSessionId: s.sdkSessionId, model: s.model, modelPinned: !!s.model }));
+  return [...sessions.entries()].map(([p, s]) => ({ project: p, status: s.status, sdkSessionId: s.sdkSessionId, model: s.model, modelPinned: !!s.model, effort: s.effort }));
 }

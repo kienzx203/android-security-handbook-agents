@@ -54,6 +54,7 @@ app.post("/api/chat/stop", wrap((req) => chat.stop(projects.resolveProjectPath(r
 app.post("/api/chat/interrupt", wrap((req) => chat.interrupt(projects.resolveProjectPath(req.body.project))));
 app.get("/api/models", wrap((req) => chat.listModels(projects.resolveProjectPath(req.query.project))));
 app.post("/api/chat/model", wrap((req) => chat.setModel(projects.resolveProjectPath(req.body.project), req.body.model)));
+app.post("/api/chat/effort", wrap((req) => chat.setEffort(projects.resolveProjectPath(req.body.project), req.body.effort)));
 
 // Never cache the UI — some embedded browsers hold a stale copy across edits.
 app.use(express.static(path.join(__dirname, "..", "public"), {
@@ -88,6 +89,7 @@ wss.on("connection", (ws) => {
       else if (m.cmd === "chat.stop") chat.stop(projects.resolveProjectPath(m.project));
       else if (m.cmd === "chat.interrupt") chat.interrupt(projects.resolveProjectPath(m.project));
       else if (m.cmd === "chat.model") chat.setModel(projects.resolveProjectPath(m.project), m.model);
+      else if (m.cmd === "chat.effort") chat.setEffort(projects.resolveProjectPath(m.project), m.effort);
     } catch (e) {
       ws.send(JSON.stringify({ type: "chat", sub: "system", project: m.project, text: "ERROR: " + (e.message || e) }));
     }

@@ -156,8 +156,9 @@
   .sendbtn{flex:none;width:36px;height:36px;border-radius:10px;border:none;cursor:pointer;color:var(--primary-fg);display:grid;place-items:center;
     background:var(--primary);transition:.14s ease;}
   .sendbtn svg{width:16px;height:16px;} .sendbtn:hover{opacity:.88;}
-  .cfoot-sub{display:flex;align-items:center;gap:8px;margin-top:9px;padding:0 2px;}
+  .cfoot-sub{display:flex;align-items:center;gap:8px;margin-top:9px;padding:0 2px;flex-wrap:wrap;}
   .mhint{font-size:10.5px;color:var(--faint);}
+  .mdesc{font-size:10.5px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px;text-align:right;}
   .mlbl{font-size:10.5px;color:var(--faint);display:inline-flex;align-items:center;gap:5px;}
   .mlbl svg{width:12px;height:12px;}
   .mdlsel{appearance:none;-webkit-appearance:none;background:var(--surface);color:var(--muted);border:1px solid var(--border);
@@ -324,7 +325,14 @@ function md(src){
 
 /* ---------- state ---------- */
 var S={ conn:"connecting", agents:[], events:[], chat:{}, sess:{}, sel:null, projects:null, boards:{}, rtab:"fleet", models:{}, _mlive:{}, _mfetch:{} };
-var MODELS=[{value:"",label:"Mặc định (tài khoản)"},{value:"opus",label:"Opus"},{value:"sonnet",label:"Sonnet"},{value:"haiku",label:"Haiku"},{value:"fable",label:"Fable"}];
+var MODELS=[
+  {value:"",label:"Mặc định (tài khoản)",desc:"Để Claude Code tự chọn model"},
+  {value:"opus",label:"Opus 5.5",desc:"Mạnh toàn diện · việc phức tạp + hằng ngày"},
+  {value:"sonnet",label:"Sonnet 5.5",desc:"Hiệu quả cho việc đơn giản"},
+  {value:"haiku",label:"Haiku 5.5",desc:"Nhanh nhất, trả lời gọn"},
+  {value:"fable",label:"Fable 5.2",desc:"Cho thử thách khó nhất"}
+];
+var EFFORTS=[{value:"",label:"Effort: mặc định"},{value:"low",label:"Low"},{value:"medium",label:"Medium"},{value:"high",label:"High"},{value:"xhigh",label:"X-High"},{value:"max",label:"Max"}];
 var ws=null;
 
 /* ---------- static icons ---------- */
@@ -473,7 +481,7 @@ function renderChatHead(){
   var h=document.getElementById("chat-head"); if(!h||!S.sel) return;
   var se=S.sess[S.sel.path]||{}, st=se.status||"idle";
   h.querySelector(".dot").className="dot "+(st==="error"?"err":st==="running"?"run":"done");
-  h.querySelector(".spill span.lbl").textContent=st; h.querySelector(".spill span.mdl").textContent=se.model?" · "+se.model:"";
+  h.querySelector(".spill span.lbl").textContent=st; h.querySelector(".spill span.mdl").textContent=(se.model?" · "+se.model:"")+(se.effort?" · "+se.effort:"");
 }
 function buildModelSelect(p,se){
   var list=(S.models[p.path]&&S.models[p.path].length)?S.models[p.path]:MODELS;
@@ -487,6 +495,22 @@ function buildModelSelect(p,se){
     renderChatHead();
   });
   return sel;
+}
+function buildEffortSelect(p,se){
+  var cur=se.effort||"";
+  var sel=el("select",{class:"mdlsel",title:"Mức effort (độ sâu suy luận). Đổi trực tiếp giữa phiên."});
+  EFFORTS.forEach(function(o){ var op=el("option",{value:o.value}); op.textContent=o.label; if(o.value===cur) op.selected=true; sel.appendChild(op); });
+  sel.addEventListener("change",function(){
+    sendWS({cmd:"chat.effort",project:p.name,effort:sel.value});
+    S.sess[p.path]=Object.assign(S.sess[p.path]||{},{effort:sel.value||null});
+    renderChatHead();
+  });
+  return sel;
+}
+function modelDesc(p,v){
+  var list=(S.models[p.path]&&S.models[p.path].length)?S.models[p.path]:MODELS;
+  for(var i=0;i<list.length;i++) if(list[i].value===v) return list[i].desc||"";
+  return "";
 }
 function loadModels(p){
   if(S._mfetch[p.path]) return;
@@ -511,7 +535,7 @@ function renderChat(){
     el("span",{class:"avatar"},icon("bot")),
     el("div",{},el("div",{class:"ttl",text:p.name}),el("div",{class:"sub mono",text:p.path})),
     el("span",{class:"grow"}),
-    el("span",{class:"spill"},el("span",{class:"dot "+(st==="error"?"err":st==="running"?"run":"done")}),el("span",{class:"lbl",text:st}),el("span",{class:"mdl",text:se.model?" · "+se.model:""})),
+    el("span",{class:"spill"},el("span",{class:"dot "+(st==="error"?"err":st==="running"?"run":"done")}),el("span",{class:"lbl",text:st}),el("span",{class:"mdl",text:(se.model?" · "+se.model:"")+(se.effort?" · "+se.effort:"")})),
     el("button",{class:"iconbtn",title:"interrupt",onclick:function(){ sendWS({cmd:"chat.interrupt",project:p.name}); }},icon("pause")),
     el("button",{class:"iconbtn",title:"stop session",onclick:function(){ sendWS({cmd:"chat.stop",project:p.name}); }},icon("stop")));
   chatBody=el("div",{class:"cbody"}); liveBubble=null; emptyHint=null;
@@ -524,11 +548,14 @@ function renderChat(){
   var submit=function(){ var t=ta.value.trim(); if(!t) return; sendWS({cmd:"chat.send",project:p.name,text:t}); ta.value=""; ta.style.height="auto"; };
   ta.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); submit(); } });
   ta.addEventListener("input",function(){ ta.style.height="auto"; ta.style.height=Math.min(150,ta.scrollHeight)+"px"; });
+  var modelSel=buildModelSelect(p,se);
+  var mdesc=el("span",{class:"mdesc",text:modelDesc(p,modelSel.value)});
+  modelSel.addEventListener("change",function(){ mdesc.textContent=modelDesc(p,modelSel.value); });
   var sub=el("div",{class:"cfoot-sub"},
-    el("span",{class:"mlbl"},icon("bolt"),"Model"),
-    buildModelSelect(p,se),
+    el("span",{class:"mlbl"},icon("bolt"),"Model"), modelSel,
+    el("span",{class:"mlbl"},"Effort"), buildEffortSelect(p,se),
     el("span",{class:"grow"}),
-    el("span",{class:"mhint",text:"Enter gửi · Shift+Enter xuống dòng"}));
+    mdesc);
   var foot=el("div",{class:"cfoot"},el("div",{class:"inputwrap"},ta,el("button",{class:"sendbtn",title:"send",onclick:submit},icon("send"))),sub);
   col.appendChild(head); col.appendChild(chatBody); col.appendChild(foot);
   if(S.models[p.path]===undefined || (se.sdkSessionId && !S._mlive[p.path])) loadModels(p);
