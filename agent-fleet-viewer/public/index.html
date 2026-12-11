@@ -446,6 +446,23 @@
   .fnd-exp{background:color-mix(in srgb,var(--elev) 35%,transparent);padding:10px 14px 14px 40px;border-bottom:1px solid var(--border);} .fnd-exp-l{font-size:11px;font-weight:500;color:var(--muted);margin-bottom:6px;}
   .fnd-pre{border:1px solid var(--border);background:var(--bg);border-radius:8px;padding:10px;font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap;word-break:break-word;margin:0;max-height:300px;overflow:auto;}
   .fp-stats{display:grid;gap:12px;grid-template-columns:repeat(2,1fr);} @media(min-width:640px){.fp-stats{grid-template-columns:repeat(3,1fr);}} @media(min-width:1024px){.fp-stats{grid-template-columns:repeat(6,1fr);}}
+  /* Skill explorer (ARTEX split) */
+  .sk-page{display:flex;flex-direction:column;height:100%;overflow:hidden;}
+  .sk-topbar{flex:none;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);padding:10px 16px;}
+  .sk-tt{display:flex;align-items:center;gap:8px;flex:1;min-width:0;} .sk-tt .u-tile-ic svg{width:15px;height:15px;color:var(--muted);} .sk-sub{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .sk-split{flex:1;display:grid;grid-template-columns:260px minmax(0,1fr);min-height:0;}
+  .sk-rail{border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+  .sk-rail-top{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px;border-bottom:1px solid var(--border);}
+  .sk-rail-list{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:1px;}
+  .sk-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:13px;color:var(--muted);} .sk-item:hover{background:var(--elev);color:var(--fg);} .sk-item.on{background:var(--elev);color:var(--fg);font-weight:500;}
+  .sk-item .u-tile-ic svg{width:14px;height:14px;} .sk-item-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .sk-pane{overflow-y:auto;padding:20px 24px;min-width:0;}
+  .sk-ov .sk-ov-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,160px));gap:12px;}
+  .sk-detail{display:flex;flex-direction:column;gap:16px;max-width:900px;}
+  .sk-dhd{display:flex;align-items:flex-start;gap:12px;} .sk-dnm{font-size:16px;font-weight:600;}
+  .sk-files{display:flex;flex-wrap:wrap;align-items:center;gap:6px;} .sk-files-l{font-size:12px;color:var(--muted);}
+  .sk-body-l{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px;}
+  .sk-pre{border:1px solid var(--border);background:var(--bg);border-radius:10px;padding:14px;font-family:ui-monospace,monospace;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;margin:0;}
   .lane-g:first-child{margin-top:2px;} .lane-g svg{width:13px;height:13px;}
   .lane{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:9px;border:1px solid transparent;cursor:pointer;font-size:12.5px;margin-bottom:3px;transition:.12s ease;}
   .lane:hover{background:var(--elev);}
@@ -820,7 +837,7 @@
       <button class="tb-search" id="tb-search" title="Search"><span class="ic" id="ic-search"></span><span class="tb-search-ph" id="tb-search-ph">Search…</span><kbd class="tb-kbd">Ctrl K</kbd></button>
       <span class="grow"></span>
       <span class="tb-conn" id="st-conn" title="connection"><span class="ic" id="ic-conn"></span></span>
-      <span class="tb-ver" id="tb-ver">Version · artex-24</span>
+      <span class="tb-ver" id="tb-ver">Version · artex-25</span>
       <button class="tb-ic" id="btn-theme" title="Theme"><span class="ic" id="ic-theme"></span></button>
       <button class="tb-ic" id="btn-reset" title="Reset"><span class="ic" id="ic-reset"></span></button>
       <span class="tb-account" id="tb-account" title="Operator"><span class="nu-av sm">OP</span></span>
@@ -846,7 +863,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-24";
+var AFV_BUILD="artex-25";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -1011,8 +1028,8 @@ Object.assign(I18N.en,{
   "lib.import.none":"Nothing found to import.","lib.import.fail":"Could not scan sources.","lib.import.has":"in library","lib.import.pick":"Select at least one item.",
   "lib.import.all":"Import all new","lib.import.sel":"Import selected","lib.import.done":"Imported {0}",
   "nav.agent":"Agent","nav.brains":"Mission Brains","nav.skill":"Skill",
-  "lib.sub.skill":"System-wide skills — added once, available to every project.",
-  "ag.sub":"Built-in Agent prompts and configuration; create and manage custom conversation Agents.","ag.new":"New Agent","ag.list":"Agent list","ag.total":"Total {0} items","ag.nodesc":"(no description)",
+  "lib.sub.skill":"Skill library · available to every project · per-Agent visibility","sk.search":"Search skills…","sk.nomatch":"No matching skills.","sk.selecthint":"Select a skill on the left to view its SKILL.md.","sk.files":"Files",
+  "ag.sub":"Built-in Agent prompts and configuration; create and manage custom conversation Agents.","ag.new":"New Agent","ag.list":"Agent list","ag.total":"Total {0} items","ag.nodesc":"(no description)","ag.tools":"Tools","ag.prompt":"System prompt",
   "ag.cat.builtin":"Built-in team roles","ag.cat.custom":"Custom agents","ag.empty":"No custom agents yet. Create one — it applies to every project.",
   "ag.builtin":"Built in","ag.custom":"Custom","ag.brain.default":"Default brain","ag.brain.custom":"Custom brain",
   "ag.role.planner":"Planning","ag.role.planner.d":"Reads the board, sets goals, and queues parallel intents for the worker pool.",
@@ -1079,8 +1096,8 @@ Object.assign(I18N.vi,{
   "lib.import.none":"Không tìm thấy gì để nhập.","lib.import.fail":"Không quét được nguồn.","lib.import.has":"đã có","lib.import.pick":"Chọn ít nhất một mục.",
   "lib.import.all":"Nhập tất cả mục mới","lib.import.sel":"Nhập mục đã chọn","lib.import.done":"Đã nhập {0}",
   "nav.agent":"Agent","nav.brains":"Mission Brains","nav.skill":"Skill",
-  "lib.sub.skill":"Skill toàn hệ thống — thêm một lần, mọi project đều dùng.",
-  "ag.sub":"Prompt & cấu hình Agent built-in; tạo và quản lý Agent hội thoại tùy chỉnh.","ag.new":"Agent mới","ag.list":"Danh sách Agent","ag.total":"Tổng {0} mục","ag.nodesc":"(chưa có mô tả)",
+  "lib.sub.skill":"Thư viện skill · mọi project dùng · hiển thị theo Agent","sk.search":"Tìm skill…","sk.nomatch":"Không có skill khớp.","sk.selecthint":"Chọn một skill bên trái để xem SKILL.md.","sk.files":"Files",
+  "ag.sub":"Prompt & cấu hình Agent built-in; tạo và quản lý Agent hội thoại tùy chỉnh.","ag.new":"Agent mới","ag.list":"Danh sách Agent","ag.total":"Tổng {0} mục","ag.nodesc":"(chưa có mô tả)","ag.tools":"Tools","ag.prompt":"System prompt",
   "ag.cat.builtin":"Vai trò đội built-in","ag.cat.custom":"Agent tùy chỉnh","ag.empty":"Chưa có agent tùy chỉnh. Tạo một cái — áp dụng cho mọi project.",
   "ag.builtin":"Built in","ag.custom":"Tùy chỉnh","ag.brain.default":"Brain mặc định","ag.brain.custom":"Brain tùy chỉnh",
   "ag.role.planner":"Lập kế hoạch","ag.role.planner.d":"Đọc board, đặt mục tiêu, xếp các intent song song cho worker pool.",
@@ -1274,7 +1291,7 @@ function md(src){
 /* ---------- state ---------- */
 var S={ conn:"connecting", agents:[], events:[], chat:{}, sess:{}, sel:null, projects:null, boards:{}, rtab:"fleet", models:{}, _mlive:{}, _mfetch:{},
   page:(function(){ try{ return localStorage.getItem("afv-page")||"dashboard"; }catch(e){ return "dashboard"; } })(),
-  missions:{}, mgraphs:{}, mtab:"session", mlane:"main", mlog:{}, library:null, brains:null, mission:"pentest", taskView:"list", taskQ:"", taskFilter:"",
+  missions:{}, mgraphs:{}, mtab:"session", mlane:"main", mlog:{}, library:null, brains:null, mission:"pentest", taskView:"list", taskQ:"", taskFilter:"", skSel:null, skQ:"", skDetail:{},
   ws:{path:"",data:null}, llm:null, tools:null,
   conv:null, convs:{}, convFilter:"", convCollapsed:{}, convRename:null, draft:null, convSelMode:false, convSel:{}, convShown:100, att:{}, _carryInput:"" };
 var MODELS=[
@@ -2584,19 +2601,62 @@ function openImportSheet(){
     footer.appendChild(el("button",{class:"mbtn",onclick:function(){ doImport(false); }},icon("download"),t("lib.import.sel")));
   }).catch(function(){ clr(body); body.appendChild(el("div",{class:"empty",style:"padding:24px"},t("lib.import.fail"))); });
 }
+function loadSkillDetail(id){
+  if(S.skDetail[id]!==undefined) return;
+  S.skDetail[id]=null;
+  api("/api/library/skill/"+encodeURIComponent(id)).then(function(d){ S.skDetail[id]=d||{}; if(S.page==="library"&&S.skSel===id) renderLibrary(); }).catch(function(){ S.skDetail[id]={}; });
+}
+function skillOverview(skills){
+  var box=el("div",{class:"sk-ov"});
+  box.appendChild(el("div",{class:"sk-ov-metrics"},
+    el("div",{class:"u-card",style:"padding:14px"},el("div",{class:"u-num",style:"font-size:24px;font-weight:600",text:String(skills.length)}),el("div",{style:"font-size:12px;color:var(--muted);margin-top:2px",text:t("lib.skills")}))));
+  box.appendChild(el("div",{class:"u-empty",style:"margin-top:20px",text:t("sk.selecthint")}));
+  return box;
+}
+function skillDetailView(sel){
+  var d=S.skDetail[sel.id];
+  var pane=el("div",{class:"sk-detail"});
+  pane.appendChild(el("div",{class:"sk-dhd"},
+    el("div",{style:"min-width:0;flex:1"},el("div",{class:"sk-dnm u-mono",text:sel.name}),sel.description?el("div",{class:"u-card-d",style:"margin-top:3px",text:sel.description}):null),
+    el("button",{class:"u-ic del",title:t("lib.remove"),onclick:function(){
+      confirmDialog({title:t("lib.remove"),body:t("lib.remove.body",sel.name),confirmLabel:t("lib.remove"),cancelLabel:t("dlg.cancel"),danger:true}).then(function(ok){ if(!ok) return;
+        api("/api/library/skill/"+encodeURIComponent(sel.id),{method:"DELETE"}).then(function(r){ if(r&&r.error) toast(r.error,"err"); else toast(t("lib.removed",sel.name),"ok"); S.skSel=null; delete S.skDetail[sel.id]; loadLibrary(); }); });
+    }},icon("trash"))));
+  if(d===undefined||d===null){ loadSkillDetail(sel.id); pane.appendChild(el("div",{class:"u-empty",text:t("lib.loading")})); return pane; }
+  if(d.files&&d.files.length) pane.appendChild(el("div",{class:"sk-files"},el("span",{class:"sk-files-l",text:t("sk.files")+":"}),d.files.map(function(f){ return el("span",{class:"u-chip u-mono"},f); })));
+  pane.appendChild(el("div",{class:"sk-body"},el("div",{class:"sk-body-l",text:"SKILL.md"}),el("pre",{class:"sk-pre",text:d.body||"—"})));
+  return pane;
+}
 function renderLibrary(){
-  var root=document.getElementById("library-page"); if(!root) return; clr(root); root.className="u-page";
-  root.appendChild(el("div",{class:"u-head"},
-    el("div",{},el("div",{class:"u-h1"},icon("sparkles"),el("span",{text:t("nav.skill")})),el("div",{class:"u-sub",text:t("lib.sub.skill")})),
-    el("div",{class:"u-head-act"},
-      el("button",{class:"u-btn out sm",onclick:function(){ openImportSheet(); }},icon("download"),t("lib.import")),
-      el("button",{class:"u-btn sm",onclick:function(){ openLibSheet("skill"); }},icon("plus"),t("lib.add.skill")))));
-  if(!S.library){ loadLibrary(); root.appendChild(el("div",{class:"u-empty",text:t("lib.loading")})); return; }
-  var lib=S.library, skills=lib.skills||[];
-  var grid=skills.length?el("div",{class:"u-grid"},skills.map(function(s){ return libCard("skill",s); })):el("div",{class:"u-empty",text:t("lib.empty.skills")});
-  root.appendChild(el("div",{class:"u-card"},
-    el("div",{class:"u-card-h"},el("div",{class:"u-card-t",text:t("lib.skills")}),el("div",{class:"u-card-d",text:t("ag.total",String(skills.length))})),
-    el("div",{class:"u-card-c"},grid)));
+  var root=document.getElementById("library-page"); if(!root) return; clr(root); root.className="sk-page";
+  root.appendChild(el("div",{class:"sk-topbar"},
+    el("div",{class:"sk-tt"},el("span",{class:"u-tile-ic"},icon("sparkles")),el("span",{style:"font-weight:600;font-size:13px",text:t("nav.skill")}),el("span",{class:"sk-sub",text:t("lib.sub.skill")}),
+    el("span",{class:"grow"}),
+    el("button",{class:"u-btn out sm",onclick:function(){ openImportSheet(); }},icon("download"),t("lib.import")))));
+  if(!S.library){ loadLibrary(); root.appendChild(el("div",{class:"u-empty",style:"margin:auto"},t("lib.loading"))); return; }
+  var skills=(S.library.skills||[]).slice();
+  var q=(S.skQ||"").toLowerCase();
+  var shown=q?skills.filter(function(s){return (s.name+" "+(s.description||"")).toLowerCase().indexOf(q)>=0;}):skills;
+  var split=el("div",{class:"sk-split"});
+  var rail=el("div",{class:"sk-rail"});
+  var railTop=el("div",{class:"sk-rail-top"});
+  railTop.appendChild(el("button",{class:"u-btn sm",style:"width:100%",onclick:function(){ openLibSheet("skill"); }},icon("plus"),t("lib.add.skill")));
+  var sin=el("input",{class:"u-in",style:"height:30px;font-size:12.5px",placeholder:t("sk.search")}); sin.value=S.skQ||"";
+  sin.addEventListener("input",function(){ S.skQ=sin.value; clearTimeout(S._skT); S._skT=setTimeout(renderLibrary,160); });
+  railTop.appendChild(el("div",{class:"u-search"},icon("search"),sin));
+  railTop.appendChild(el("div",{style:"font-size:11px;color:var(--muted);padding:0 2px",text:t("ag.total",String(skills.length))}));
+  rail.appendChild(railTop);
+  var railList=el("div",{class:"sk-rail-list"});
+  if(!shown.length) railList.appendChild(el("div",{class:"u-empty",style:"padding:16px 8px;font-size:12px",text:q?t("sk.nomatch"):t("lib.empty.skills")}));
+  shown.forEach(function(s){ railList.appendChild(el("div",{class:"sk-item"+(S.skSel===s.id?" on":""),onclick:function(){ S.skSel=s.id; loadSkillDetail(s.id); renderLibrary(); }},
+    el("span",{class:"u-tile-ic"},icon("file")),el("span",{class:"sk-item-nm",text:s.name}))); });
+  rail.appendChild(railList);
+  split.appendChild(rail);
+  var pane=el("div",{class:"sk-pane"});
+  var sel=S.skSel&&skills.find(function(s){return s.id===S.skSel;});
+  pane.appendChild(sel?skillDetailView(sel):skillOverview(skills));
+  split.appendChild(pane);
+  root.appendChild(split);
 }
 
 /* ---------- Agent roster (built-in roles + custom agents) — ARTEX AgentGridCard ---------- */
@@ -2620,10 +2680,26 @@ function roleCard(r){
     el("div",{class:"u-row u-mta-top",style:"gap:5px;font-size:11px;color:var(--muted);padding-top:1px"},
       el("span",{class:"u-tile-ic"},icon("brain")),el("span",{text:ov?t("ag.brain.custom"):t("ag.brain.default")})));
 }
+function openAgentDetail(a){
+  var ov=el("div",{class:"u-ov",onclick:function(e){ if(e.target===ov) close(); }});
+  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+  var body=el("div",{class:"u-sheet-b"},el("div",{class:"u-empty",text:t("lib.loading")}));
+  var sheet=el("div",{class:"u-sheet w45"},
+    el("div",{class:"u-sheet-h"},
+      el("div",{class:"u-row",style:"gap:8px"},el("span",{class:"u-tile-ic"},icon("bot")),el("span",{class:"u-card-t",text:a.name}),el("span",{class:"u-key",text:a.id}),el("span",{class:"u-badge out tiny",text:t("ag.custom")})),
+      a.description?el("div",{class:"u-card-d",style:"margin-top:3px",text:a.description}):null,
+      el("button",{class:"u-ic u-sheet-x",onclick:close},icon("x"))),
+    body);
+  ov.appendChild(sheet); document.body.appendChild(ov);
+  api("/api/library/agent/"+encodeURIComponent(a.id)).then(function(d){ clr(body);
+    if(a.tools) body.appendChild(el("div",{class:"u-field"},el("div",{class:"u-label",text:t("ag.tools")}),el("div",{class:"u-key u-mono",style:"word-break:break-word",text:a.tools})));
+    body.appendChild(el("div",{class:"u-field"},el("div",{class:"u-label",text:t("ag.prompt")}),el("pre",{class:"sk-pre",text:(d&&d.body)||"—"})));
+  }).catch(function(){ clr(body); body.appendChild(el("div",{class:"u-empty",text:t("lib.import.fail")})); });
+}
 function customAgentCard(a){
   var skillN=S.library?((S.library.skills||[]).length):0;
   var toolN=a.tools?String(a.tools.split(",").filter(Boolean).length):"all";
-  return el("button",{class:"u-tile",onclick:function(){}},
+  return el("button",{class:"u-tile",onclick:function(){ openAgentDetail(a); }},
     el("div",{class:"u-tile-h"},
       el("span",{class:"u-tile-ic"},icon("bot")),
       el("span",{class:"u-tile-nm",text:a.name}),

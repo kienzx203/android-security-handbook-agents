@@ -60,6 +60,8 @@ app.post("/api/settings", wrap((req) => ({ root: projects.setRoot(req.body?.root
 // system-wide skill/agent library (mirrored into every project workspace)
 function syncLibraryToAll() { try { for (const p of projects.list().projects) library.applyTo(p.path); } catch {} }
 app.get("/api/library", wrap(() => ({ skills: library.listSkills(), agents: library.listAgents() })));
+app.get("/api/library/skill/:id", wrap((req) => library.skillDetail(req.params.id)));
+app.get("/api/library/agent/:id", wrap((req) => library.agentDetail(req.params.id)));
 app.post("/api/library/skill", wrap((req) => { const r = library.addSkill(req.body || {}); syncLibraryToAll(); return r; }));
 app.post("/api/library/agent", wrap((req) => { const r = library.addAgent(req.body || {}); syncLibraryToAll(); return r; }));
 app.delete("/api/library/skill/:id", wrap((req) => { const r = library.removeSkill(req.params.id); syncLibraryToAll(); return r; }));

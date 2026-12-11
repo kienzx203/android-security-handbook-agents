@@ -104,6 +104,18 @@ export function agentBody(id) {
     return raw.replace(/^---\s*\n[\s\S]*?\n---\s*\n?/, "").trim();
   } catch { return ""; }
 }
+// Full detail for one skill: frontmatter + SKILL.md body + the skill folder's file list.
+export function skillDetail(id) {
+  const dir = path.join(SKILLS, safeId(id));
+  let f = {}, body = "", files = [];
+  try { const raw = fs.readFileSync(path.join(dir, "SKILL.md"), "utf8"); f = parseFront(raw); body = raw.replace(/^---\s*\n[\s\S]*?\n---\s*\n?/, "").trim(); } catch {}
+  try { files = fs.readdirSync(dir).filter((e) => { try { return fs.statSync(path.join(dir, e)).isFile(); } catch { return false; } }); } catch {}
+  return { id, name: f.name || id, description: f.description || "", body, files };
+}
+export function agentDetail(id) {
+  const list = listAgents().find((a) => a.id === id) || { id, name: id, description: "", tools: "" };
+  return { ...list, body: agentBody(id) };
+}
 
 // Make <cwd>/.claude/{skills,agents} point at the shared library. We prefer a
 // symlink (instant, zero duplication, always reflects the live library — the
