@@ -126,6 +126,16 @@ class Mission {
   }
   emit(o) { bus.emit("event", { project: this.project, ...o }); }
   log(text, level) { const e = { t: Date.now(), text, level: level || "info" }; this.sys.push(e); if (this.sys.length > 200) this.sys.shift(); this.emit({ type: "system", text, level: e.level }); }
+  // Main-Agent directive channel: a user message mid-mission is recorded on the
+  // board as a high-priority hint the planner reads on its next cycle, and echoed
+  // in the "main" lane so the operator can nudge/intervene (ARTEX Main Agent lane).
+  message(text) {
+    text = String(text || "").trim(); if (!text) return { ok: false };
+    this.emit({ type: "main_msg", sub: "user", text });
+    try { G.addHint(this.project, { text: "[USER DIRECTIVE] " + text, by: "user", from: null }); } catch {}
+    this.emit({ type: "main_msg", sub: "assistant", text: "Recorded as a user directive on the board — the planner will fold it into its next planning cycle." });
+    return { ok: true };
+  }
   snap() {
     return {
       project: this.project, state: this.state, paused: this.paused, cap: this.cap, mission: this.mission,
@@ -294,3 +304,4 @@ export async function stopMission(project) { const m = missions.get(project); if
 export function missionState(project) { const m = missions.get(project); return m ? m.snap() : { project, state: "idle", workers: [], tokens: { in: 0, out: 0, cache: 0, cost: 0 }, sys: [], counts: G.snapshot(project).counts }; }
 export function allMissions() { const out = {}; for (const [p, m] of missions) out[p] = m.snap(); return out; }
 export function setCap(project, cap) { const m = missions.get(project); if (m) { m.cap = Math.max(1, Math.min(24, cap)); m.push(); m.fill(); } return m ? m.snap() : null; }
+export function message(project, text) { const m = missions.get(project); return m ? m.message(text) : { ok: false }; }

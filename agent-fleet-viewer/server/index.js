@@ -193,6 +193,7 @@ wss.on("connection", (ws) => {
       else if (m.cmd === "mission.pause") engine.pauseMission(projects.resolveProjectPath(m.project));
       else if (m.cmd === "mission.resume") engine.resumeMission(projects.resolveProjectPath(m.project));
       else if (m.cmd === "mission.stop") engine.stopMission(projects.resolveProjectPath(m.project));
+      else if (m.cmd === "mission.message") engine.message(projects.resolveProjectPath(m.project), String(m.text || ""));
       else if (m.cmd === "mission.cap") engine.setCap(projects.resolveProjectPath(m.project), Number(m.cap));
     } catch (e) {
       ws.send(JSON.stringify({ type: "chat", sub: "system", conv: m.conv, project: m.project, text: "ERROR: " + (e.message || e) }));
