@@ -37,7 +37,7 @@ app.get("/api/health", (_req, res) => res.json({ ok: true }));
 app.post("/api/reset", (_req, res) => { fleet.reset(); chatLog.length = 0; res.json({ ok: true }); });
 
 // projects
-const wrap = (fn) => (req, res) => { try { res.json(fn(req)); } catch (e) { res.status(400).json({ error: String(e.message || e) }); } };
+const wrap = (fn) => async (req, res) => { try { res.json(await fn(req)); } catch (e) { res.status(400).json({ error: String(e.message || e) }); } };
 app.get("/api/projects", wrap(() => projects.list()));
 app.post("/api/projects", wrap((req) => projects.create(req.body?.name, { withClaude: !!req.body?.withClaude })));
 app.delete("/api/projects/:name", wrap((req) => projects.remove(req.params.name)));
@@ -52,6 +52,8 @@ app.post("/api/board/reset", wrap((req) => board.reset(projects.resolveProjectPa
 app.post("/api/chat/send", wrap((req) => chat.send(projects.resolveProjectPath(req.body.project), String(req.body.text || ""))));
 app.post("/api/chat/stop", wrap((req) => chat.stop(projects.resolveProjectPath(req.body.project))));
 app.post("/api/chat/interrupt", wrap((req) => chat.interrupt(projects.resolveProjectPath(req.body.project))));
+app.get("/api/models", wrap((req) => chat.listModels(projects.resolveProjectPath(req.query.project))));
+app.post("/api/chat/model", wrap((req) => chat.setModel(projects.resolveProjectPath(req.body.project), req.body.model)));
 
 // Never cache the UI — some embedded browsers hold a stale copy across edits.
 app.use(express.static(path.join(__dirname, "..", "public"), {
@@ -85,6 +87,7 @@ wss.on("connection", (ws) => {
       if (m.cmd === "chat.send") chat.send(projects.resolveProjectPath(m.project), String(m.text || ""));
       else if (m.cmd === "chat.stop") chat.stop(projects.resolveProjectPath(m.project));
       else if (m.cmd === "chat.interrupt") chat.interrupt(projects.resolveProjectPath(m.project));
+      else if (m.cmd === "chat.model") chat.setModel(projects.resolveProjectPath(m.project), m.model);
     } catch (e) {
       ws.send(JSON.stringify({ type: "chat", sub: "system", project: m.project, text: "ERROR: " + (e.message || e) }));
     }

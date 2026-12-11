@@ -156,6 +156,17 @@
   .sendbtn{flex:none;width:36px;height:36px;border-radius:10px;border:none;cursor:pointer;color:var(--primary-fg);display:grid;place-items:center;
     background:var(--primary);transition:.14s ease;}
   .sendbtn svg{width:16px;height:16px;} .sendbtn:hover{opacity:.88;}
+  .cfoot-sub{display:flex;align-items:center;gap:8px;margin-top:9px;padding:0 2px;}
+  .mhint{font-size:10.5px;color:var(--faint);}
+  .mlbl{font-size:10.5px;color:var(--faint);display:inline-flex;align-items:center;gap:5px;}
+  .mlbl svg{width:12px;height:12px;}
+  .mdlsel{appearance:none;-webkit-appearance:none;background:var(--surface);color:var(--muted);border:1px solid var(--border);
+    border-radius:8px;height:28px;padding:0 25px 0 10px;font:inherit;font-size:11.5px;width:auto;cursor:pointer;transition:.14s ease;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239a9aa3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat:no-repeat;background-position:right 9px center;}
+  .mdlsel:hover{color:var(--fg);border-color:var(--border2);background-color:var(--elev);}
+  .mdlsel:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--ring);}
+  .mdlsel option{background:var(--surface);color:var(--fg);}
 
   /* markdown inside bubbles */
   .bub p{margin:0 0 9px;} .bub p:last-child{margin-bottom:0;}
@@ -312,7 +323,8 @@ function md(src){
 }
 
 /* ---------- state ---------- */
-var S={ conn:"connecting", agents:[], events:[], chat:{}, sess:{}, sel:null, projects:null, boards:{}, rtab:"fleet" };
+var S={ conn:"connecting", agents:[], events:[], chat:{}, sess:{}, sel:null, projects:null, boards:{}, rtab:"fleet", models:{}, _mlive:{}, _mfetch:{} };
+var MODELS=[{value:"",label:"Mặc định (tài khoản)"},{value:"opus",label:"Opus"},{value:"sonnet",label:"Sonnet"},{value:"haiku",label:"Haiku"},{value:"fable",label:"Fable"}];
 var ws=null;
 
 /* ---------- static icons ---------- */
@@ -463,6 +475,34 @@ function renderChatHead(){
   h.querySelector(".dot").className="dot "+(st==="error"?"err":st==="running"?"run":"done");
   h.querySelector(".spill span.lbl").textContent=st; h.querySelector(".spill span.mdl").textContent=se.model?" · "+se.model:"";
 }
+function buildModelSelect(p,se){
+  var list=(S.models[p.path]&&S.models[p.path].length)?S.models[p.path]:MODELS;
+  var cur=se.pinned||"";
+  var sel=el("select",{class:"mdlsel",title:"Chọn model cho session này (đổi trực tiếp, không mất lịch sử)"});
+  list.forEach(function(o){ var op=el("option",{value:o.value}); op.textContent=o.label; if(o.desc) op.title=o.desc; if(o.value===cur) op.selected=true; sel.appendChild(op); });
+  sel.addEventListener("change",function(){
+    sendWS({cmd:"chat.model",project:p.name,model:sel.value});
+    var patch={pinned:sel.value||null,modelPinned:!!sel.value}; if(sel.value) patch.model=sel.value;
+    S.sess[p.path]=Object.assign(S.sess[p.path]||{},patch);
+    renderChatHead();
+  });
+  return sel;
+}
+function loadModels(p){
+  if(S._mfetch[p.path]) return;
+  S._mfetch[p.path]=true;
+  if(S.models[p.path]===undefined) S.models[p.path]=MODELS;
+  api("/api/models?project="+encodeURIComponent(p.name)).then(function(r){
+    S._mfetch[p.path]=false;
+    if(r&&r.models&&r.models.length){
+      S.models[p.path]=[{value:"",label:"Mặc định (tài khoản)"}].concat(
+        r.models.filter(function(m){return m.value&&m.value!=="default";}).map(function(m){
+          return {value:m.value,label:m.displayName||m.value,desc:m.description||""}; }));
+      S._mlive[p.path]=true;
+      if(S.sel&&S.sel.path===p.path) renderChat();
+    }
+  }).catch(function(){ S._mfetch[p.path]=false; });
+}
 function renderChat(){
   var col=document.getElementById("chat"); clr(col); chatBody=null; working=null;
   if(!S.sel){ col.appendChild(el("div",{class:"empty",style:"margin:auto;max-width:300px"},icon("bot"),el("div",{},"Chọn một project bên trái để bắt đầu chat với Claude Code."))); return; }
@@ -484,8 +524,14 @@ function renderChat(){
   var submit=function(){ var t=ta.value.trim(); if(!t) return; sendWS({cmd:"chat.send",project:p.name,text:t}); ta.value=""; ta.style.height="auto"; };
   ta.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); submit(); } });
   ta.addEventListener("input",function(){ ta.style.height="auto"; ta.style.height=Math.min(150,ta.scrollHeight)+"px"; });
-  var foot=el("div",{class:"cfoot"},el("div",{class:"inputwrap"},ta,el("button",{class:"sendbtn",title:"send",onclick:submit},icon("send"))));
+  var sub=el("div",{class:"cfoot-sub"},
+    el("span",{class:"mlbl"},icon("bolt"),"Model"),
+    buildModelSelect(p,se),
+    el("span",{class:"grow"}),
+    el("span",{class:"mhint",text:"Enter gửi · Shift+Enter xuống dòng"}));
+  var foot=el("div",{class:"cfoot"},el("div",{class:"inputwrap"},ta,el("button",{class:"sendbtn",title:"send",onclick:submit},icon("send"))),sub);
   col.appendChild(head); col.appendChild(chatBody); col.appendChild(foot);
+  if(S.models[p.path]===undefined || (se.sdkSessionId && !S._mlive[p.path])) loadModels(p);
   updateWorking(); chatBody.scrollTop=chatBody.scrollHeight;
 }
 
