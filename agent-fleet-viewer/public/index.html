@@ -104,6 +104,7 @@
   .app[data-page="chat"] #pg-chat{display:grid;grid-template-columns:272px 1fr 384px;}
   .app[data-page="tasks"] #pg-tasks{display:flex;}
   .app[data-page="findings"] #pg-findings{display:block;overflow:auto;}
+  .app[data-page="library"] #pg-library{display:block;overflow:auto;}
   .app[data-page="settings"] #pg-settings{display:block;overflow:auto;}
   #pg-chat,#pg-tasks{height:100%;}
   #mission{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);min-width:0;}
@@ -421,6 +422,27 @@
   .sform-row2{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;} .sform-f{display:flex;flex-direction:column;gap:6px;flex:1;min-width:160px;font-size:12px;font-weight:600;color:var(--fg);}
   .sform-kv{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);} .sform .sform-kv:first-of-type{border-top:none;}
 
+  /* ===== library (system-wide skills & agents) ===== */
+  #library-page{min-height:100%;padding-bottom:28px;}
+  .libsec{padding:8px 24px 4px;}
+  .libsec-hd{display:flex;align-items:center;gap:12px;margin:16px 0 12px;}
+  .libsec-t{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--fg);}
+  .libsec-t .ic{color:var(--muted);} .libsec-t .ic svg{width:16px;height:16px;}
+  .libsec-hd .mbtn{margin-left:auto;}
+  .libcount{font-size:11px;font-weight:700;background:var(--elev);color:var(--muted);border-radius:999px;padding:1px 9px;}
+  .libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;}
+  .libcard{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--border);border-radius:12px;padding:13px 14px;background:var(--surface);box-shadow:var(--sh);}
+  .libcard-main{flex:1;min-width:0;}
+  .libcard-nm{display:flex;align-items:center;gap:8px;font-size:13.5px;}
+  .libcard-nm b{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .libkind{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border-radius:5px;padding:2px 6px;flex:none;}
+  .libkind.skill{background:var(--acc-weak);color:var(--acc);}
+  .libkind.agent{color:#8b5cf6;background:color-mix(in srgb,#8b5cf6 15%,transparent);}
+  .libcard-desc{color:var(--muted);font-size:12px;margin-top:5px;line-height:1.45;}
+  .libcard-tools{color:var(--faint);font-size:11px;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .libdel{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--faint);cursor:pointer;display:grid;place-items:center;}
+  .libdel:hover{color:var(--err);background:color-mix(in srgb,var(--err) 10%,transparent);} .libdel svg{width:15px;height:15px;}
+
   /* ===== toast ===== */
   .toast-wrap{position:fixed;right:18px;bottom:18px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
   .toast{display:flex;align-items:center;gap:9px;background:var(--surface);color:var(--fg);border:1px solid var(--border);border-radius:var(--r-sm);
@@ -478,6 +500,7 @@
       </div>
       <div class="page-view page-tasks" id="pg-tasks"><div class="col" id="mission"></div></div>
       <div class="page-view page-findings" id="pg-findings"><div id="findings-page"></div></div>
+      <div class="page-view page-library" id="pg-library"><div id="library-page"></div></div>
       <div class="page-view page-settings" id="pg-settings"><div id="settings"></div></div>
     </main>
   </div>
@@ -485,7 +508,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-5";
+var AFV_BUILD="artex-6";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -620,7 +643,16 @@ Object.assign(I18N.en,{
   "dlg.cancel":"Cancel","dlg.confirm":"Confirm",
   "proj.trash.title":"Move “{0}” to trash?","proj.trash.body":"The project folder is moved to .afv-trash and removed from the list. You can undo this right away.","proj.trash.ok":"Move to trash",
   "proj.trashed":"“{0}” moved to trash","proj.undo":"Undo","proj.restored":"“{0}” restored","proj.created":"Project “{0}” created",
-  "proj.sec":"Projects","proj.new.ph":"New project name","proj.empty":"No projects yet. Create one above."
+  "proj.sec":"Projects","proj.new.ph":"New project name","proj.empty":"No projects yet. Create one above.",
+  "nav.library":"Library",
+  "lib.sub":"System-wide skills & agents — added once, available to every project.",
+  "lib.loading":"Loading library…","lib.skills":"Skills","lib.agents":"Agents","lib.skill":"skill","lib.agent":"agent",
+  "lib.add.skill":"Add skill","lib.add.agent":"Add agent","lib.add.btn":"Add",
+  "lib.add.skill.sub":"Create a skill available to every project.","lib.add.agent.sub":"Create an expert sub-agent available to every project.",
+  "lib.empty.skills":"No skills yet. Add one — it applies to every project.","lib.empty.agents":"No agents yet. Add one — it applies to every project.",
+  "lib.remove":"Remove","lib.remove.body":"Remove “{0}” from every project?","lib.removed":"“{0}” removed","lib.added":"“{0}” added",
+  "lib.f.name":"Name","lib.f.name.ph":"e.g. sql-injection-review","lib.f.desc":"Description","lib.f.desc.ph":"One line — when to use it",
+  "lib.f.tools":"Tools","lib.f.tools.ph":"e.g. Read, Grep, Glob, Bash (optional)","lib.f.body":"Instructions","lib.f.body.ph":"Markdown body — the skill/agent instructions"
 });
 Object.assign(I18N.vi,{
   "nav.g.workspace":"Không gian","nav.g.system":"Hệ thống",
@@ -634,7 +666,16 @@ Object.assign(I18N.vi,{
   "dlg.cancel":"Hủy","dlg.confirm":"Xác nhận",
   "proj.trash.title":"Chuyển “{0}” vào thùng rác?","proj.trash.body":"Thư mục dự án sẽ được chuyển vào .afv-trash và ẩn khỏi danh sách. Bạn có thể hoàn tác ngay.","proj.trash.ok":"Chuyển vào thùng rác",
   "proj.trashed":"Đã chuyển “{0}” vào thùng rác","proj.undo":"Hoàn tác","proj.restored":"Đã khôi phục “{0}”","proj.created":"Đã tạo dự án “{0}”",
-  "proj.sec":"Dự án","proj.new.ph":"Tên dự án mới","proj.empty":"Chưa có dự án. Hãy tạo một dự án ở trên."
+  "proj.sec":"Dự án","proj.new.ph":"Tên dự án mới","proj.empty":"Chưa có dự án. Hãy tạo một dự án ở trên.",
+  "nav.library":"Thư viện",
+  "lib.sub":"Skill & agent toàn hệ thống — thêm một lần, mọi project đều dùng.",
+  "lib.loading":"Đang tải thư viện…","lib.skills":"Skills","lib.agents":"Agents","lib.skill":"skill","lib.agent":"agent",
+  "lib.add.skill":"Thêm skill","lib.add.agent":"Thêm agent","lib.add.btn":"Thêm",
+  "lib.add.skill.sub":"Tạo một skill dùng chung cho mọi project.","lib.add.agent.sub":"Tạo một sub-agent chuyên biệt dùng chung cho mọi project.",
+  "lib.empty.skills":"Chưa có skill. Thêm một cái — áp dụng cho mọi project.","lib.empty.agents":"Chưa có agent. Thêm một cái — áp dụng cho mọi project.",
+  "lib.remove":"Xóa","lib.remove.body":"Xóa “{0}” khỏi mọi project?","lib.removed":"Đã xóa “{0}”","lib.added":"Đã thêm “{0}”",
+  "lib.f.name":"Tên","lib.f.name.ph":"vd: sql-injection-review","lib.f.desc":"Mô tả","lib.f.desc.ph":"Một dòng — khi nào dùng",
+  "lib.f.tools":"Tools","lib.f.tools.ph":"vd: Read, Grep, Glob, Bash (tùy chọn)","lib.f.body":"Hướng dẫn","lib.f.body.ph":"Nội dung markdown — hướng dẫn cho skill/agent"
 });
 var LANG=(function(){ try{ return localStorage.getItem("afv-lang")||"en"; }catch(e){ return "en"; } })();
 function t(k){ var d=I18N[LANG]||I18N.en; var s=(d&&d[k]!=null)?d[k]:(I18N.en[k]!=null?I18N.en[k]:k);
@@ -684,7 +725,8 @@ var P={
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9.4a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9.4a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>',
   msg:'<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.9-.9L3 20l1-4.1A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/>',
   panel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
-  home:'<path d="M3 11.5 12 4l9 7.5M5 10v10h14V10"/>'
+  home:'<path d="M3 11.5 12 4l9 7.5M5 10v10h14V10"/>',
+  layers:'<path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/>'
 };
 function svg(name){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(P[name]||"")+'</svg>'; }
 function icon(name,cls){ var s=document.createElement("span"); s.className="ic"+(cls?" "+cls:""); s.innerHTML=svg(name); return s; }
@@ -819,6 +861,7 @@ var NAV=[
     {id:"findings",  icon:"shield",    title:"nav.findings"}
   ]},
   {group:"nav.g.system", items:[
+    {id:"library",   icon:"layers",    title:"nav.library"},
     {id:"settings",  icon:"gear",      title:"nav.settings"}
   ]}
 ];
@@ -830,6 +873,7 @@ function renderNav(){
     g.items.forEach(function(it){
       var badge=null;
       if(it.id==="findings"){ var n=totalFindings(); if(n) badge=el("span",{class:"nbadge",text:String(n)}); }
+      else if(it.id==="library"){ var lc=S.library?(((S.library.skills||[]).length)+((S.library.agents||[]).length)):0; if(lc) badge=el("span",{class:"nbadge",text:String(lc)}); }
       var item=el("div",{class:"sb-item"+(S.page===it.id?" on":""),title:t(it.title),onclick:function(){ setPage(it.id); }},
         icon(it.icon), el("span",{class:"lbl"},t(it.title)), badge);
       nav.appendChild(item);
@@ -1484,6 +1528,7 @@ function renderAll(){
     if(S.page==="tasks") renderMission();
     else if(S.page==="dashboard") renderDashboard();
     else if(S.page==="findings") renderFindingsPage();
+    else if(S.page==="library") renderLibrary();
     else if(S.page==="settings") renderSettings();
     else { renderProjects(); renderChat(); renderRight(); }  // chat page
   }catch(err){ afvShowError("renderAll/"+S.page, err); }
@@ -1540,6 +1585,61 @@ function renderFindingsPage(){
     n.body?el("div",{class:"e",text:n.body}):null)); });
   root.appendChild(list);
 }
+/* ---------- system-wide skill/agent library ---------- */
+function loadLibrary(){ return api("/api/library").then(function(d){ S.library=d||{skills:[],agents:[]}; if(typeof renderNav==="function") renderNav(); if(S.page==="library") renderLibrary(); }).catch(function(){}); }
+function libCard(kind,it){
+  return el("div",{class:"libcard"},
+    el("div",{class:"libcard-main"},
+      el("div",{class:"libcard-nm"},el("span",{class:"libkind "+kind},kind==="skill"?t("lib.skill"):t("lib.agent")),el("b",{text:it.name})),
+      it.description?el("div",{class:"libcard-desc",text:it.description}):null,
+      (kind==="agent"&&it.tools)?el("div",{class:"libcard-tools mono",text:it.tools}):null),
+    el("button",{class:"libdel",title:t("lib.remove"),onclick:function(){
+      confirmDialog({title:t("lib.remove"),body:t("lib.remove.body",it.name),confirmLabel:t("lib.remove"),cancelLabel:t("dlg.cancel"),danger:true}).then(function(ok){
+        if(!ok) return;
+        api("/api/library/"+kind+"/"+encodeURIComponent(it.id),{method:"DELETE"}).then(function(r){ if(r&&r.error) toast(r.error,"err"); else toast(t("lib.removed",it.name),"ok"); loadLibrary(); }).catch(function(){ toast("request failed","err"); });
+      });
+    }},icon("trash")));
+}
+function openLibSheet(kind){
+  var ov=el("div",{class:"sheet-ov",onclick:function(e){ if(e.target===ov) close(); }});
+  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+  var nameIn=el("input",{class:"inp",placeholder:t("lib.f.name.ph")});
+  var descIn=el("input",{class:"inp",placeholder:t("lib.f.desc.ph")});
+  var toolsIn=el("input",{class:"inp",placeholder:t("lib.f.tools.ph")});
+  var bodyIn=el("textarea",{class:"inp ta",rows:"8",placeholder:t("lib.f.body.ph")});
+  function field(lbl,node){ return el("label",{class:"sheet-f"},el("span",{class:"sheet-lbl"},lbl),node); }
+  var fields=[field(t("lib.f.name"),nameIn),field(t("lib.f.desc"),descIn)];
+  if(kind==="agent") fields.push(field(t("lib.f.tools"),toolsIn));
+  fields.push(field(t("lib.f.body"),bodyIn));
+  var create=function(){
+    var nm=nameIn.value.trim(); if(!nm){ toast(t("lib.f.name"),"err"); return; }
+    var payload={name:nm,description:descIn.value,body:bodyIn.value}; if(kind==="agent") payload.tools=toolsIn.value;
+    api("/api/library/"+kind,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); return; } toast(t("lib.added",nm),"ok"); close(); loadLibrary(); }).catch(function(){ toast("request failed","err"); });
+  };
+  var sheet=el("div",{class:"sheet"},
+    el("div",{class:"sheet-hd"},el("div",{class:"sheet-t"},kind==="skill"?t("lib.add.skill"):t("lib.add.agent")),el("button",{class:"sheet-x",onclick:close},icon("x"))),
+    el("div",{class:"sheet-sub"},kind==="skill"?t("lib.add.skill.sub"):t("lib.add.agent.sub")),
+    el("div",{class:"sheet-body"},fields),
+    el("div",{class:"sheet-ft"},el("button",{class:"mbtn ghost2",onclick:close},t("dlg.cancel")),el("button",{class:"mbtn",onclick:create},icon("plus"),t("lib.add.btn"))));
+  ov.appendChild(sheet); document.body.appendChild(ov);
+  setTimeout(function(){ try{ nameIn.focus(); }catch(e){} },30);
+}
+function renderLibrary(){
+  var root=document.getElementById("library-page"); if(!root) return; clr(root);
+  root.appendChild(el("div",{class:"pg-hd"},el("div",{class:"pg-t"},t("nav.library")),el("div",{class:"pg-sub"},t("lib.sub"))));
+  if(!S.library){ loadLibrary(); root.appendChild(el("div",{class:"empty",style:"margin-top:24px"},icon("layers"),el("div",{},t("lib.loading")))); return; }
+  var lib=S.library;
+  root.appendChild(el("div",{class:"libsec"},
+    el("div",{class:"libsec-hd"},
+      el("div",{class:"libsec-t"},icon("layers"),t("lib.skills"),el("span",{class:"libcount",text:String((lib.skills||[]).length)})),
+      el("button",{class:"mbtn",onclick:function(){ openLibSheet("skill"); }},icon("plus"),t("lib.add.skill"))),
+    (lib.skills&&lib.skills.length)?el("div",{class:"libgrid"},lib.skills.map(function(s){ return libCard("skill",s); })):el("div",{class:"empty",style:"text-align:left;padding:14px 2px"},t("lib.empty.skills"))));
+  root.appendChild(el("div",{class:"libsec"},
+    el("div",{class:"libsec-hd"},
+      el("div",{class:"libsec-t"},icon("users"),t("lib.agents"),el("span",{class:"libcount",text:String((lib.agents||[]).length)})),
+      el("button",{class:"mbtn",onclick:function(){ openLibSheet("agent"); }},icon("plus"),t("lib.add.agent"))),
+    (lib.agents&&lib.agents.length)?el("div",{class:"libgrid"},lib.agents.map(function(a){ return libCard("agent",a); })):el("div",{class:"empty",style:"text-align:left;padding:14px 2px"},t("lib.empty.agents"))));
+}
 function renderSettings(){
   var root=document.getElementById("settings"); if(!root) return; clr(root);
   root.appendChild(el("div",{class:"pg-hd"},el("div",{class:"pg-t"},t("nav.settings")),el("div",{class:"pg-sub"},"")));
@@ -1557,7 +1657,7 @@ function renderSettings(){
 }
 
 /* ---------- boot ---------- */
-renderAll(); loadProjects(); connect();
+renderAll(); loadProjects(); loadLibrary(); connect();
 setInterval(function(){ if(S.agents.length) renderRight(); },5000); // refresh "age" labels
 </script>
 </body>

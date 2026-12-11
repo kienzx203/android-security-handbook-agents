@@ -14,6 +14,7 @@ import * as projects from "./projects.js";
 import * as board from "./board.js";
 import * as engine from "./engine.js";
 import * as graph from "./graph.js";
+import * as library from "./library.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.AFV_PORT ? Number(process.env.AFV_PORT) : 4317;
@@ -41,11 +42,19 @@ app.post("/api/reset", (_req, res) => { fleet.reset(); chatLog.length = 0; res.j
 // projects
 const wrap = (fn) => async (req, res) => { try { res.json(await fn(req)); } catch (e) { res.status(400).json({ error: String(e.message || e) }); } };
 app.get("/api/projects", wrap(() => projects.list()));
-app.post("/api/projects", wrap((req) => projects.create(req.body?.name, { withClaude: !!req.body?.withClaude })));
+app.post("/api/projects", wrap((req) => { const p = projects.create(req.body?.name, { withClaude: !!req.body?.withClaude }); library.applyTo(p.path); return p; }));
 app.delete("/api/projects/:name", wrap((req) => projects.remove(req.params.name)));
-app.post("/api/projects/restore", wrap((req) => projects.restore(req.body?.trash)));
+app.post("/api/projects/restore", wrap((req) => { const p = projects.restore(req.body?.trash); library.applyTo(p.path); return p; }));
 app.get("/api/settings", wrap(() => ({ root: projects.getRoot() })));
 app.post("/api/settings", wrap((req) => ({ root: projects.setRoot(req.body?.root) })));
+
+// system-wide skill/agent library (mirrored into every project workspace)
+function syncLibraryToAll() { try { for (const p of projects.list().projects) library.applyTo(p.path); } catch {} }
+app.get("/api/library", wrap(() => ({ skills: library.listSkills(), agents: library.listAgents() })));
+app.post("/api/library/skill", wrap((req) => { const r = library.addSkill(req.body || {}); syncLibraryToAll(); return r; }));
+app.post("/api/library/agent", wrap((req) => { const r = library.addAgent(req.body || {}); syncLibraryToAll(); return r; }));
+app.delete("/api/library/skill/:id", wrap((req) => { const r = library.removeSkill(req.params.id); syncLibraryToAll(); return r; }));
+app.delete("/api/library/agent/:id", wrap((req) => { const r = library.removeAgent(req.params.id); syncLibraryToAll(); return r; }));
 
 // mission board
 app.get("/api/board", wrap((req) => board.get(projects.resolveProjectPath(req.query.project))));
@@ -128,4 +137,5 @@ wss.on("connection", (ws) => {
 
 server.listen(PORT, "127.0.0.1", () => {
   console.log(`Agent Fleet Viewer → http://127.0.0.1:${PORT}`);
+  syncLibraryToAll(); // propagate the shared library into every workspace on boot
 });
