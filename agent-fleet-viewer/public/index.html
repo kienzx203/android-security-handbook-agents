@@ -667,6 +667,10 @@
   .u-empty{padding:26px 16px;text-align:center;font-size:13px;color:var(--muted);}
   .br-grid2{display:grid;gap:16px;grid-template-columns:1fr;} @media(min-width:860px){.br-grid2{grid-template-columns:1fr 1fr;}}
   .ws-cr{border:none;background:transparent;color:var(--muted);cursor:pointer;font:inherit;font-size:13px;padding:2px 6px;border-radius:6px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .ws-cr:hover{background:var(--elev);color:var(--fg);} .ws-cr.cur{color:var(--fg);font-weight:500;}
+  .d-ic svg{width:13px;height:13px;}
+  .d-stats{display:grid;gap:12px;grid-template-columns:repeat(2,1fr);} @media(min-width:640px){.d-stats{grid-template-columns:repeat(3,1fr);}} @media(min-width:1040px){.d-stats{grid-template-columns:repeat(5,1fr);}}
+  .d-feed{display:flex;flex-direction:column;} .d-feed .it{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;} .d-feed .it:last-child{border-bottom:none;}
+  .d-wk{flex:none;border:1px solid var(--border);border-radius:5px;padding:1px 6px;font-family:ui-monospace,monospace;font-size:9px;color:var(--muted);height:fit-content;}
   .u-search{position:relative;} .u-search .ic{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--faint);pointer-events:none;} .u-search .ic svg{width:15px;height:15px;} .u-search .u-in{padding-left:32px;}
   .u-ov{position:fixed;inset:0;background:rgba(0,0,0,.12);backdrop-filter:blur(2px);z-index:60;animation:ovin .15s;}
   .u-sheet{position:fixed;top:0;right:0;height:100%;background:var(--surface);border-left:1px solid var(--border);box-shadow:-10px 0 34px rgba(0,0,0,.14);z-index:61;display:flex;flex-direction:column;width:min(640px,94vw);animation:shin .2s cubic-bezier(.2,.8,.2,1);}
@@ -706,7 +710,7 @@
       <button class="tb-search" id="tb-search" title="Search"><span class="ic" id="ic-search"></span><span class="tb-search-ph" id="tb-search-ph">Search…</span><kbd class="tb-kbd">Ctrl K</kbd></button>
       <span class="grow"></span>
       <span class="tb-conn" id="st-conn" title="connection"><span class="ic" id="ic-conn"></span></span>
-      <span class="tb-ver" id="tb-ver">Version · artex-13</span>
+      <span class="tb-ver" id="tb-ver">Version · artex-14</span>
       <button class="tb-ic" id="btn-theme" title="Theme"><span class="ic" id="ic-theme"></span></button>
       <button class="tb-ic" id="btn-reset" title="Reset"><span class="ic" id="ic-reset"></span></button>
       <span class="tb-account" id="tb-account" title="Operator"><span class="nu-av sm">OP</span></span>
@@ -734,7 +738,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-13";
+var AFV_BUILD="artex-14";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -861,7 +865,7 @@ Object.assign(I18N.en,{
   "nav.g.workspace":"Features","nav.g.system":"System",
   "nav.dashboard":"Dashboard","nav.chat":"Chat","nav.tasks":"Tasks","nav.findings":"Findings","nav.settings":"Settings",
   "theme.light":"Light","theme.dark":"Dark","theme.system":"System",
-  "dash.sub":"Overview of your agent fleet.","dash.projects":"Projects","dash.agents":"Active agents","dash.tasksc":"Tasks running","dash.findings":"Findings","dash.events":"Events",
+  "dash.title":"Overview","dash.activity":"Activity feed","dash.total":"total","dash.sub":"Global system status · Refreshes live","dash.projects":"Projects","dash.agents":"Active agents","dash.tasksc":"Active tasks","dash.findings":"Findings","dash.events":"Events",
   "dash.quick":"Quick actions","dash.open.chat":"Open Chat","dash.open.tasks":"New task","dash.recent":"Recent activity","dash.none":"No activity yet.",
   "fp.sub":"Confirmed findings across all tasks.","fp.empty":"No findings yet. Run a task to collect findings.","fp.task":"Task",
   "set.root":"Projects root","set.root.sub":"Folder scanned for projects.","set.appearance":"Appearance","set.theme":"Theme","set.language":"Language",
@@ -924,7 +928,7 @@ Object.assign(I18N.vi,{
   "nav.g.workspace":"Chức năng","nav.g.system":"Hệ thống",
   "nav.dashboard":"Tổng quan","nav.chat":"Trò chuyện","nav.tasks":"Nhiệm vụ","nav.findings":"Lỗ hổng","nav.settings":"Cài đặt",
   "theme.light":"Sáng","theme.dark":"Tối","theme.system":"Hệ thống",
-  "dash.sub":"Tổng quan đội agent của bạn.","dash.projects":"Dự án","dash.agents":"Agent đang chạy","dash.tasksc":"Nhiệm vụ đang chạy","dash.findings":"Lỗ hổng","dash.events":"Sự kiện",
+  "dash.title":"Tổng quan","dash.activity":"Dòng hoạt động","dash.total":"tổng","dash.sub":"Trạng thái hệ thống · Cập nhật trực tiếp","dash.projects":"Dự án","dash.agents":"Agent đang chạy","dash.tasksc":"Nhiệm vụ đang chạy","dash.findings":"Lỗ hổng","dash.events":"Sự kiện",
   "dash.quick":"Thao tác nhanh","dash.open.chat":"Mở Trò chuyện","dash.open.tasks":"Nhiệm vụ mới","dash.recent":"Hoạt động gần đây","dash.none":"Chưa có hoạt động.",
   "fp.sub":"Các lỗ hổng đã xác nhận qua mọi nhiệm vụ.","fp.empty":"Chưa có lỗ hổng. Chạy một nhiệm vụ để thu thập.","fp.task":"Nhiệm vụ",
   "set.root":"Thư mục gốc dự án","set.root.sub":"Thư mục được quét để tìm dự án.","set.appearance":"Giao diện","set.theme":"Chủ đề","set.language":"Ngôn ngữ",
@@ -1956,43 +1960,61 @@ function statCard(ic,label,val,onclick){
     el("span",{class:"dcard-ic"},icon(ic)),
     el("div",{},el("div",{class:"dcard-v"},String(val)),el("div",{class:"dcard-l"},label)));
 }
+function dStat(ic,label,value,subNode,onclick){
+  var card=el("div",{class:"u-card",style:"padding:14px;display:flex;flex-direction:column;gap:3px"+(onclick?";cursor:pointer":"")});
+  if(onclick) card.addEventListener("click",onclick);
+  card.appendChild(el("div",{class:"u-row d-ic",style:"gap:6px;font-size:10px;color:var(--muted)"},el("span",{class:"u-tile-ic",style:"color:var(--faint)"},icon(ic)),el("span",{text:label})));
+  card.appendChild(el("div",{class:"u-num",style:"font-size:24px;font-weight:600;line-height:1.15",text:String(value)}));
+  if(subNode) card.appendChild(subNode);
+  return card;
+}
 function renderDashboard(){
-  var root=document.getElementById("dashboard"); if(!root) return; clr(root);
-  root.appendChild(el("div",{class:"pg-hd"},el("div",{class:"pg-t"},t("nav.dashboard")),el("div",{class:"pg-sub"},t("dash.sub"))));
+  var root=document.getElementById("dashboard"); if(!root) return; clr(root); root.className="u-page";
+  root.appendChild(el("div",{class:"u-head"},el("div",{},el("div",{class:"u-h1"},t("dash.title")),el("div",{class:"u-sub",text:t("dash.sub")}))));
   var nproj=projList().length;
   var nag=S.agents.filter(function(a){return a.status!=="done";}).length;
-  var nrun=0; for(var k in S.missions){ if(S.missions[k]&&S.missions[k].state==="running") nrun++; }
-  var grid=el("div",{class:"dgrid"},
-    statCard("folder",t("dash.projects"),nproj,function(){ setPage("chat"); }),
-    statCard("users",t("dash.agents"),nag,function(){ setPage("chat"); }),
-    statCard("crosshair",t("dash.tasksc"),nrun,function(){ setPage("tasks"); }),
-    statCard("shield",t("dash.findings"),totalFindings(),function(){ setPage("findings"); }),
-    statCard("activity",t("dash.events"),S.events.length,null));
-  root.appendChild(grid);
-  root.appendChild(el("div",{class:"dsect"},el("div",{class:"dsect-t"},t("dash.quick")),
-    el("div",{class:"drow"},
-      el("button",{class:"mbtn",onclick:function(){ setPage("tasks"); setTimeout(function(){ var p=missionP(); if(p) openTaskSheet(p,S.missions[p.path]); },60); }},icon("plus"),t("dash.open.tasks")),
-      el("button",{class:"mbtn ghost2",onclick:function(){ setPage("chat"); }},icon("msg"),t("dash.open.chat")))));
-  // recent events
-  var rec=el("div",{class:"dsect"},el("div",{class:"dsect-t"},t("dash.recent")));
-  var evs=(S.events||[]).slice(-8).reverse();
-  if(!evs.length) rec.appendChild(el("div",{class:"empty",style:"text-align:left;padding:10px 2px"},t("dash.none")));
-  evs.forEach(function(e){ rec.appendChild(el("div",{class:"drec"},el("span",{class:"drec-k",text:e.kind||e.type||"event"}),el("span",{class:"drec-t",text:short(e.summary||e.text||e.agent||"",80)}))); });
-  root.appendChild(rec);
+  var ntot=S.agents.length;
+  var nrun=0,nmiss=0; for(var k in S.missions){ nmiss++; if(S.missions[k]&&S.missions[k].state==="running") nrun++; }
+  function sub(txt){ return el("div",{style:"font-size:10px;color:var(--muted)",text:txt}); }
+  root.appendChild(el("div",{class:"d-stats"},
+    dStat("crosshair",t("dash.tasksc"),nrun,sub(nmiss+" "+t("dash.total")),function(){ setPage("tasks"); }),
+    dStat("bot",t("dash.agents"),nag,sub(ntot+" "+t("dash.total")),function(){ setPage("chat"); }),
+    dStat("folder",t("dash.projects"),nproj,null,function(){ setPage("chat"); }),
+    dStat("shield",t("dash.findings"),totalFindings(),null,function(){ setPage("findings"); }),
+    dStat("activity",t("dash.events"),S.events.length,null,null)));
+  // activity feed
+  var feed=el("div",{class:"d-feed"});
+  var evs=(S.events||[]).slice(-12).reverse();
+  if(!evs.length) feed.appendChild(el("div",{class:"u-empty",style:"padding:16px 2px;text-align:left",text:t("dash.none")}));
+  evs.forEach(function(e){
+    feed.appendChild(el("div",{class:"it"},
+      el("span",{class:"d-wk",text:(e.agent||e.by||"sys").toString().slice(0,10)}),
+      el("div",{style:"flex:1;min-width:0"},
+        el("div",{style:"font-weight:500;font-size:11px",text:e.kind||e.type||"event"}),
+        el("div",{style:"font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap",text:short(e.summary||e.text||"",90)})),
+      el("span",{style:"font-size:10px;color:var(--faint);flex:none",text:e.ts?ago(e.ts):""})));
+  });
+  root.appendChild(el("div",{class:"u-card"},
+    el("div",{class:"u-card-h row"},el("div",{class:"u-sectitle"},icon("activity"),el("span",{text:t("dash.activity")})),
+      el("div",{class:"u-head-act"},
+        el("button",{class:"u-btn sm",onclick:function(){ setPage("tasks"); setTimeout(function(){ var p=missionP(); if(p) openTaskSheet(p,S.missions[p.path]); },60); }},icon("plus"),t("dash.open.tasks")),
+        el("button",{class:"u-btn out sm",onclick:function(){ setPage("chat"); }},icon("msg"),t("dash.open.chat")))),
+    el("div",{class:"u-card-c"},feed)));
 }
 function renderFindingsPage(){
-  var root=document.getElementById("findings-page"); if(!root) return; clr(root);
-  root.appendChild(el("div",{class:"pg-hd"},el("div",{class:"pg-t"},t("nav.findings")),el("div",{class:"pg-sub"},t("fp.sub"))));
+  var root=document.getElementById("findings-page"); if(!root) return; clr(root); root.className="u-page";
   var all=[]; for(var k in S.mgraphs){ var g=S.mgraphs[k]; if(!g||!g.nodes) continue;
     var pname=k.split(/[\\\/]/).pop();
     g.nodes.filter(function(x){return x.kind==="finding";}).forEach(function(f){ all.push({f:f,task:pname}); }); }
   all.sort(function(a,b){ return SEV_ORDER.indexOf(a.f.severity||"info")-SEV_ORDER.indexOf(b.f.severity||"info"); });
-  if(!all.length){ root.appendChild(el("div",{class:"empty",style:"margin-top:30px"},icon("shield"),el("div",{},t("fp.empty")))); return; }
+  root.appendChild(el("div",{class:"u-head"},
+    el("div",{class:"u-h1"},icon("shield"),el("span",{text:t("nav.findings")}),el("span",{class:"u-badge sec tiny u-num",text:String(all.length)}))));
+  if(!all.length){ root.appendChild(el("div",{class:"u-card"},el("div",{class:"u-empty",text:t("fp.empty")}))); return; }
   var cnt={}; all.forEach(function(x){ var s=(x.f.severity||"info").toLowerCase(); cnt[s]=(cnt[s]||0)+1; });
-  var sum=el("div",{class:"fsum",style:"padding:0 2px 6px"});
+  var sum=el("div",{class:"fsum",style:"padding:0 2px 2px"});
   SEV_ORDER.forEach(function(s){ if(cnt[s]) sum.appendChild(el("span",{class:"fsum-c",style:"color:"+SEV[s]},el("span",{class:"sdot",style:"background:"+SEV[s]}),cnt[s]+" "+((I18N[LANG]&&I18N[LANG]["sev."+s])||s))); });
   root.appendChild(sum);
-  var list=el("div",{class:"mlist",style:"position:static;padding:4px 2px"});
+  var list=el("div",{style:"display:flex;flex-direction:column;gap:10px"});
   all.forEach(function(x){ var n=x.f; list.appendChild(el("div",{class:"fcard"},
     el("div",{class:"t"},sevBadge(n.severity),el("span",{class:"fttl"},n.title||"(finding)"),
       el("span",{class:"fstat "+(n.resolved?"resolved":"open")},n.resolved?t("find.resolved"):t("find.open")),
