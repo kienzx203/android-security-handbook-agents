@@ -1,123 +1,142 @@
-// Project management: list / create / (soft) delete project folders under a root directory.
-// A "project" is just a directory the chat can run Claude Code in.
+// System projects: a registry the app owns, NOT a listing of folders on disk.
+// Each project is a named entity with a stable id. The app auto-creates and owns
+// a hidden working directory for it under data/workspaces/<id>/ so the chat and
+// mission engine have a cwd to run Claude Code in — the user never deals with paths.
 import fs from "node:fs";
 import path from "node:path";
-import os from "node:os";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, "..", "data");
-const SETTINGS = path.join(DATA_DIR, "settings.json");
+const WORKSPACES = path.join(DATA_DIR, "workspaces");
+const TRASH = path.join(DATA_DIR, ".trash");
+const REGISTRY = path.join(DATA_DIR, "projects.json");
 
-fs.mkdirSync(DATA_DIR, { recursive: true });
-
-function loadSettings() {
-  try { return JSON.parse(fs.readFileSync(SETTINGS, "utf8")); } catch { return {}; }
+function ensureDirs() {
+  fs.mkdirSync(WORKSPACES, { recursive: true });
+  fs.mkdirSync(TRASH, { recursive: true });
 }
-function saveSettings(s) { fs.writeFileSync(SETTINGS, JSON.stringify(s, null, 2) + "\n"); }
+ensureDirs();
 
-export function getRoot() {
-  const s = loadSettings();
-  return s.root || process.env.AFV_PROJECTS_ROOT || os.homedir();
+function loadRegistry() {
+  try { const r = JSON.parse(fs.readFileSync(REGISTRY, "utf8")); return { projects: Array.isArray(r.projects) ? r.projects : [] }; }
+  catch { return { projects: [] }; }
 }
-export function setRoot(dir) {
-  const abs = path.resolve(dir);
-  if (!fs.existsSync(abs) || !fs.statSync(abs).isDirectory()) throw new Error("Not a directory: " + abs);
-  const s = loadSettings(); s.root = abs; saveSettings(s);
-  return abs;
-}
+function saveRegistry(r) { fs.writeFileSync(REGISTRY, JSON.stringify({ projects: r.projects || [] }, null, 2) + "\n"); }
 
-// reject names that escape the root
-function safeName(name) {
+function genId() { return "p_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7); }
+
+function cleanName(name) {
   if (!name || typeof name !== "string") throw new Error("name required");
-  if (name.includes("/") || name.includes("\\") || name.includes("..") || path.isAbsolute(name))
-    throw new Error("invalid project name");
-  return name.trim();
+  const n = name.trim();
+  if (!n) throw new Error("name required");
+  if (n.length > 80) throw new Error("name too long");
+  if (n.includes("/") || n.includes("\\")) throw new Error("name cannot contain slashes");
+  return n;
 }
-function inRoot(p) {
-  const root = getRoot();
-  const abs = path.resolve(p);
-  const rel = path.relative(root, abs);
-  if (rel.startsWith("..") || path.isAbsolute(rel)) throw new Error("outside projects root");
-  return abs;
+
+// rename with copy+rm fallback for DrvFs (/mnt/c) locked-handle / cross-device cases
+function moveDir(src, dest) {
+  try { fs.renameSync(src, dest); }
+  catch (e) {
+    if (e && (e.code === "EXDEV" || e.code === "EPERM" || e.code === "EBUSY" || e.code === "ENOTEMPTY")) {
+      fs.cpSync(src, dest, { recursive: true });
+      fs.rmSync(src, { recursive: true, force: true });
+    } else throw e;
+  }
 }
+
+function wsPath(id) { return path.join(WORKSPACES, id); }
+
+function stat(entry) {
+  const p = wsPath(entry.id);
+  let mtime = entry.createdAt || 0, hasClaude = false, skills = 0, agents = 0;
+  try { mtime = fs.statSync(p).mtimeMs; } catch {}
+  try { hasClaude = fs.existsSync(path.join(p, ".claude")); } catch {}
+  if (hasClaude) {
+    try { skills = fs.readdirSync(path.join(p, ".claude", "skills")).length; } catch {}
+    try { agents = fs.readdirSync(path.join(p, ".claude", "agents")).filter((f) => f.endsWith(".md")).length; } catch {}
+  }
+  return { id: entry.id, name: entry.name, path: p, mtime, createdAt: entry.createdAt || 0, hasClaude, skills, agents };
+}
+
+// Kept for /api/settings display only — this is the app-managed workspaces base,
+// no longer a user-editable "projects root".
+export function getRoot() { return WORKSPACES; }
+export function setRoot() { return WORKSPACES; }
 
 export function list() {
-  const root = getRoot();
-  let entries = [];
-  try { entries = fs.readdirSync(root, { withFileTypes: true }); } catch { return { root, projects: [] }; }
-  const projects = entries
-    .filter((e) => e.isDirectory() && !e.name.startsWith(".") && e.name !== "node_modules")
-    .map((e) => {
-      const p = path.join(root, e.name);
-      let mtime = 0, hasClaude = false, skills = 0, agents = 0;
-      try { mtime = fs.statSync(p).mtimeMs; } catch {}
-      try { hasClaude = fs.existsSync(path.join(p, ".claude")); } catch {}
-      if (hasClaude) {
-        try { skills = fs.readdirSync(path.join(p, ".claude", "skills")).length; } catch {}
-        try { agents = fs.readdirSync(path.join(p, ".claude", "agents")).filter(f=>f.endsWith(".md")).length; } catch {}
-      }
-      return { name: e.name, path: p, mtime, hasClaude, skills, agents };
-    })
-    .sort((a, b) => b.mtime - a.mtime);
-  return { root, projects };
+  ensureDirs();
+  const reg = loadRegistry();
+  const projects = reg.projects.map(stat).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  return { root: WORKSPACES, projects };
 }
 
-export function create(name, { withClaude = false } = {}) {
-  const n = safeName(name);
-  const dir = inRoot(path.join(getRoot(), n));
-  if (fs.existsSync(dir)) throw new Error("already exists");
-  fs.mkdirSync(dir, { recursive: true });
+export function create(name, { withClaude = true } = {}) {
+  const n = cleanName(name);
+  const reg = loadRegistry();
+  if (reg.projects.some((p) => p.name.toLowerCase() === n.toLowerCase())) throw new Error("a project with that name already exists");
+  ensureDirs();
+  const id = genId();
+  const dir = wsPath(id);
   if (withClaude) {
     fs.mkdirSync(path.join(dir, ".claude", "skills"), { recursive: true });
     fs.mkdirSync(path.join(dir, ".claude", "agents"), { recursive: true });
+  } else {
+    fs.mkdirSync(dir, { recursive: true });
   }
-  return { name: n, path: dir };
+  const entry = { id, name: n, createdAt: Date.now() };
+  reg.projects.push(entry);
+  saveRegistry(reg);
+  return { id, name: n, path: dir };
 }
 
-// Soft delete: move to <root>/.afv-trash/<name>-<ts> instead of destroying data.
-export function remove(name) {
-  const n = safeName(name);
-  const dir = inRoot(path.join(getRoot(), n));
-  if (!fs.existsSync(dir)) throw new Error("not found");
-  const trash = path.join(getRoot(), ".afv-trash");
-  fs.mkdirSync(trash, { recursive: true });
-  const dest = path.join(trash, `${n}-${Date.now()}`);
-  try {
-    fs.renameSync(dir, dest);
-  } catch (e) {
-    // Cross-device or a locked handle on DrvFs (/mnt/c): fall back to copy+rm.
-    if (e && (e.code === "EXDEV" || e.code === "EPERM" || e.code === "EBUSY")) {
-      fs.cpSync(dir, dest, { recursive: true });
-      fs.rmSync(dir, { recursive: true, force: true });
-    } else throw e;
-  }
-  return { trashed: dest, name: n };
+// Soft delete: unregister + move the workspace to data/.trash/<id>-<ts> (with
+// a meta file so it can be restored). Accepts a project name or id.
+export function remove(ref) {
+  const reg = loadRegistry();
+  const i = reg.projects.findIndex((p) => p.name === ref || p.id === ref);
+  if (i < 0) throw new Error("not found");
+  const entry = reg.projects[i];
+  ensureDirs();
+  const dest = path.join(TRASH, `${entry.id}-${Date.now()}`);
+  const src = wsPath(entry.id);
+  if (fs.existsSync(src)) moveDir(src, dest);
+  else fs.mkdirSync(dest, { recursive: true });
+  try { fs.writeFileSync(path.join(dest, ".afv-meta.json"), JSON.stringify(entry) + "\n"); } catch {}
+  reg.projects.splice(i, 1);
+  saveRegistry(reg);
+  return { trashed: dest, id: entry.id, name: entry.name };
 }
 
-// Restore a soft-deleted project folder back under the root (Undo).
+// Restore a soft-deleted project (Undo): move its workspace back + re-register.
 export function restore(trashPath) {
   if (!trashPath || typeof trashPath !== "string") throw new Error("trash path required");
-  const trashRoot = path.resolve(path.join(getRoot(), ".afv-trash"));
   const abs = path.resolve(trashPath);
-  const rel = path.relative(trashRoot, abs);
+  const rel = path.relative(path.resolve(TRASH), abs);
   if (rel.startsWith("..") || path.isAbsolute(rel)) throw new Error("not a trashed project");
   if (!fs.existsSync(abs)) throw new Error("trashed item no longer exists");
-  // strip the -<timestamp> suffix we appended on delete
-  const base = path.basename(abs).replace(/-\d{10,}$/, "");
-  let name = base, dest = inRoot(path.join(getRoot(), name));
-  if (fs.existsSync(dest)) { name = `${base}-restored-${Date.now()}`; dest = inRoot(path.join(getRoot(), name)); }
-  try {
-    fs.renameSync(abs, dest);
-  } catch (e) {
-    if (e && (e.code === "EXDEV" || e.code === "EPERM" || e.code === "EBUSY")) {
-      fs.cpSync(abs, dest, { recursive: true });
-      fs.rmSync(abs, { recursive: true, force: true });
-    } else throw e;
-  }
-  return { name, path: dest };
+  let entry;
+  try { entry = JSON.parse(fs.readFileSync(path.join(abs, ".afv-meta.json"), "utf8")); }
+  catch { throw new Error("trash metadata missing"); }
+  const reg = loadRegistry();
+  let name = entry.name;
+  if (reg.projects.some((p) => p.name.toLowerCase() === name.toLowerCase())) name = name + " (restored)";
+  const dir = wsPath(entry.id);
+  ensureDirs();
+  moveDir(abs, dir);
+  try { fs.rmSync(path.join(dir, ".afv-meta.json"), { force: true }); } catch {}
+  reg.projects.push({ id: entry.id, name, createdAt: entry.createdAt || Date.now() });
+  saveRegistry(reg);
+  return { id: entry.id, name, path: dir };
 }
 
-export function resolveProjectPath(name) {
-  return inRoot(path.join(getRoot(), safeName(name)));
+// Resolve a project (by name or id, as sent from the UI) to its workspace path.
+export function resolveProjectPath(ref) {
+  const reg = loadRegistry();
+  const e = reg.projects.find((p) => p.name === ref || p.id === ref);
+  if (!e) throw new Error("unknown project: " + ref);
+  const dir = wsPath(e.id);
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
 }

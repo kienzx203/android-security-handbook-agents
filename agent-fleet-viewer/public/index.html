@@ -485,7 +485,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-4";
+var AFV_BUILD="artex-5";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -619,7 +619,8 @@ Object.assign(I18N.en,{
   "set.about":"About","set.build":"Build","set.save":"Save","set.engine":"Claude executable",
   "dlg.cancel":"Cancel","dlg.confirm":"Confirm",
   "proj.trash.title":"Move “{0}” to trash?","proj.trash.body":"The project folder is moved to .afv-trash and removed from the list. You can undo this right away.","proj.trash.ok":"Move to trash",
-  "proj.trashed":"“{0}” moved to trash","proj.undo":"Undo","proj.restored":"“{0}” restored","proj.created":"Project “{0}” created"
+  "proj.trashed":"“{0}” moved to trash","proj.undo":"Undo","proj.restored":"“{0}” restored","proj.created":"Project “{0}” created",
+  "proj.sec":"Projects","proj.new.ph":"New project name","proj.empty":"No projects yet. Create one above."
 });
 Object.assign(I18N.vi,{
   "nav.g.workspace":"Không gian","nav.g.system":"Hệ thống",
@@ -632,7 +633,8 @@ Object.assign(I18N.vi,{
   "set.about":"Giới thiệu","set.build":"Phiên bản","set.save":"Lưu","set.engine":"Claude executable",
   "dlg.cancel":"Hủy","dlg.confirm":"Xác nhận",
   "proj.trash.title":"Chuyển “{0}” vào thùng rác?","proj.trash.body":"Thư mục dự án sẽ được chuyển vào .afv-trash và ẩn khỏi danh sách. Bạn có thể hoàn tác ngay.","proj.trash.ok":"Chuyển vào thùng rác",
-  "proj.trashed":"Đã chuyển “{0}” vào thùng rác","proj.undo":"Hoàn tác","proj.restored":"Đã khôi phục “{0}”","proj.created":"Đã tạo dự án “{0}”"
+  "proj.trashed":"Đã chuyển “{0}” vào thùng rác","proj.undo":"Hoàn tác","proj.restored":"Đã khôi phục “{0}”","proj.created":"Đã tạo dự án “{0}”",
+  "proj.sec":"Dự án","proj.new.ph":"Tên dự án mới","proj.empty":"Chưa có dự án. Hãy tạo một dự án ở trên."
 });
 var LANG=(function(){ try{ return localStorage.getItem("afv-lang")||"en"; }catch(e){ return "en"; } })();
 function t(k){ var d=I18N[LANG]||I18N.en; var s=(d&&d[k]!=null)?d[k]:(I18N.en[k]!=null?I18N.en[k]:k);
@@ -907,26 +909,21 @@ function api(u,o){ return fetch(u,o).then(function(r){return r.json();}); }
 function loadProjects(){ return api("/api/projects").then(function(d){ S.projects=d; renderProjects(); if(S.page==="tasks") renderMission(); }); }
 function renderProjects(){
   var root=document.getElementById("projects"); clr(root);
-  var d=S.projects||{root:"",projects:[]};
-  root.appendChild(el("div",{class:"sec"},icon("folder"),"Projects"));
-  root.appendChild(el("div",{class:"rootbar"},icon("link"),el("span",{class:"p mono",text:d.root||"—"})));
-  var rootIn=el("input",{placeholder:"change root path…",value:d.root||""});
-  root.appendChild(el("div",{class:"newp"},rootIn,el("button",{class:"iconbtn",title:"set root",onclick:function(){
-    api("/api/settings",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({root:rootIn.value})}).then(function(r){ if(r&&r.error) toast(r.error,"err"); else toast(t("set.save")+" ✓","ok"); loadProjects(); }).catch(function(){ toast("request failed","err"); });
-  }},icon("arrow"))));
-  var nameIn=el("input",{placeholder:"new project name"});
+  var d=S.projects||{projects:[]};
+  root.appendChild(el("div",{class:"sec"},icon("folder"),t("proj.sec")));
+  var nameIn=el("input",{placeholder:t("proj.new.ph")});
   var create=function(){ var nm=nameIn.value.trim(); if(!nm) return;
     api("/api/projects",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:nm,withClaude:true})}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); return; } nameIn.value=""; toast(t("proj.created",nm),"ok"); loadProjects(); }).catch(function(){ toast("request failed","err"); }); };
   nameIn.addEventListener("keydown",function(e){ if(e.key==="Enter") create(); });
   root.appendChild(el("div",{class:"newp"},nameIn,el("button",{class:"iconbtn grad",title:"create project",onclick:create},icon("plus"))));
   var list=el("div",{class:"plist"});
-  if(!d.projects||!d.projects.length){ list.appendChild(el("div",{class:"empty"},icon("folder"),el("div",{},"No projects in root."))); }
+  if(!d.projects||!d.projects.length){ list.appendChild(el("div",{class:"empty"},icon("folder"),el("div",{},t("proj.empty")))); }
   (d.projects||[]).forEach(function(p){
     var trash=el("span",{class:"trash",title:t("proj.trash.ok")},icon("trash"));
     trash.addEventListener("click",function(e){ e.stopPropagation();
       confirmDialog({title:t("proj.trash.title",p.name),body:t("proj.trash.body"),confirmLabel:t("proj.trash.ok"),cancelLabel:t("dlg.cancel"),danger:true}).then(function(ok){
         if(!ok) return;
-        api("/api/projects/"+encodeURIComponent(p.name),{method:"DELETE"}).then(function(r){
+        api("/api/projects/"+encodeURIComponent(p.id||p.name),{method:"DELETE"}).then(function(r){
           if(r&&r.error){ toast(r.error,"err"); return; }
           if(S.sel&&S.sel.path===p.path){ S.sel=null; renderChat(); renderRight(); }
           var trashed=r&&r.trashed;
@@ -1546,15 +1543,6 @@ function renderFindingsPage(){
 function renderSettings(){
   var root=document.getElementById("settings"); if(!root) return; clr(root);
   root.appendChild(el("div",{class:"pg-hd"},el("div",{class:"pg-t"},t("nav.settings")),el("div",{class:"pg-sub"},"")));
-  var d=S.projects||{root:""};
-  // Projects root
-  var rootIn=el("input",{class:"inp",value:d.root||"",placeholder:"/path/to/projects"});
-  var sect=el("div",{class:"sform"},
-    el("div",{class:"sform-t"},t("set.root")),el("div",{class:"sform-s"},t("set.root.sub")),
-    el("div",{class:"sform-row"},rootIn,el("button",{class:"mbtn",onclick:function(){
-      api("/api/settings",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({root:rootIn.value})}).then(function(r){ if(r&&r.error) toast(r.error,"err"); else toast(t("set.save")+" ✓","ok"); loadProjects(); });
-    }},t("set.save"))));
-  root.appendChild(sect);
   // Appearance
   var themeSel=el("select",{class:"inp"}); [["light","theme.light"],["dark","theme.dark"],["system","theme.system"]].forEach(function(m){ var o=el("option",{value:m[0]}); o.textContent=t(m[1]); if(THEME===m[0])o.selected=true; themeSel.appendChild(o); });
   themeSel.addEventListener("change",function(){ applyTheme(themeSel.value); });
