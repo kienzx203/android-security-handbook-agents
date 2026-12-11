@@ -5,37 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Agent Fleet Console</title>
 <style>
-  /* ===== ARTEX-style design system (shadcn neutral) · light default + dark ===== */
+  /* ===== ARTEX design system — exact shadcn "neutral" OKLCH tokens + Geist ===== */
+  @font-face{font-family:"Geist";src:url("/fonts/geist-sans.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;}
+  @font-face{font-family:"Geist Mono";src:url("/fonts/geist-mono.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;}
   :root{
-    --bg:#ffffff; --bg2:#fafafa; --surface:#ffffff; --surface2:#f5f5f6; --elev:#f1f1f3;
-    --border:#e7e7ea; --border2:#d6d6db;
-    --fg:#0a0a0a; --muted:#6c6c76; --faint:#9a9aa3;
-    --primary:#18181b; --primary-fg:#fafafa;
-    --acc:#4f46e5; --acc2:#4338ca; --cyan:#4f46e5;
-    --acc-weak:rgba(79,70,229,.10); --ring:rgba(79,70,229,.28);
-    --run:#16a34a; --done:#a1a1aa; --err:#dc2626; --warn:#d97706;
-    --sh:0 1px 2px rgba(16,16,28,.05); --sh-lg:0 6px 22px rgba(16,16,28,.09);
-    --r:14px; --r-sm:10px; --r-xs:7px;
-    --scroll:#d6d6da; --scroll-h:#b4b4bb;
+    --bg:oklch(1 0 0); --bg2:oklch(0.985 0 0); --surface:oklch(1 0 0); --surface2:oklch(0.97 0 0); --elev:oklch(0.97 0 0);
+    --border:oklch(0.922 0 0); --border2:oklch(0.87 0 0);
+    --fg:oklch(0.145 0 0); --muted:oklch(0.556 0 0); --faint:oklch(0.708 0 0);
+    --primary:oklch(0.205 0 0); --primary-fg:oklch(0.985 0 0);
+    --acc:oklch(0.205 0 0); --acc2:oklch(0.37 0 0); --cyan:oklch(0.205 0 0);
+    --acc-weak:oklch(0.205 0 0 / 0.07); --ring:oklch(0.708 0 0);
+    --run:oklch(0.62 0.17 149); --done:oklch(0.556 0 0); --err:oklch(0.577 0.245 27.325); --warn:oklch(0.72 0.15 70);
+    --sh:0 1px 2px 0 oklch(0 0 0 / 0.05); --sh-lg:0 8px 24px -6px oklch(0 0 0 / 0.12);
+    --r:10px; --r-sm:8px; --r-xs:6px;
+    --scroll:oklch(0.86 0 0); --scroll-h:oklch(0.72 0 0);
   }
   html[data-theme="dark"]{
-    --bg:#0a0a0a; --bg2:#0d0d0d; --surface:#161616; --surface2:#121212; --elev:#1e1e20;
-    --border:#272729; --border2:#38383c;
-    --fg:#fafafa; --muted:#a1a1aa; --faint:#6b6b74;
-    --primary:#fafafa; --primary-fg:#18181b;
-    --acc:#818cf8; --acc2:#a5b4fc; --cyan:#818cf8;
-    --acc-weak:rgba(129,140,248,.15); --ring:rgba(129,140,248,.30);
-    --run:#4ade80; --done:#6b6b74; --err:#f87171; --warn:#fbbf24;
-    --sh:0 1px 2px rgba(0,0,0,.35); --sh-lg:0 10px 30px rgba(0,0,0,.5);
-    --scroll:#2d2d2f; --scroll-h:#3e3e42;
+    --bg:oklch(0.145 0 0); --bg2:oklch(0.205 0 0); --surface:oklch(0.205 0 0); --surface2:oklch(0.269 0 0); --elev:oklch(0.269 0 0);
+    --border:oklch(1 0 0 / 0.10); --border2:oklch(1 0 0 / 0.16);
+    --fg:oklch(0.985 0 0); --muted:oklch(0.708 0 0); --faint:oklch(0.556 0 0);
+    --primary:oklch(0.922 0 0); --primary-fg:oklch(0.205 0 0);
+    --acc:oklch(0.922 0 0); --acc2:oklch(0.985 0 0); --cyan:oklch(0.922 0 0);
+    --acc-weak:oklch(1 0 0 / 0.10); --ring:oklch(0.556 0 0);
+    --run:oklch(0.70 0.16 150); --done:oklch(0.708 0 0); --err:oklch(0.704 0.191 22.216); --warn:oklch(0.80 0.14 72);
+    --sh:0 1px 2px 0 oklch(0 0 0 / 0.35); --sh-lg:0 10px 34px -6px oklch(0 0 0 / 0.55);
+    --scroll:oklch(0.32 0 0); --scroll-h:oklch(0.44 0 0);
   }
   *{box-sizing:border-box;}
   html,body{height:100%;}
   body{margin:0;background:var(--bg);color:var(--fg);
-    font:13.5px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:-0.006em;
-    transition:background .2s ease,color .2s ease;}
-  .mono{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;letter-spacing:0;}
+    font:13px/1.55 "Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-feature-settings:"cv01","ss01";
+    -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;letter-spacing:-0.011em;
+    transition:background .18s ease,color .18s ease;}
+  .mono{font-family:"Geist Mono",ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;letter-spacing:0;font-feature-settings:"ss01";}
+  ::selection{background:oklch(0.205 0 0 / 0.14);} html[data-theme="dark"] ::selection{background:oklch(1 0 0 / 0.18);}
+  :focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:var(--r-xs);}
+  button,select,input,textarea{font-family:inherit;}
   ::-webkit-scrollbar{width:10px;height:10px;}
   ::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:8px;border:2px solid transparent;background-clip:padding-box;}
   ::-webkit-scrollbar-thumb:hover{background:var(--scroll-h);background-clip:padding-box;}
@@ -75,7 +81,7 @@
   .sb-group:first-child{margin-top:2px;}
   .sb-item{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:9px;color:var(--muted);cursor:pointer;font-size:13px;font-weight:500;margin-bottom:2px;border:1px solid transparent;white-space:nowrap;transition:.12s ease;}
   .sb-item:hover{background:var(--elev);color:var(--fg);}
-  .sb-item.on{background:var(--surface);color:var(--fg);box-shadow:var(--sh);border-color:var(--border);}
+  .sb-item.on{background:var(--elev);color:var(--fg);font-weight:600;}
   .sb-item .ic{flex:none;color:currentColor;} .sb-item .ic svg{width:17px;height:17px;}
   .sb-item .lbl{flex:1;overflow:hidden;text-overflow:ellipsis;}
   .sb-item .nbadge{font-size:10px;font-weight:700;background:var(--acc-weak);color:var(--acc);border-radius:999px;padding:1px 7px;}
@@ -414,6 +420,15 @@
   .sform-row{display:flex;gap:10px;} .sform-row .inp{flex:1;}
   .sform-row2{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;} .sform-f{display:flex;flex-direction:column;gap:6px;flex:1;min-width:160px;font-size:12px;font-weight:600;color:var(--fg);}
   .sform-kv{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);} .sform .sform-kv:first-of-type{border-top:none;}
+
+  /* ===== toast ===== */
+  .toast-wrap{position:fixed;right:18px;bottom:18px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
+  .toast{display:flex;align-items:center;gap:9px;background:var(--surface);color:var(--fg);border:1px solid var(--border);border-radius:var(--r-sm);
+    box-shadow:var(--sh-lg);padding:10px 13px;font-size:12.5px;max-width:360px;pointer-events:auto;animation:toastin .22s cubic-bezier(.2,.8,.2,1);}
+  .toast .ic{flex:none;color:var(--muted);} .toast .ic svg{width:15px;height:15px;}
+  .toast.ok .ic{color:var(--run);} .toast.err .ic{color:var(--err);}
+  .toast.out{opacity:0;transform:translateY(6px);transition:opacity .24s ease,transform .24s ease;}
+  @keyframes toastin{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
 </style>
 </head>
 <body>
@@ -457,7 +472,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-2";
+var AFV_BUILD="artex-3";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -671,6 +686,16 @@ function el(tag, attrs){
 function short(v,n){ n=n||70; if(v==null) return ""; var s=typeof v==="string"?v:JSON.stringify(v); return s.length>n?s.slice(0,n)+"…":s; }
 function ago(t){ if(!t) return ""; var s=Math.max(0,(Date.now()-t)/1000); return s<60?(s|0)+"s":s<3600?((s/60)|0)+"m":((s/3600)|0)+"h"; }
 function clr(n){ while(n.firstChild) n.removeChild(n.firstChild); }
+var _toastWrap=null;
+function toast(msg,kind){
+  try{
+    if(!_toastWrap){ _toastWrap=el("div",{class:"toast-wrap"}); document.body.appendChild(_toastWrap); }
+    var ic=kind==="err"?"x":(kind==="ok"?"check":"info");
+    var tn=el("div",{class:"toast"+(kind?" "+kind:"")},icon(ic),el("span",{text:String(msg)}));
+    _toastWrap.appendChild(tn);
+    setTimeout(function(){ tn.classList.add("out"); setTimeout(function(){ if(tn.parentNode&&tn.remove) tn.remove(); },260); },3400);
+  }catch(e){}
+}
 var AGENT_TOOLS={Agent:1,Task:1};
 
 /* ---------- tiny safe markdown ---------- */
@@ -1470,7 +1495,7 @@ function renderSettings(){
   var sect=el("div",{class:"sform"},
     el("div",{class:"sform-t"},t("set.root")),el("div",{class:"sform-s"},t("set.root.sub")),
     el("div",{class:"sform-row"},rootIn,el("button",{class:"mbtn",onclick:function(){
-      api("/api/settings",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({root:rootIn.value})}).then(function(r){ if(r.error) alert(r.error); loadProjects(); });
+      api("/api/settings",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({root:rootIn.value})}).then(function(r){ if(r&&r.error) toast(r.error,"err"); else toast(t("set.save")+" ✓","ok"); loadProjects(); });
     }},t("set.save"))));
   root.appendChild(sect);
   // Appearance

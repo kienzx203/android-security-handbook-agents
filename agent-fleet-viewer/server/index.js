@@ -72,7 +72,10 @@ app.post("/api/chat/effort", wrap((req) => chat.setEffort(projects.resolveProjec
 app.use(express.static(path.join(__dirname, "..", "public"), {
   etag: false,
   lastModified: false,
-  setHeaders: (res) => res.setHeader("Cache-Control", "no-store, must-revalidate"),
+  setHeaders: (res, filePath) => {
+    if (/\.(woff2?|ttf|otf)$/i.test(filePath)) res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    else res.setHeader("Cache-Control", "no-store, must-revalidate");
+  },
 }));
 
 // ---------- WS ----------
