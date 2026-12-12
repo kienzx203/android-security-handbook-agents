@@ -91,7 +91,7 @@
   .sb-brand:hover{background:var(--elev);}
   .sb-logo{width:30px;height:30px;flex:none;display:grid;place-items:center;}
   .sb-logo svg{width:30px;height:30px;}
-  .sb-name{font-weight:600;font-size:14px;letter-spacing:-0.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sb-name{font-weight:700;font-size:16px;letter-spacing:0.02em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .sb-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 8px;}
   .sb-group{height:30px;display:flex;align-items:center;font-size:12px;letter-spacing:0;color:var(--faint);font-weight:500;margin:10px 2px 2px;padding:0 8px;white-space:nowrap;}
   .sb-group:first-child{margin-top:2px;}
@@ -110,7 +110,6 @@
   .llm-limit .lll-h{display:flex;justify-content:space-between;font-size:10px;color:var(--faint);}
   .llm-limit .lll-bar{height:5px;border-radius:999px;background:var(--elev);overflow:hidden;}
   .llm-limit .lll-fill{height:100%;border-radius:999px;background:var(--primary);}
-  .sb-lang{width:100%;border:1px solid var(--border);background:var(--surface);color:var(--fg);border-radius:8px;height:32px;padding:0 9px;font:inherit;font-size:12px;cursor:pointer;}
   .nav-user{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:9px;cursor:default;}
   .nav-user:hover{background:var(--elev);}
   .nu-av{width:30px;height:30px;border-radius:8px;flex:none;display:grid;place-items:center;background:var(--elev);border:1px solid var(--border);color:var(--muted);font-size:11px;font-weight:600;filter:grayscale(1);}
@@ -896,13 +895,12 @@
     <div class="sb-head">
       <a class="sb-brand" id="sb-brand" href="#" onclick="return false">
         <span class="sb-logo" id="sb-logo"></span>
-        <span class="sb-name">ARE Android Reversing</span>
+        <span class="sb-name">ARE</span>
       </a>
     </div>
     <nav class="sb-nav" id="sb-nav"></nav>
     <div class="sb-foot">
       <div class="llm-limit" id="llm-limit"></div>
-      <select class="sb-lang" id="sb-lang"><option value="en">English</option><option value="vi">Tiếng Việt</option></select>
       <div class="nav-user" id="nav-user">
         <span class="nu-av">OP</span>
         <span class="nu-meta"><span class="nu-name">Operator</span><span class="nu-sub">Claude Code</span></span>
@@ -942,7 +940,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-58";
+var AFV_BUILD="artex-59";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -1250,7 +1248,7 @@ Object.assign(I18N.vi,{
   "conv.cc":"Claude Code","conv.selmulti":"Chọn nhiều","conv.selected":"Đã chọn {0}","conv.done":"Xong","conv.bulk.title":"Xóa {0} hội thoại đã chọn?","conv.del.body2":"Không thể hoàn tác.","conv.loadmore":"Tải thêm",
   "conv.tok.t":"Token input / cache / output","conv.tok.in":"Input","conv.tok.cache":"· Cache","conv.tok.out":"· Output","conv.attach":"Tải file lên","conv.attach.rm":"Bỏ","conv.att.fail":"Tải lên lỗi: "
 });
-var LANG=(function(){ try{ return localStorage.getItem("afv-lang")||"en"; }catch(e){ return "en"; } })();
+var LANG="en"; /* English only */
 function t(k){ var d=I18N[LANG]||I18N.en; var s=(d&&d[k]!=null)?d[k]:(I18N.en[k]!=null?I18N.en[k]:k);
   for(var i=1;i<arguments.length;i++) s=s.split("{"+(i-1)+"}").join(arguments[i]); return s; }
 function applyLangStatic(){
@@ -1258,12 +1256,10 @@ function applyLangStatic(){
   set("t-agents","hdr.agents"); set("t-events","hdr.events");
   var bt=document.getElementById("btn-theme"); if(bt) bt.title=t("hdr.theme");
   var tl=document.getElementById("theme-lbl"); if(tl&&typeof THEME!=="undefined") tl.textContent=t("theme."+THEME);
-  var sl=document.getElementById("sb-lang"); if(sl) sl.value=LANG;
   var rb=document.getElementById("btn-reset"); if(rb) rb.title=t("hdr.reset");
   if(typeof renderNav==="function") renderNav();
   if(typeof renderLlmLimit==="function") renderLlmLimit();
 }
-function setLang(l){ LANG=(l==="vi"?"vi":"en"); try{localStorage.setItem("afv-lang",LANG);}catch(e){} applyLangStatic(); renderAll(); }
 
 /* ---------- icons (inline SVG, no deps) ---------- */
 var P={
@@ -1425,7 +1421,7 @@ function optDesc(o){ return o.dk?t(o.dk):(o.desc||""); }
 var ws=null;
 
 /* ---------- static icons ---------- */
-document.getElementById("sb-logo").innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect x="5" y="5" width="54" height="54" rx="15" fill="#171717"/><path d="M17 22h30M17 32h30M17 42h30M22 17v30M32 17v30M42 17v30" stroke="#fff" stroke-width="3"/><circle cx="32" cy="32" r="9" fill="#171717" stroke="#60a5fa" stroke-width="3"/></svg>';
+document.getElementById("sb-logo").innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="16" fill="var(--primary)"/><text x="32" y="32" text-anchor="middle" dominant-baseline="central" font-family="Geist,system-ui,-apple-system,sans-serif" font-size="36" font-weight="800" fill="var(--primary-fg)">A</text></svg>';
 (function(){ var set=function(id,name){ var e=document.getElementById(id); if(e) e.innerHTML=svg(name); };
   set("ic-reset","refresh"); set("ic-trig","panel"); set("ic-search","search"); set("ic-more","ellipsis");
 })();
@@ -1493,7 +1489,7 @@ function renderNav(){
 function setPage(id){
   S.page=id; try{ localStorage.setItem("afv-page",id); }catch(e){}
   document.getElementById("app").dataset.page=id;
-  try{ document.title=navTitle(id)+" · ARE Android Reversing"; }catch(e){}
+  try{ document.title=navTitle(id)+" · ARE"; }catch(e){}
   renderNav(); renderAll();
 }
 /* sidebar collapse + topbar trigger */
@@ -1502,14 +1498,12 @@ function toggleSidebar(){ var a=document.getElementById("app"); a.dataset.collap
 document.getElementById("sb-trig").addEventListener("click",toggleSidebar);
 (function(){ try{ if(localStorage.getItem("afv-collapsed")==="1") document.getElementById("app").dataset.collapsed="1"; }catch(e){} })();
 
-/* ---------- language (ARTEX: native-name select) ---------- */
-(function(){ var sel=document.getElementById("sb-lang"); if(sel){ sel.value=LANG; sel.addEventListener("change",function(){ setLang(sel.value); }); } })();
 
 /* init shell */
 /* coerce a stored/unknown page (e.g. a removed one like "brains") to a valid nav id */
 (function(){ var ok=false; for(var i=0;i<NAV.length;i++) for(var j=0;j<NAV[i].items.length;j++) if(NAV[i].items[j].id===S.page) ok=true; if(!ok){ S.page="dashboard"; try{ localStorage.setItem("afv-page","dashboard"); }catch(e){} } })();
 document.getElementById("app").dataset.page=S.page;
-try{ document.title=navTitle(S.page)+" · ARE Android Reversing"; }catch(e){}
+try{ document.title=navTitle(S.page)+" · ARE"; }catch(e){}
 renderNav();
 renderLlmLimit();
 applyLangStatic();
@@ -3884,20 +3878,17 @@ function renderSettings(){
   root.appendChild(el("div",{class:"u-head"},el("div",{},el("div",{class:"u-h1"},t("nav.settings")),el("div",{class:"u-sub",text:t("set.sub")}))));
   var themeSel=el("select",{class:"u-sel"}); [["hacker","theme.hacker"],["dark","theme.dark"],["light","theme.light"],["system","theme.system"]].forEach(function(m){ var o=el("option",{value:m[0]}); o.textContent=t(m[1]); if(THEME===m[0])o.selected=true; themeSel.appendChild(o); });
   themeSel.addEventListener("change",function(){ applyTheme(themeSel.value); });
-  var langSel=el("select",{class:"u-sel"}); [["en","English"],["vi","Tiếng Việt"]].forEach(function(m){ var o=el("option",{value:m[0]}); o.textContent=m[1]; if(LANG===m[0])o.selected=true; langSel.appendChild(o); });
-  langSel.addEventListener("change",function(){ setLang(langSel.value); });
   var grid=el("div",{class:"set-grid"});
   /* functional cards */
   grid.appendChild(el("div",{class:"u-card"},
     el("div",{class:"u-card-h"},setCardT("sparkles",t("set.appearance"))),
     el("div",{class:"u-card-c",style:"display:grid;gap:14px"},
-      el("div",{class:"u-field"},el("div",{class:"u-label",text:t("set.theme")}),themeSel),
-      el("div",{class:"u-field"},el("div",{class:"u-label",text:t("set.language")}),langSel))));
+      el("div",{class:"u-field"},el("div",{class:"u-label",text:t("set.theme")}),themeSel))));
   grid.appendChild(el("div",{class:"u-card"},
     el("div",{class:"u-card-h"},setCardT("history",t("set.about"))),
     el("div",{class:"u-card-c",style:"display:flex;flex-direction:column;gap:8px"},
       el("div",{class:"u-row",style:"justify-content:space-between"},el("span",{class:"u-card-d",text:t("set.build")}),el("b",{class:"u-mono",style:"font-size:13px",text:AFV_BUILD})),
-      el("div",{class:"u-row",style:"justify-content:space-between"},el("span",{class:"u-card-d",text:"ARE Android Reversing · agent-fleet-viewer"}),el("b",{class:"u-mono",style:"font-size:13px",text:"vanilla · 0 deps"})))));
+      el("div",{class:"u-row",style:"justify-content:space-between"},el("span",{class:"u-card-d",text:"ARE · agent-fleet-viewer"}),el("b",{class:"u-mono",style:"font-size:13px",text:"vanilla · 0 deps"})))));
   root.appendChild(grid);
 }
 
