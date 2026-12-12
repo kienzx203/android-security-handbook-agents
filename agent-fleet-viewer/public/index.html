@@ -481,9 +481,13 @@
   .llm-sheet-note{border:1px solid var(--border);border-left:2px solid color-mix(in srgb,var(--warn) 60%,var(--border));border-radius:8px;padding:9px 12px;font-size:12px;color:var(--muted);line-height:1.55;background:var(--surface2);}
   .llm-chain-row{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:12.5px;}
   .llm-chain-row .no{width:18px;text-align:center;color:var(--faint);font-family:ui-monospace,monospace;flex:none;}
-  /* Settings masonry (ARTEX) */
-  .set-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;align-items:start;}
-  .set-grid .u-card{margin:0;}
+  /* Settings grid (ARTEX) — balanced columns, equal-height rows, capped width */
+  .set-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch;max-width:1160px;}
+  @media(max-width:1080px){ .set-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media(max-width:720px){ .set-grid{grid-template-columns:1fr;} }
+  .set-grid .u-card{margin:0;display:flex;flex-direction:column;}
+  .set-grid .u-card>.u-card-c{flex:1;display:flex;flex-direction:column;gap:12px;}
+  .set-grid .set-ref{margin-top:auto;}
   .u-card-t .u-tile-ic{display:inline-grid;vertical-align:-2px;margin-right:7px;color:var(--muted);} .u-card-t .u-tile-ic svg{width:15px;height:15px;}
   .set-ref{font-size:10.5px;font-weight:500;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:3px 10px 3px 8px;display:inline-flex;align-items:center;gap:6px;margin-top:2px;}
   .set-ref::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--warn);flex:none;}
@@ -782,7 +786,8 @@
   .u-desc.one{-webkit-line-clamp:1;min-height:1.05em;}
   .u-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
   .u-mta{margin-left:auto;} .u-mta-top{margin-top:auto;}
-  .u-badge{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid transparent;white-space:nowrap;}
+  .u-badge{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid transparent;white-space:nowrap;background:transparent;font-family:inherit;line-height:1;}
+  button.u-badge{cursor:pointer;} button.u-badge.out:hover{border-color:var(--acc);color:var(--acc);}
   .u-badge svg{width:12px;height:12px;}
   .u-badge.tiny{height:18px;padding:0 6px;font-size:10px;}
   .u-badge.sec{background:var(--elev);color:var(--muted);}
@@ -918,7 +923,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-46";
+var AFV_BUILD="artex-47";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -3755,7 +3760,7 @@ function setCardT(iconName,title){ return el("div",{class:"u-card-t"},el("span",
 function setRefCard(iconName,title,desc,controls){
   return el("div",{class:"u-card"},
     el("div",{class:"u-card-h"},setCardT(iconName,title),el("div",{class:"u-card-d",text:desc})),
-    el("div",{class:"u-card-c",style:"display:grid;gap:10px"},
+    el("div",{class:"u-card-c",style:"display:flex;flex-direction:column;gap:12px"},
       el("div",{class:"set-inert"},controls),
       el("span",{class:"set-ref",text:t("set.ref")})));
 }
