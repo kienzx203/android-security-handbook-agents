@@ -17,6 +17,7 @@ MCP đồng bộ Claude Code**, và **chạy MobSF bằng một nút Docker**.
 - Web control plane (Node + vanilla JS, **một** session Claude). Trang: Chat · Tasks · Findings · Workspace · LLM · Agent · Skill · Tool · **MCP**.
 - **MCP manager** đồng bộ 2 chiều với config Claude Code (đọc mọi scope, ghi user scope — atomic + backup).
 - **Nút MobSF (Docker)** — Start/Stop container MobSF, cấp **API key cố định**, áp thẳng vào server `mobsf`.
+- **Panel Device/Emulator** — Start AVD (`-writable-system`), root+remount, frida-server, cài CA cert vào `/system` — 1 chạm trên trang MCP.
 
 ---
 

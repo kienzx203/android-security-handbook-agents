@@ -23,6 +23,7 @@ import * as toolcat from "./tools.js";
 import * as customtools from "./customtools.js";
 import * as mcpservers from "./mcpservers.js";
 import * as mobsf from "./mobsf.js";
+import * as android from "./android.js";
 import * as conversations from "./conversations.js";
 import * as agentcfg from "./agentcfg.js";
 import * as tasktemplates from "./tasktemplates.js";
@@ -162,6 +163,13 @@ app.post("/api/mobsf/apply-key", wrap(() => {
   mcpservers.update("mobsf", { env: { MOBSF_URL: "http://localhost:8000", MOBSF_API_KEY: k } });
   return { ok: true, apiKey: k };
 }));
+
+// Device / Emulator control (host-side adb + emulator bootstrap)
+app.get("/api/android/status", wrap(() => android.status()));
+app.post("/api/android/start", wrap((req) => android.start((req.body || {}).avd, (req.body || {}).writable)));
+app.post("/api/android/root-remount", wrap(() => android.rootRemount()));
+app.post("/api/android/frida", wrap(() => android.frida()));
+app.post("/api/android/cert", wrap((req) => android.installCert((req.body || {}).path)));
 
 // task templates (named presets that pre-fill the New-task form)
 app.get("/api/task-templates", wrap(() => tasktemplates.list()));

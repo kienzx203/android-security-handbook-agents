@@ -944,7 +944,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="0xDR0ID-68";
+var AFV_BUILD="0xDR0ID-69";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -3869,6 +3869,42 @@ function mobsfStart(){ mobsfMsg("Starting…"); api("/api/mobsf/start",{method:"
 function mobsfStop(){ mobsfMsg("Stopping…"); api("/api/mobsf/stop",{method:"POST"}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); mobsfMsg(r.error); return; } toast(r.detail||"stopped","ok"); loadMobsf(); }).catch(function(){ toast("stop failed","err"); mobsfMsg("stop failed"); }); }
 function mobsfKey(){ mobsfMsg("Lấy key…"); api("/api/mobsf/key").then(function(r){ if(r&&r.error){ mobsfMsg(r.error); return; } var b=mobsfMsg(""); if(!b||!r.apiKey) return; b.appendChild(el("span",{text:"API key: "})); b.appendChild(el("b",{class:"u-mono",text:r.apiKey})); b.appendChild(el("button",{class:"u-btn out sm",style:"margin-left:8px",onclick:mobsfApply},icon("check"),"Áp vào server mobsf")); b.appendChild(el("div",{class:"u-sub2",style:"margin-top:4px",text:"Key cố định (đã tiêm vào container khi Start). Nếu container đang chạy từ TRƯỚC bản này → bấm Restart để áp key."})); toast("API key sẵn sàng","ok"); }).catch(function(){ mobsfMsg("lấy key thất bại"); }); }
 function mobsfApply(){ api("/api/mobsf/apply-key",{method:"POST"}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); return; } toast("Đã gắn API key vào server mobsf — restart Claude để scan.","ok"); if(S.page==="mcp") loadMcp(); }).catch(function(){ toast("áp key thất bại","err"); }); }
+function loadAndroid(){ return api("/api/android/status").then(function(d){ S.android=(d&&!d.error)?d:{adb:false,emulator:false,devices:[],avds:[]}; var p=document.getElementById("android-panel"); if(p) androidFill(p); }).catch(function(){ S.android={adb:false,emulator:false,devices:[],avds:[]}; var p=document.getElementById("android-panel"); if(p) androidFill(p); }); }
+function androidPanel(){ var w=el("div",{class:"u-tile nohov",id:"android-panel"}); androidFill(w); return w; }
+function androidFill(w){
+  clr(w); var m=S.android; var badge;
+  if(m===undefined) badge=el("span",{class:"u-badge out tiny",text:"…"});
+  else if(!m.adb&&!m.emulator) badge=el("span",{class:"u-badge out tiny",style:"color:#ef4444",text:"no adb"});
+  else { var on=(m.devices||[]).filter(function(d){return d.state==="device";}).length; badge=on?el("span",{class:"u-badge pri tiny",text:on+" device"+(on>1?"s":"")}):el("span",{class:"u-badge out tiny",text:"no device"}); }
+  w.appendChild(el("div",{class:"u-tile-h"},el("span",{class:"u-tile-ic"},icon("terminal")),el("span",{class:"u-tile-nm",text:"Device / Emulator (adb)"}),badge));
+  if(m&&!m.adb&&!m.emulator){ w.appendChild(el("div",{class:"u-sub2",text:(m.detail||"adb/emulator không thấy — xem ANDROID-SETUP.md")})); w.appendChild(el("div",{class:"u-sub2",id:"android-msg",style:"margin-top:6px;word-break:break-all"})); return; }
+  if(m){ var devs=(m.devices||[]).map(function(d){return d.serial+":"+d.state;}).join("  ")||"(chưa có thiết bị)"; w.appendChild(el("div",{class:"u-sub2",text:"● "+devs+(m.root===true?"  · root":"")+(m.systemRw===true?"  · /system rw":(m.systemRw===false?"  · /system ro":""))})); }
+  var row1=el("div",{class:"u-row",style:"gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center"});
+  var sel=el("select",{class:"u-sel",id:"android-avd",style:"min-width:150px"});
+  var av=(m&&m.avds)||[]; if(!av.length) sel.appendChild(el("option",{value:"",text:"(không có AVD)"}));
+  av.forEach(function(a){ sel.appendChild(el("option",{value:a,text:a})); });
+  row1.appendChild(sel);
+  row1.appendChild(el("button",{class:"u-btn sm",onclick:androidStart},icon("play"),"Start (writable-system)"));
+  row1.appendChild(el("button",{class:"u-btn ghost sm",onclick:androidRefresh},icon("activity"),"Refresh"));
+  w.appendChild(row1);
+  var row2=el("div",{class:"u-row",style:"gap:6px;margin-top:6px;flex-wrap:wrap"});
+  row2.appendChild(el("button",{class:"u-btn out sm",onclick:androidRoot},icon("shield"),"Root + remount"));
+  row2.appendChild(el("button",{class:"u-btn out sm",onclick:androidFrida},icon("play"),"Start frida-server"));
+  w.appendChild(row2);
+  var row3=el("div",{class:"u-row",style:"gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center"});
+  row3.appendChild(el("input",{class:"u-in",id:"android-cert",placeholder:"C:\\path\\to\\cert.pem",style:"min-width:200px;flex:1"}));
+  row3.appendChild(el("button",{class:"u-btn out sm",onclick:androidCert},icon("plus"),"Cài CA cert → /system"));
+  w.appendChild(row3);
+  w.appendChild(el("div",{class:"u-mono",style:"font-size:11px;color:var(--muted);margin-top:4px;word-break:break-all",text:"frida-server bỏ vào: "+((m&&m.fridaDir)||"data/frida")}));
+  w.appendChild(el("div",{class:"u-sub2",id:"android-msg",style:"margin-top:4px;word-break:break-all"}));
+}
+function androidMsg(t){ var b=document.getElementById("android-msg"); if(b) b.textContent=t||""; return b; }
+function androidRefresh(){ androidMsg("Checking…"); loadAndroid(); }
+function androidPost(u,b){ return api(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})}); }
+function androidStart(){ var s=document.getElementById("android-avd"); var avd=s?s.value:""; androidMsg("Starting emulator…"); androidPost("/api/android/start",{avd:avd,writable:true}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); androidMsg(r.error); return;} toast(r.detail||"emulator starting","ok"); androidMsg(r.detail||""); setTimeout(loadAndroid,5000);}).catch(function(){ toast("start failed","err"); androidMsg("start failed"); }); }
+function androidRoot(){ androidMsg("adb root + remount…"); androidPost("/api/android/root-remount",{}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); androidMsg(r.error); return;} toast(r.detail||"ok","ok"); androidMsg((r.detail||"")+(r.steps?("  — "+r.steps.join(" | ")):"")); setTimeout(loadAndroid,r.needReboot?7000:1200);}).catch(function(){ toast("failed","err"); androidMsg("failed"); }); }
+function androidFrida(){ androidMsg("frida-server…"); androidPost("/api/android/frida",{}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); androidMsg(r.error); return;} if(r&&r.ok===false){ androidMsg(r.detail||"cần frida-server"); toast("cần frida-server","err"); return;} toast(r.detail||"frida started","ok"); androidMsg(r.detail||"");}).catch(function(){ toast("failed","err"); androidMsg("failed"); }); }
+function androidCert(){ var i=document.getElementById("android-cert"); var p=i?i.value.trim():""; if(!p){ toast("Nhập đường dẫn cert","err"); return;} androidMsg("Cài cert…"); androidPost("/api/android/cert",{path:p}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); androidMsg(r.error); return;} toast(r.detail||"cert installed","ok"); androidMsg(r.detail||"");}).catch(function(){ toast("failed","err"); androidMsg("failed"); }); }
 function loadMcp(){ return api("/api/mcp/servers").then(function(d){ S.mcp=(d&&d.servers)||[]; if(S.page==="mcp") renderMcp(); }).catch(function(){ S.mcp=[]; if(S.page==="mcp") renderMcp(); }); }
 function mcpScopeBadge(s){
   if(s.scope==="user") return el("span",{class:"u-badge pri tiny",text:"user"});
@@ -3885,6 +3921,8 @@ function renderMcp(){
     el("span",{},"Read from Claude Code (user · project · local scope) and loaded by the live chat session. New servers are written to user scope ",el("b",{class:"u-mono",text:"~/.claude.json"}),", so the ",el("b",{class:"u-mono",text:"claude"})," CLI stays in sync.")));
   body.appendChild(mobsfPanel());
   if(S.mobsf===undefined) loadMobsf();
+  body.appendChild(androidPanel());
+  if(S.android===undefined) loadAndroid();
   var top=el("div",{class:"u-row",style:"justify-content:space-between;align-items:center"},
     el("div",{class:"u-sub2",text:(S.mcp?S.mcp.length:0)+" server"+((S.mcp&&S.mcp.length===1)?"":"s")}),
     el("button",{class:"u-btn sm",onclick:function(){ openMcpSheet(null); }},icon("plus"),"Add server"));

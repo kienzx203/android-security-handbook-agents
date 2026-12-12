@@ -5,6 +5,8 @@ chạy **máy ảo (AVD)** → nối vào 0xDR0ID (server MCP `android` + `apkto
 
 > Thay `<you>` = tên user Windows. Mọi lệnh chạy trong **PowerShell**. Sau khi đổi PATH/env phải **mở lại PowerShell**.
 
+> 🧩 Sau khi có `adb`/`emulator` trên PATH, các thao tác ở **§4b** (Start writable-emulator · Root+remount · frida-server · cài CA cert) có sẵn **1 chạm** trong app: trang **MCP → panel "Device / Emulator"**. Bỏ `frida-server` đã giải nén vào `agent-fleet-viewer/data/frida/` để nút frida dùng.
+
 ---
 
 ## 1. Cài Android Studio
