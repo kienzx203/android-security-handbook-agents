@@ -898,7 +898,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-35";
+var AFV_BUILD="artex-36";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -2867,16 +2867,6 @@ function openAgentDetail(a){
     var vrow=el("div",{class:"u-row",style:"flex-wrap:wrap;gap:6px"});
     (D.variables||[]).forEach(function(v){ vrow.appendChild(el("button",{class:"u-chip",title:(v.description||"")+" — Example: "+(v.example||""),onclick:function(){ ta.value+="{{."+v.name+"}}"; try{ta.focus();}catch(e){} }},"{{."+v.name+"}}",el("span",{class:"u-badge out tiny",text:v.source}))); });
     bodyWrap.appendChild(el("div",{class:"u-field"},el("div",{class:"u-label",text:"Variables (click to insert placeholders; replaced with runtime data when rendered)"}),(D.variables&&D.variables.length)?vrow:el("div",{class:"u-card-d",text:"(no variables)"})));
-    // mission-variant tabs (mission agents only)
-    if(D.mission_agent){
-      var vt=el("div",{class:"u-tabs",style:"flex-wrap:wrap"});
-      [["default","Default"],["redteam","Red Team"],["review-source","Source Review"],["design-review","Design Review"],["pentest","Pentest"]].forEach(function(vv){
-        vt.appendChild(el("button",{class:"u-tab"+(st.variant===vv[0]?" on":""),onclick:function(){ st.variant=vv[0]; ta.value=(vv[0]==="default")?(D.prompt||""):((D.mission_prompts&&D.mission_prompts[vv[0]])||""); vhelp.textContent=vtext(); }},vv[1]));
-      });
-      bodyWrap.appendChild(vt);
-      function vtext(){ return st.variant==="default" ? 'Default brain — used when a mission has no brain of its own (an empty Bug Bounty / Red Team falls back to this).' : ('Brain for the "'+st.variant+'" mission. Empty + Reset = inherit Default. (This app uses the Default brain for chats; mission brains are stored for parity.)'); }
-      var vhelp=el("div",{class:"u-card-d",text:vtext()}); bodyWrap.appendChild(vhelp);
-    }
     bodyWrap.appendChild(el("div",{class:"u-field"},el("div",{class:"u-label",text:t("ag.prompt")}),el("div",{class:"u-card-d",style:"margin-bottom:3px",text:"Leave blank to use the built-in default prompt."}),ta));
     // footer
     bodyWrap.appendChild(el("div",{class:"u-row",style:"gap:8px;flex-wrap:wrap"},
