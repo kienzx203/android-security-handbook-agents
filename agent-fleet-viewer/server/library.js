@@ -57,7 +57,14 @@ export function listAgents() {
     .map((e) => {
       let f = {}; try { f = parseFront(fs.readFileSync(path.join(AGENTS, e), "utf8")); } catch {}
       const id = e.slice(0, -3);
-      return { id, name: f.name || id, description: f.description || "", tools: f.tools || "" };
+      return {
+        id, name: f.name || id, description: f.description || "", tools: f.tools || "",
+        builtin: String(f.builtin).trim() === "true",
+        order: Number(f.order) || 999,
+        key: f.key || id,
+        icon: f.icon || "",
+        bindings: f.bindings || "",
+      };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
 }
