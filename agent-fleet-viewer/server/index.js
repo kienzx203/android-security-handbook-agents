@@ -20,6 +20,7 @@ import * as brains from "./brains.js";
 import * as workspace from "./workspace.js";
 import * as llm from "./llm.js";
 import * as toolcat from "./tools.js";
+import * as customtools from "./customtools.js";
 import * as conversations from "./conversations.js";
 import * as agentcfg from "./agentcfg.js";
 
@@ -124,8 +125,16 @@ app.put("/api/llm/profiles/:id", wrap((req) => llm.updateProfile(req.params.id, 
 app.delete("/api/llm/profiles/:id", wrap((req) => llm.deleteProfile(req.params.id)));
 app.post("/api/llm/profiles/:id/activate", wrap((req) => llm.activateProfile(req.params.id)));
 
-// tool catalog (System built-ins + MCP mission tools) with usage counts
+// tool catalog (System built-ins + MCP mission tools + custom tools) with usage counts
 app.get("/api/tools", wrap(() => toolcat.catalog()));
+// system-tool overrides (description / Agent bindings / enabled)
+app.put("/api/tools/:key", wrap((req) => customtools.saveOverride(req.params.key, req.body || {})));
+app.post("/api/tools/:key/reset", wrap((req) => customtools.resetOverride(req.params.key)));
+// custom tools (shell / command / script / http)
+app.post("/api/tools/custom", wrap((req) => customtools.create(req.body || {})));
+app.put("/api/tools/custom/:key", wrap((req) => customtools.update(req.params.key, req.body || {})));
+app.delete("/api/tools/custom/:key", wrap((req) => customtools.remove(req.params.key)));
+app.post("/api/tools/custom/test", wrap((req) => customtools.runExec(req.body || {})));
 
 // mission board
 app.get("/api/board", wrap((req) => board.get(projects.resolveProjectPath(req.query.project))));

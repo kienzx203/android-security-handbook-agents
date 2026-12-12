@@ -13,6 +13,7 @@ import * as conversations from "./conversations.js";
 import * as projects from "./projects.js";
 import * as library from "./library.js";
 import * as agentcfg from "./agentcfg.js";
+import * as customtools from "./customtools.js";
 
 // In-process MCP "mission" server — the shared blackboard tools. Bound to one project path so
 // every agent/subagent in that session coordinates through the same board.
@@ -60,6 +61,42 @@ function missionServer(cwd) {
   });
 }
 
+// Build a zod shape from a custom tool's JSON-Schema properties (scalars only).
+function zodFor(schema) {
+  const props = (schema && schema.properties) || {};
+  const req = new Set(Array.isArray(schema && schema.required) ? schema.required : []);
+  const keys = Object.keys(props);
+  if (!keys.length) return { args: z.string().optional().describe("JSON or free-text arguments") };
+  const shape = {};
+  for (const k of keys) {
+    const p = props[k] || {};
+    let zt = (p.type === "number" || p.type === "integer") ? z.number() : p.type === "boolean" ? z.boolean() : z.string();
+    if (p.description) zt = zt.describe(String(p.description));
+    shape[k] = req.has(k) ? zt : zt.optional();
+  }
+  return shape;
+}
+// In-process MCP server exposing the user's enabled command/script/http custom tools to
+// the live agent (bound to this agent, or unbound = all). Returns null if there are none.
+function customServer(cwd, agentKey) {
+  let defs = []; try { defs = customtools.list(); } catch {}
+  const usable = defs.filter((t) => t.enabled && t.kind !== "shell" && (!t.agents || !t.agents.length || t.agents.indexOf(agentKey) >= 0));
+  if (!usable.length) return null;
+  const tools = usable.map((t) => tool(t.key, t.description || ("custom " + t.kind + " tool"), zodFor(t.schema), async (args) => {
+    try { const r = await customtools.runExec({ kind: t.kind, exec: t.exec, params: args || {} }); return { content: [{ type: "text", text: String(r.output || "") }], isError: !!r.is_error }; }
+    catch (e) { return { content: [{ type: "text", text: "tool error: " + (e && e.message || e) }], isError: true }; }
+  }));
+  return createSdkMcpServer({ name: "custom", version: "1.0.0", instructions: "User-defined custom tools for this console.", tools });
+}
+// shell-kind custom tools: appended to the system prompt as Bash-available declarations.
+function shellDeclarations(agentKey) {
+  let defs = []; try { defs = customtools.list(); } catch {}
+  const sh = defs.filter((t) => t.enabled && t.kind === "shell" && (!t.agents || !t.agents.length || t.agents.indexOf(agentKey) >= 0));
+  if (!sh.length) return "";
+  return "\n\nAdditional command-line tools available in your Bash environment:\n" + sh.map((t) => "- `" + t.key + "` — " + (t.description || "")).join("\n");
+}
+function disabledSystemTools() { try { const o = customtools.overrides(); return Object.keys(o).filter((k) => o[k] && o[k].enabled === false); } catch { return []; } }
+
 // Flatten a tool_result's content (string | array of blocks) into plain text for the log.
 function toolResultText(c) {
   if (c == null) return "";
@@ -86,7 +123,8 @@ if (CLAUDE_BIN) console.log("chat: using claude executable", CLAUDE_BIN);
 export function claudeBin() { return CLAUDE_BIN || ""; }
 
 class ChatSession {
-  constructor(convId, cwd, { model = null, effort = null, appendPrompt = "", webSearch = false } = {}) {
+  constructor(convId, cwd, { model = null, effort = null, appendPrompt = "", webSearch = false, agentKey = "" } = {}) {
+    this.agentKey = agentKey || "";
     this.convId = convId;
     this.cwd = cwd;
     this.model = model || null; // pinned model (null = account default)
@@ -122,6 +160,9 @@ class ChatSession {
 
   async run() {
     try {
+      const customSrv = customServer(this.cwd, this.agentKey);
+      const disabled = disabledSystemTools();
+      const appendSystemPrompt = (this.appendPrompt || "") + shellDeclarations(this.agentKey);
       this.q = query({
         prompt: this.input(),
         options: {
@@ -129,9 +170,10 @@ class ChatSession {
           permissionMode: process.env.AFV_PERMISSION_MODE || "bypassPermissions",
           includePartialMessages: true,
           settingSources: ["user", "project", "local"],
-          mcpServers: { mission: missionServer(this.cwd) },
-          allowedTools: ["mcp__mission"].concat(this.webSearch ? ["WebSearch"] : []),
-          ...(this.appendPrompt ? { appendSystemPrompt: this.appendPrompt } : {}),
+          mcpServers: { mission: missionServer(this.cwd), ...(customSrv ? { custom: customSrv } : {}) },
+          allowedTools: ["mcp__mission"].concat(customSrv ? ["mcp__custom"] : []).concat(this.webSearch ? ["WebSearch"] : []),
+          ...(disabled.length ? { disallowedTools: disabled } : {}),
+          ...(appendSystemPrompt ? { appendSystemPrompt } : {}),
           ...(this.model ? { model: this.model } : {}),
           ...(this.effort ? { effort: this.effort } : {}),
           ...(CLAUDE_BIN ? { pathToClaudeCodeExecutable: CLAUDE_BIN } : {}),
@@ -269,7 +311,7 @@ export function send(convId, text, attachments) {
       } catch {}
     }
     s = new ChatSession(convId, cwdOf(conv), {
-      model, effort, webSearch,
+      model, effort, webSearch, agentKey: conv.agent || "",
       appendPrompt: conv.agent ? library.agentBody(conv.agent) : "",
     });
     sessions.set(convId, s);

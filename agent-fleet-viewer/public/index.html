@@ -906,7 +906,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-37";
+var AFV_BUILD="artex-38";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -3462,85 +3462,185 @@ function renderLLM(){
 
 /* ---------- Tool catalog (System built-ins + MCP mission tools) ---------- */
 function loadTools(){ return api("/api/tools").then(function(d){ S.tools=d||{system:[],mcp:[]}; if(S.page==="tool") renderTool(); if(S.page==="agent") renderAgents(); }).catch(function(){}); }
-function toolCard(tl){
-  var isMcp=tl.kind==="mcp";
-  var top=el("div",{class:"u-tile-h",style:"flex-wrap:wrap"},
+// ARTEX ToolGridCard — clickable tile. System tile → binding editor; custom tile → full editor.
+function ToolGridCard(tl){
+  var isSys=tl.system!==false && tl.kind==="system";
+  var top=el("div",{class:"u-tile-h",style:"flex-wrap:wrap;gap:6px"},
     el("span",{class:"u-tile-nm u-mono",text:tl.key}),
-    isMcp?el("span",{class:"u-badge out tiny",text:t("tool.badge.mcp")+(tl.server?(" · "+tl.server):"")}):el("span",{class:"u-badge sec tiny",text:t("tool.system")}),
-    (tl.deferred?el("span",{class:"u-badge out tiny",text:t("tool.badge.deferred")}):null),
-    (tl.enabled===false?el("span",{class:"u-badge out tiny",style:"color:var(--err)",text:t("tool.badge.disabled")}):null),
-    el("span",{class:"u-badge sec tiny u-mta u-num",title:t("tool.calls.n",String(tl.calls||0)),text:t("tool.calls.n",String(tl.calls||0))}));
-  var card=el("div",{class:"u-tile nohov"},top,
-    el("div",{class:"u-desc one",text:tl.desc||t("tool.nodesc")}));
+    isSys?el("span",{class:"u-badge sec tiny",text:"System"}):el("span",{class:"u-badge out tiny",text:"Custom ·"+(tl.kind||"")}),
+    (tl.deferred?el("span",{class:"u-badge out tiny",text:"Deferred"}):null),
+    (tl.enabled===false?el("span",{class:"u-badge out tiny",style:"color:var(--err)",text:"Disabled"}):null),
+    el("span",{class:"u-badge sec tiny u-mta u-num",title:(tl.calls||0)+" total calls",text:"Calls "+(tl.calls||0)}));
+  var card=el("div",{class:"u-tile",style:"cursor:pointer",onclick:function(){ if(isSys) openToolEditor(tl); else openCustomToolSheet(tl); }},top,
+    el("div",{class:"u-desc one",text:(tl.description||tl.desc)||"(no description)"}));
   var foot=el("div",{class:"u-row u-mta-top",style:"gap:6px;padding-top:1px;flex-wrap:wrap"});
-  if(tl.errors) foot.appendChild(el("span",{class:"u-badge dstr tiny",text:tl.errors+" errors"}));
-  foot.appendChild(el("span",{class:"u-badge out tiny",style:"color:var(--faint)",text:isMcp?(tl.loggedAs||t("tool.noagent")):t("tool.allagents")}));
+  var ags=tl.agents||[];
+  if(!ags.length) foot.appendChild(el("span",{class:"u-badge out tiny",style:"color:var(--faint)",text:"(no Agent bound)"}));
+  else ags.forEach(function(k){ foot.appendChild(el("span",{class:"u-badge out tiny",text:k})); });
   card.appendChild(foot);
   return card;
 }
-function openCustomToolSheet(){
+function toolBindBox(selected){
+  var agents=(S.library&&S.library.agents)||[];
+  var bound={}; (selected||[]).forEach(function(k){ bound[k]=1; });
+  var box=el("div",{class:"u-col",style:"gap:5px;display:flex;flex-direction:column"});
+  if(!agents.length) box.appendChild(el("div",{class:"u-card-d",text:"(no Agents)"}));
+  agents.forEach(function(a){ var cb=el("input",{type:"checkbox"}); cb.checked=!!bound[a.key]; cb.addEventListener("change",function(){ if(cb.checked) bound[a.key]=1; else delete bound[a.key]; }); box.appendChild(el("label",{class:"ag-chk"},cb,el("span",{class:"u-card-d",text:a.name}),el("span",{class:"u-mono",style:"font-size:12px;margin-left:6px",text:a.key}))); });
+  return { box:box, get:function(){ return Object.keys(bound); } };
+}
+// System-tool editor drawer (description + Agent bindings + enabled; AFV built-ins expose no params)
+function openToolEditor(tl){
   var ov=el("div",{class:"u-ov",onclick:function(e){ if(e.target===ov) close(); }});
   function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
   function field(lbl,node){ return el("div",{class:"u-field"},el("div",{class:"u-label",text:lbl}),node); }
-  var keyIn=el("input",{class:"u-in u-mono",placeholder:"For example, nmap_scan"});
-  var descIn=el("textarea",{class:"u-ta",style:"min-height:56px",placeholder:"Description (sent to the model)"});
-  var typeSel=el("select",{class:"u-sel"}); [["shell","shell (Bash environment declaration)"],["command","command (shell command template)"],["script","script (Python script)"],["http","http (API request)"]].forEach(function(o){ var op=el("option",{value:o[0]}); op.textContent=o[1]; typeSel.appendChild(op); });
-  var cmdIn=el("textarea",{class:"u-ta u-mono",style:"min-height:60px",placeholder:"nmap -p {ports} {target}"});
-  var agents=(S.library&&S.library.agents)?S.library.agents:[];
-  var bindBox=el("div",{class:"u-row",style:"flex-direction:column;gap:5px;align-items:stretch"});
-  if(agents.length) agents.forEach(function(a){ bindBox.appendChild(el("label",{class:"u-row",style:"gap:8px;opacity:.55"},el("input",{type:"checkbox",disabled:"1"}),el("span",{class:"u-mono",style:"font-size:12px",text:a.id}),el("span",{class:"u-card-d",text:a.name}))); });
-  else bindBox.appendChild(el("div",{class:"u-card-d",text:"(no Agents)"}));
-  var testOut=el("pre",{class:"sk-pre",style:"min-height:40px;margin-top:6px",text:"(no output)"});
-  var createBtn=el("button",{class:"u-btn",onclick:function(){ toast(t("tool.ct.inert"),"err"); }},icon("plus"),"Create");
+  var descIn=el("textarea",{class:"u-ta u-mono",style:"min-height:120px"}); descIn.value=tl.description||tl.desc||"";
+  var bind=toolBindBox(tl.agents);
+  var enCb=el("input",{type:"checkbox"}); enCb.checked=tl.enabled!==false;
   var sheet=el("div",{class:"u-sheet w45"},
     el("div",{class:"u-sheet-h"},
-      el("div",{class:"u-row",style:"gap:8px"},el("span",{class:"u-tile-ic"},icon("wrench")),el("span",{class:"u-card-t",text:t("tool.new")})),
+      el("div",{class:"u-row",style:"gap:8px"},el("span",{class:"u-tile-ic"},icon("wrench")),el("span",{class:"u-card-t u-mono",text:tl.key})),
+      el("div",{class:"u-card-d",style:"margin-top:3px",text:"Edit description, parameter defaults, and Agent bindings"}),
+      el("button",{class:"u-ic u-sheet-x",onclick:close},icon("x"))),
+    el("div",{class:"u-sheet-b",style:"display:grid;gap:12px"},
+      field("Bind Agents (which Agents receive this tool)",bind.box),
+      el("label",{class:"u-row",style:"gap:9px;align-items:center"},enCb,el("span",{class:"u-label",text:"Enabled"})),
+      field("Tool description (sent to the model)",descIn),
+      el("div",{class:"u-field"},el("div",{class:"u-label",text:"Parameters (name, type, and required flag are read-only; descriptions and defaults are editable)"}),el("div",{class:"u-card-d",text:"(no parameters)"})),
+      el("div",{class:"u-row",style:"gap:8px;justify-content:flex-end"},
+        el("button",{class:"u-btn out sm",onclick:function(){ api("/api/tools/"+encodeURIComponent(tl.key)+"/reset",{method:"POST"}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); return; } toast('Restored “'+tl.key+'” to code defaults',"ok"); close(); loadTools(); }).catch(function(){ toast("request failed","err"); }); }},icon("refresh"),"Restore defaults"),
+        el("button",{class:"u-btn sm",onclick:function(){ api("/api/tools/"+encodeURIComponent(tl.key),{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({description:descIn.value,agents:bind.get(),enabled:enCb.checked})}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); return; } toast('Saved tool “'+tl.key+'”',"ok"); close(); loadTools(); }).catch(function(){ toast("request failed","err"); }); }},icon("check"),"Save"))));
+  ov.appendChild(sheet); document.body.appendChild(ov);
+}
+// Custom-tool create/edit sheet (shell / command / script / http) with a real Test run.
+function openCustomToolSheet(tool){
+  var isNew=!tool||!tool.key;
+  var ov=el("div",{class:"u-ov",onclick:function(e){ if(e.target===ov) close(); }});
+  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+  function field(lbl,node){ return el("div",{class:"u-field"},el("div",{class:"u-label",text:lbl}),node); }
+  var ex=(tool&&tool.exec)||{};
+  var st={kind:(tool&&tool.kind)||"shell"};
+  var keyIn=el("input",{class:"u-in u-mono",placeholder:"For example, nmap_scan"}); keyIn.value=(tool&&tool.key)||""; if(!isNew) keyIn.disabled=true;
+  var descIn=el("textarea",{class:"u-ta",style:"min-height:48px",placeholder:"Description (sent to the model)"}); descIn.value=(tool&&tool.description)||"";
+  var typeSel=el("select",{class:"u-sel",style:"width:224px"}); [["shell","shell (Bash environment declaration)"],["command","command (shell command template)"],["script","script (Python script)"],["http","http (API request)"]].forEach(function(o){ var op=el("option",{value:o[0]}); op.textContent=o[1]; if(o[0]===st.kind) op.selected=true; typeSel.appendChild(op); });
+  typeSel.addEventListener("change",function(){ st.kind=typeSel.value; render(); });
+  // exec fields
+  var cmdIn=el("textarea",{class:"u-ta u-mono",style:"min-height:48px",placeholder:"nmap -p {ports} {target}"}); cmdIn.value=ex.command||"";
+  var codeIn=el("textarea",{class:"u-ta u-mono",style:"min-height:150px",placeholder:"import json,sys\nargs=json.load(sys.stdin)\nprint(...)"}); codeIn.value=ex.code||"";
+  var methodIn=el("input",{class:"u-in u-mono",style:"width:96px"}); methodIn.value=ex.method||"GET";
+  var urlIn=el("input",{class:"u-in u-mono",placeholder:"https://api.example.com/{path}"}); urlIn.value=ex.url||"";
+  var headersIn=el("textarea",{class:"u-ta u-mono",style:"min-height:44px",placeholder:'{"Authorization": "Bearer {token}"}'}); headersIn.value=ex.headers?JSON.stringify(ex.headers):"";
+  var bodyIn=el("textarea",{class:"u-ta u-mono",style:"min-height:44px"}); bodyIn.value=ex.body||"";
+  var proxyIn=el("input",{class:"u-in u-mono",style:"width:224px"}); proxyIn.value=ex.proxy||"";
+  var recCb=el("input",{type:"checkbox"}); recCb.checked=!!ex.use_recording_proxy;
+  var timeoutIn=el("input",{class:"u-in u-mono",style:"width:128px",placeholder:""}); timeoutIn.value=ex.timeout_ms?String(ex.timeout_ms):"";
+  var schemaIn=el("textarea",{class:"u-ta u-mono",style:"min-height:72px",placeholder:'{"type":"object","properties":{"target":{"type":"string"}},"required":["target"]}'}); schemaIn.value=(tool&&tool.schema&&Object.keys(tool.schema).length)?JSON.stringify(tool.schema,null,0):"";
+  var bind=toolBindBox((tool&&tool.agents)||[]);
+  var enCb=el("input",{type:"checkbox"}); enCb.checked=!tool||tool.enabled!==false;
+  var defCb=el("input",{type:"checkbox"}); defCb.checked=!!(tool&&tool.deferred);
+  var paramsIn=el("textarea",{class:"u-ta u-mono",style:"min-height:44px",placeholder:'Example parameters JSON, e.g. {"target":"example.com"}'});
+  var testOut=el("pre",{class:"sk-pre",style:"min-height:40px;margin-top:6px;white-space:pre-wrap"}); testOut.textContent="(no output)";
+  var execWrap=el("div",{style:"display:grid;gap:12px"});
+  function buildExec(){
+    if(st.kind==="command") return { command:cmdIn.value, timeout_ms: timeoutIn.value?Number(timeoutIn.value):undefined };
+    if(st.kind==="script") return { code:codeIn.value, timeout_ms: timeoutIn.value?Number(timeoutIn.value):undefined };
+    if(st.kind==="http"){ var h={}; try{ h=headersIn.value.trim()?JSON.parse(headersIn.value):{}; }catch(e){} return { method:methodIn.value||"GET", url:urlIn.value, headers:h, body:bodyIn.value, timeout_ms: timeoutIn.value?Number(timeoutIn.value):undefined, proxy:proxyIn.value, use_recording_proxy:recCb.checked }; }
+    return {};
+  }
+  function render(){
+    clr(execWrap);
+    if(st.kind==="shell"){ execWrap.appendChild(el("div",{class:"u-card-d",text:"For well-known tools such as nmap, sqlmap, and ffuf, the model already knows their usage. Declare that they are available in Bash; the name and description are appended to the Bash tool description."})); return; }
+    if(st.kind==="command") execWrap.appendChild(field("Command template (placeholder {param}, e.g. nmap -p {ports} {target})",cmdIn));
+    else if(st.kind==="script") execWrap.appendChild(field('Python body (parameters via stdin JSON / os.environ["TOOL_X"])',codeIn));
+    else if(st.kind==="http"){
+      execWrap.appendChild(el("div",{class:"u-row",style:"gap:10px;align-items:flex-end"},field("Method",methodIn),el("div",{style:"flex:1"},field("URL (may contain {param})",urlIn))));
+      execWrap.appendChild(field("Headers (JSON, may contain {param})",headersIn));
+      execWrap.appendChild(field("Body (may contain {param})",bodyIn));
+      execWrap.appendChild(el("div",{class:"u-row",style:"gap:12px;align-items:flex-end"},field("Proxy URL (blank = direct)",proxyIn),el("label",{class:"u-row",style:"gap:8px;align-items:center;padding-bottom:7px"},recCb,el("span",{class:"u-card-d",text:"Use recording proxy"}))));
+    }
+    execWrap.appendChild(field("Timeout (ms, blank = default)",timeoutIn));
+    execWrap.appendChild(field(st.kind==="http"?"Parameter JSON Schema (required for HTTP tools; must include properties)":"Parameter JSON Schema (blank = generate a thin {args} wrapper)",schemaIn));
+    // test box
+    var runBtn=el("button",{class:"u-btn out sm"},icon("play"),"Test run");
+    runBtn.addEventListener("click",function(){
+      var params={}; try{ params=paramsIn.value.trim()?JSON.parse(paramsIn.value):{}; }catch(e){ toast("Invalid test parameter JSON","err"); return; }
+      if(st.kind==="http"&&headersIn.value.trim()){ try{ JSON.parse(headersIn.value); }catch(e){ toast("Invalid headers JSON","err"); return; } }
+      runBtn.textContent="Running…";
+      api("/api/tools/custom/test",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({kind:st.kind,exec:buildExec(),params:params})}).then(function(r){
+        clr(runBtn); runBtn.appendChild(icon("play")); runBtn.appendChild(document.createTextNode("Test run"));
+        if(r&&r.error){ testOut.textContent=r.error; testOut.style.color="var(--err)"; return; }
+        testOut.textContent=r.output||"(no output)"; testOut.style.color=r.is_error?"var(--err)":"";
+      }).catch(function(){ clr(runBtn); runBtn.appendChild(icon("play")); runBtn.appendChild(document.createTextNode("Test run")); toast("request failed","err"); });
+    });
+    execWrap.appendChild(el("div",{class:"u-field",style:"border:1px solid var(--border);border-radius:10px;padding:10px"},el("div",{class:"u-label",text:"Test run (uses current form without saving)"}),paramsIn,el("div",{style:"margin-top:6px"},runBtn),testOut));
+  }
+  function save(){
+    var key=keyIn.value.trim();
+    if(isNew && !/^[a-z][a-z0-9_]*$/.test(key)){ toast("Key must start with a lowercase letter and contain only lowercase letters, digits, and underscores","err"); return; }
+    var schema={}; if(schemaIn.value.trim()){ try{ schema=JSON.parse(schemaIn.value); }catch(e){ toast("Invalid parameter JSON Schema","err"); return; } }
+    if(st.kind==="http"){ if(headersIn.value.trim()){ try{ JSON.parse(headersIn.value); }catch(e){ toast("Invalid headers JSON","err"); return; } } if(!(schema&&schema.properties&&Object.keys(schema.properties).length)){ toast("HTTP tools require a nonempty parameter JSON Schema with properties","err"); return; } }
+    var payload={description:descIn.value,schema:st.kind==="shell"?{}:schema,agents:bind.get(),enabled:enCb.checked,kind:st.kind,exec:buildExec(),deferred:st.kind==="shell"?false:defCb.checked};
+    var url=isNew?"/api/tools/custom":("/api/tools/custom/"+encodeURIComponent(key));
+    if(isNew) payload.key=key;
+    api(url,{method:isNew?"POST":"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(payload)}).then(function(r){
+      if(r&&r.error){ toast(r.error,"err"); return; }
+      toast(isNew?"Custom tool created":"Saved","ok"); close(); loadTools();
+    }).catch(function(){ toast("request failed","err"); });
+  }
+  var footer=el("div",{class:"u-row",style:"gap:8px;justify-content:flex-end"});
+  if(!isNew) footer.appendChild(el("button",{class:"u-btn out sm",style:"color:var(--err);margin-right:auto",onclick:function(){ confirmDialog({title:'Delete “'+tool.key+'”?',body:"This action cannot be undone.",confirmLabel:"Delete",cancelLabel:t("dlg.cancel"),danger:true}).then(function(ok){ if(!ok) return; api("/api/tools/custom/"+encodeURIComponent(tool.key),{method:"DELETE"}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); return; } toast("Deleted","ok"); close(); loadTools(); }); }); }},icon("trash"),"Delete"));
+  footer.appendChild(el("button",{class:"u-btn sm",onclick:save},icon("check"),isNew?"Create":"Save"));
+  var toggles=el("div",{class:"u-row",style:"gap:18px;flex-wrap:wrap"},el("label",{class:"u-row",style:"gap:8px;align-items:center"},enCb,el("span",{class:"u-label",text:"Enabled"})),el("label",{class:"u-row",style:"gap:8px;align-items:center"},defCb,el("span",{class:"u-label",text:"Deferred (only for many infrequently used tools)"})));
+  var sheet=el("div",{class:"u-sheet w45"},
+    el("div",{class:"u-sheet-h"},
+      el("div",{class:"u-row",style:"gap:8px"},el("span",{class:"u-tile-ic"},icon("wrench")),el("span",{class:"u-card-t",text:isNew?"New custom tool":("Edit "+tool.key)})),
       el("div",{class:"u-card-d",style:"margin-top:3px",text:"shell declares a Bash environment tool using only a name and description. command/script/http require execution specifications."}),
       el("button",{class:"u-ic u-sheet-x",onclick:close},icon("x"))),
     el("div",{class:"u-sheet-b",style:"display:grid;gap:12px"},
-      el("div",{class:"llm-sheet-note",text:t("tool.ct.inert")}),
       field("Key",keyIn),
       field("Description (sent to the model)",descIn),
       field("Type",typeSel),
-      field("Command template (placeholder {param})",cmdIn),
-      field("Bind Agents",bindBox),
-      el("label",{class:"u-row",style:"gap:9px;align-items:center;opacity:.55"},el("input",{type:"checkbox",disabled:"1",checked:"1"}),el("span",{class:"u-label",text:"Enabled"})),
-      el("div",{class:"u-field"},el("div",{class:"u-label",text:"Test run (uses current form without saving)"}),el("textarea",{class:"u-ta u-mono",disabled:"1",style:"min-height:44px;opacity:.55",placeholder:'{"target":"example.com"}'}),testOut),
-      el("div",{style:"display:flex;justify-content:flex-end"},createBtn)));
+      execWrap,
+      field("Bind Agents",bind.box),
+      toggles,
+      footer));
+  render();
   ov.appendChild(sheet); document.body.appendChild(ov);
+  if(isNew) setTimeout(function(){ try{ keyIn.focus(); }catch(e){} },30);
 }
 function renderTool(){
   var root=document.getElementById("tool-page"); if(!root) return; clr(root); root.className="u-page";
   if(!S.toolTab) S.toolTab="system";
-  var searchIn=el("input",{class:"u-in",placeholder:t("tool.search")}); searchIn.value=S.toolQ||"";
+  if(!S.library) loadLibrary();
+  var searchIn=el("input",{class:"u-in",placeholder:"Search tool name, description, Agent…"}); searchIn.value=S.toolQ||"";
   searchIn.addEventListener("input",function(){ S.toolQ=searchIn.value; clearTimeout(S._toolT); S._toolT=setTimeout(renderTool,180); });
   root.appendChild(el("div",{class:"u-head"},
-    el("div",{},el("div",{class:"u-h1"},t("nav.tool")),el("div",{class:"u-sub",text:t("tool.sub")})),
+    el("div",{},el("div",{class:"u-h1"},"Tool"),el("div",{class:"u-sub",text:"System tool descriptions and bindings, plus custom tools (command/script/http)"})),
     el("div",{class:"u-head-act"},el("div",{class:"u-search",style:"width:264px"},icon("search"),searchIn))));
   if(!S.tools){ loadTools(); root.appendChild(el("div",{class:"u-empty",text:t("lib.loading")})); return; }
   var d=S.tools, q=(S.toolQ||"").toLowerCase();
-  var sysAll=(d.system||[]).concat((d.mcp||[]));
+  function match(tl){ if(!q) return true; var hay=(tl.key+" "+((tl.description||tl.desc)||"")+" "+((tl.agents||[]).join(" "))).toLowerCase(); return hay.indexOf(q)>=0; }
+  var sysTools=(d.system||[]).filter(match);
+  var custTools=(d.custom||[]).filter(match);
   var tabs=el("div",{class:"u-tabs"});
-  [["system",t("tool.tab.system"),sysAll.length],["custom",t("tool.tab.custom"),0]].forEach(function(tt){
+  [["system","System tools",(d.system||[]).length],["custom","Custom tools",(d.custom||[]).length]].forEach(function(tt){
     tabs.appendChild(el("button",{class:"u-tab"+(S.toolTab===tt[0]?" on":""),onclick:function(){ S.toolTab=tt[0]; renderTool(); }},
       el("span",{text:tt[1]}),el("span",{class:"u-badge tiny sec",text:String(tt[2])})));
   });
   root.appendChild(tabs);
   if(S.toolTab==="custom"){
-    var cgrid=el("div",{class:"u-empty",text:q?t("tool.empty.custom.q"):t("tool.empty.custom")});
+    var cgrid=custTools.length?el("div",{class:"u-grid"},custTools.map(ToolGridCard)):el("div",{class:"u-empty",text:q?"No matching custom tools":"(no custom tools yet; click New custom tool at the top right)"});
+    var csub=q?("shell/command/script/http, "+custTools.length+" / "+(d.custom||[]).length+" matches; click a card to edit"):("shell (Bash declaration) / command / script (Python) / http (API), "+(d.custom||[]).length+" total; click a card to edit");
     root.appendChild(el("div",{class:"u-card"},
       el("div",{class:"u-card-h"},
-        el("div",{},el("div",{class:"u-card-t",text:t("tool.tab.custom")}),el("div",{class:"u-card-d",text:t("tool.count",String(0))})),
-        el("button",{class:"u-btn sm",style:"margin-left:auto",onclick:openCustomToolSheet},icon("plus"),t("tool.new"))),
+        el("div",{},el("div",{class:"u-card-t",text:"Custom tools"}),el("div",{class:"u-card-d",text:csub})),
+        el("button",{class:"u-btn sm",style:"margin-left:auto",onclick:function(){ openCustomToolSheet(null); }},icon("plus"),"New custom tool")),
       el("div",{class:"u-card-c"},cgrid)));
     return;
   }
-  var all=sysAll;
-  var list=q?all.filter(function(tl){ return (tl.key+" "+(tl.desc||"")+" "+(tl.loggedAs||"")).toLowerCase().indexOf(q)>=0; }):all;
-  var grid=list.length?el("div",{class:"u-grid"},list.map(toolCard)):el("div",{class:"u-empty",text:q?t("tool.empty.sys"):t("ag.empty")});
-  var sub=q?t("tool.count.q",String(list.length),String(all.length)):t("tool.count",String(all.length));
+  var grid=sysTools.length?el("div",{class:"u-grid"},sysTools.map(ToolGridCard)):el("div",{class:"u-empty",text:q?"No matching system tools":"(no system tools yet; awaiting backend seed)"});
+  var sub=q?(sysTools.length+" / "+(d.system||[]).length+" matches. Click a card to edit descriptions, parameter defaults, and Agent bindings"):((d.system||[]).length+" total. Click a card to edit descriptions, parameter defaults, and Agent bindings");
   root.appendChild(el("div",{class:"u-card"},
-    el("div",{class:"u-card-h"},el("div",{class:"u-card-t",text:t("tool.tab.system")}),el("div",{class:"u-card-d",text:sub})),
+    el("div",{class:"u-card-h"},el("div",{class:"u-card-t",text:"System tools"}),el("div",{class:"u-card-d",text:sub})),
     el("div",{class:"u-card-c"},grid)));
 }
 

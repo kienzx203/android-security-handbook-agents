@@ -45,8 +45,17 @@ const MCP = [
   { key: "work_add_hint", desc: "Worker: hand a lead to the planner / other workers." },
 ];
 
+import * as customtools from "./customtools.js";
+export const SYSTEM_KEYS = SYSTEM.map((t) => t.key);
+customtools.setSystemKeys(SYSTEM_KEYS);
+
 export function catalog() {
-  const system = SYSTEM.map((t) => ({ ...t, kind: "system" }));
+  const ovr = customtools.overrides();
+  const system = SYSTEM.map((t) => {
+    const o = ovr[t.key] || {};
+    return { key: t.key, system: true, kind: "system", desc: o.description != null ? o.description : t.desc, description: o.description != null ? o.description : t.desc, agents: Array.isArray(o.agents) ? o.agents : [], enabled: o.enabled !== false, calls: 0 };
+  });
   const mcp = MCP.map((t) => ({ ...t, kind: "mcp", server: "mission", loggedAs: "mcp__mission__" + t.key }));
-  return { system, mcp, counts: { system: system.length, mcp: mcp.length } };
+  const custom = customtools.list().map((t) => ({ ...t, system: false, desc: t.description, calls: 0 }));
+  return { system, mcp, custom, counts: { system: system.length, mcp: mcp.length, custom: custom.length } };
 }
