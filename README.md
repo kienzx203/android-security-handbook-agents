@@ -84,9 +84,12 @@ App chọn file config MCP theo thứ tự: 1) env `AFV_CLAUDE_JSON` → 2) `dat
 
 Thêm bằng trang **MCP → Add server** (hoặc `claude mcp add`). Cài nền (Windows PowerShell):
 ```powershell
-winget install Astral.UV OpenJS.NodeJS Python.Python.3.12 Git.Git
+winget install -e --id OpenJS.NodeJS.LTS; winget install -e --id Python.Python.3.12; winget install -e --id Git.Git
+# uv — cung cấp `uvx` (BẮT BUỘC cho ghidra + android), rồi MỞ LẠI PowerShell:
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 mkdir C:\Users\<you>\mcp-servers
 ```
+> Chi tiết từng server + xử lý `uvx not found`: **[MCP-SETUP.md](./MCP-SETUP.md)**.
 
 | Tên | Vai trò | Command · Args | Cài nền |
 |---|---|---|---|

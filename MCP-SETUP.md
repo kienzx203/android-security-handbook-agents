@@ -17,9 +17,11 @@ winget install -e --id EclipseAdoptium.Temurin.17.JDK
 winget install -e --id Apache.Maven
 winget install -e --id Google.PlatformTools      # adb
 winget install -e --id Docker.DockerDesktop      # cho MobSF
-# uv (trình chạy Python của Astral):
+# uv — cung cấp `uvx` (BẮT BUỘC cho ghidra + android):
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
+
+> ⚠️ **uv cài vào `%USERPROFILE%\.local\bin`** — sau khi cài phải **đóng & mở lại PowerShell** (và restart `npm start`) thì `uvx` mới lên PATH. Nếu trang MCP báo `command not found on PATH: uvx` ở card **ghidra**/**android** → đây chính là bước còn thiếu.
 
 Mở **PowerShell mới** và kiểm tra:
 ```powershell
@@ -66,12 +68,18 @@ Config đã trỏ: `node  C:\Users\<you>\mcp-servers\apk-studio-mcp\index.js`.
 ## 4. `android` — điều khiển thiết bị (adb UI)
 
 ```powershell
+# cần uvx — nếu Test báo "command not found: uvx" thì cài uv rồi mở lại PowerShell:
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 adb devices                   # bật USB debugging trên máy/emulator, chấp nhận prompt
 ```
 `uvx` (Bước 0) tự kéo `android-pilot`. Config: `uvx android-pilot`.
 
 ## 5. `ghidra` — native `.so` decompiler
 
+```powershell
+# cần uvx — nếu Test báo "command not found: uvx" thì cài uv rồi mở lại PowerShell:
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
 1. Tải Ghidra: https://github.com/NationalSecurityAgency/ghidra/releases → giải nén (vd `C:\ghidra`).
 2. Tải plugin: https://github.com/LaurieWired/GhidraMCP/releases (`GhidraMCP-*.zip`).
 3. Mở Ghidra → **File → Install Extensions → `+`** → chọn zip → OK → **restart Ghidra**.
