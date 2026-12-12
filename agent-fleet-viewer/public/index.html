@@ -459,6 +459,34 @@
   .sk-item .chev{width:13px;height:13px;flex:none;color:var(--faint);transition:transform .12s ease;display:grid;} .sk-item .chev svg{width:13px;height:13px;} .sk-item.open .chev{transform:rotate(90deg);}
   .sk-item .fld svg{color:#3b82f6;} html[data-theme="hacker"] .sk-item .fld svg,html[data-theme="dark"] .sk-item .fld svg{color:#60a5fa;}
   .sk-file-row{display:flex;align-items:center;gap:7px;padding:5px 9px 5px 31px;border-radius:7px;cursor:pointer;font-size:12px;color:var(--muted);font-family:ui-monospace,monospace;} .sk-file-row:hover{background:var(--elev);color:var(--fg);} .sk-file-row.on{background:var(--elev);color:var(--fg);} .sk-file-row svg{width:13px;height:13px;color:var(--faint);flex:none;}
+
+  /* LLM page (ARTEX profiles / rotation / retries) */
+  .llm-card{display:flex;flex-direction:column;gap:9px;padding:13px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:var(--sh);cursor:pointer;transition:.12s ease;}
+  .llm-card:hover{border-color:var(--border2);}
+  .llm-card.def{border-color:color-mix(in srgb,#f59e0b 55%,var(--border));background:color-mix(in srgb,#f59e0b 6%,var(--surface));}
+  .llm-card .lc-h{display:flex;align-items:center;gap:7px;}
+  .llm-card .lc-star{flex:none;display:grid;color:var(--faint);} .llm-card.def .lc-star{color:#f59e0b;} .llm-card .lc-star svg{width:15px;height:15px;}
+  .llm-card .lc-nm{font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+  .llm-card .lc-model{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);}
+  .llm-card .lc-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--muted);}
+  .llm-card .lc-act{display:flex;align-items:center;gap:6px;margin-top:1px;}
+  .retry-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+  .retry-panel{border:1px solid var(--border);border-radius:11px;padding:13px 14px;background:var(--surface);display:flex;flex-direction:column;gap:7px;}
+  .retry-panel .rp-t{font-weight:600;font-size:13px;}
+  .retry-panel .rp-w{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.03em;}
+  .retry-panel .rp-d{font-size:11.5px;color:var(--muted);line-height:1.5;}
+  .retry-panel .rp-row{display:flex;gap:9px;} .retry-panel .rp-row .u-field{flex:1;}
+  .retry-panel .rp-off{font-size:10.5px;color:var(--faint);}
+  .retry-intro{border:1px dashed var(--border2);border-radius:11px;padding:12px 14px;font-size:12px;color:var(--muted);line-height:1.6;background:var(--surface2);margin-bottom:4px;}
+  .llm-sheet-note{border:1px dashed var(--border2);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--muted);line-height:1.55;background:var(--surface2);}
+  .llm-chain-row{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:12.5px;}
+  .llm-chain-row .no{width:18px;text-align:center;color:var(--faint);font-family:ui-monospace,monospace;flex:none;}
+  /* Settings masonry (ARTEX) */
+  .set-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;align-items:start;}
+  .set-grid .u-card{margin:0;}
+  .u-card-t .u-tile-ic{display:inline-grid;vertical-align:-2px;margin-right:7px;color:var(--muted);} .u-card-t .u-tile-ic svg{width:15px;height:15px;}
+  .set-ref{font-size:10.5px;color:var(--faint);border:1px dashed var(--border2);border-radius:7px;padding:3px 8px;display:inline-block;margin-top:2px;}
+  .set-inert{opacity:.55;pointer-events:none;}
   .sk-pane{overflow-y:auto;padding:20px 24px;min-width:0;}
   .sk-ov .sk-ov-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,160px));gap:12px;}
   .sk-detail{display:flex;flex-direction:column;gap:16px;max-width:900px;}
@@ -866,7 +894,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-28";
+var AFV_BUILD="artex-29";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -1014,6 +1042,7 @@ Object.assign(I18N.en,{
   "fp.sub":"Confirmed findings across all tasks.","fp.empty":"No findings yet. Run a task to collect findings.","fp.task":"Task",
   "set.root":"Projects root","set.root.sub":"Folder scanned for projects.","set.appearance":"Appearance","set.theme":"Theme","set.language":"Language",
   "set.about":"About","set.build":"Build","set.save":"Save","set.engine":"Claude executable","set.sub":"Appearance and application preferences.",
+  "set.ref":"Reference only — needs the ARTEX pentest backend","set.ops":"Pentest operations (ARTEX reference)",
   "dlg.cancel":"Cancel","dlg.confirm":"Confirm",
   "proj.trash.title":"Move “{0}” to trash?","proj.trash.body":"The project folder is moved to .afv-trash and removed from the list. You can undo this right away.","proj.trash.ok":"Move to trash",
   "proj.trashed":"“{0}” moved to trash","proj.undo":"Undo","proj.restored":"“{0}” restored","proj.created":"Project “{0}” created",
@@ -1051,18 +1080,33 @@ Object.assign(I18N.en,{
   "ws.download":"Download","ws.save":"Save","ws.saved":"File saved","ws.created":"Created","ws.deleted":"Deleted","ws.empty":"This folder is empty.",
   "ws.err":"Could not read this folder.","ws.binary":"Binary file — download to view.","ws.toolarge":"File too large to edit inline — download it.","ws.del.body":"Delete “{0}”? This cannot be undone.",
   "nav.llm":"LLM","nav.tool":"Tool","llm.limit.none":"no data yet",
-  "llm.sub":"Default model each role uses. This app drives one logged-in Claude Code CLI — per-task and per-chat pins override these.",
+  "llm.sub":"Format, model, and rate limits shared by all Agents. Click a card to edit; the star marks the active profile.",
   "llm.note":"Single Claude Code CLI · no API keys. Set the default model per role here.",
   "llm.defaults":"Default models","llm.model.default":"Account default",
+  "llm.tab.models":"Model configuration","llm.tab.retry":"Retries and backoff",
+  "llm.btn.rotation":"Rotation settings","llm.btn.claudesub":"Claude Pro/Max","llm.btn.new":"New","llm.on":"On",
+  "llm.setactive":"Set active","llm.active":"Active","llm.healthy":"Healthy","llm.nokey":"No key needed","llm.thinking":"Thinking","llm.fmt.claudesub":"CLAUDE-SUB",
+  "llm.empty.profiles":"No model profiles yet. Click New at the top right to create the first one.",
+  "llm.roles":"Role bindings","llm.account.model":"(account default)",
+  "llm.retry.intro":"A failed model call passes through five retry layers, from inside out: Connection → Empty response → Same-provider safe window → Rotation circuit breaker → Intent rerun. Outer layers run only after inner ones are exhausted, so counts multiply. Leave all fields blank to keep current defaults.",
+  "llm.retry.count":"Retry count","llm.retry.interval":"Interval (ms)","llm.retry.save":"Save","llm.retry.restore":"Restore all defaults","llm.retry.saved":"Saved (local only — this app has one Claude CLI backend)",
+  "llm.rot.title":"LLM rotation · Failover","llm.rot.desc":"When enabled, Agents without a specified model automatically switch to the next profile when the current one is unavailable. This app drives a single Claude Code CLI, so there is one backend and rotation has no effect.",
+  "llm.rot.enable":"Enable rotation","llm.rot.note":"Off by default. With one Claude login there is a single profile; add more providers in ARTEX to use failover.",
+  "llm.sub.title":"Claude Pro/Max","llm.sub.desc":"Subscription models from this server's Claude Code login — no API key needed. These are the model ids the CLI can run.",
+  "llm.pf.new":"New model profile","llm.pf.edit":"Edit profile","llm.pf.name":"Name","llm.pf.format":"Format","llm.pf.model":"Model","llm.pf.baseurl":"Base URL (optional)","llm.pf.proxy":"Proxy (optional)","llm.pf.key":"API key","llm.pf.rps":"Per-second rate limit","llm.pf.rpm":"Per-minute rate limit","llm.pf.ctx":"Context window (K)","llm.pf.inert":"Provider, key, proxy and rate-limit fields apply to ARTEX multi-provider backends. This app runs one Claude login, so only Model and Reasoning effort take effect.","llm.pf.save":"Save","llm.activated":"Activated: {0}",
   "llm.planner":"Planner model","llm.planner.s":"Strong model that plans the mission.",
   "llm.worker":"Worker model","llm.worker.s":"Model the worker pool runs on.",
   "llm.chat":"Chat model","llm.chat.s":"Default for new chat sessions.",
   "llm.effort":"Reasoning effort","llm.effort.s":"Default thinking depth.",
   "llm.save":"Save defaults","llm.saved":"LLM defaults saved","llm.models":"Available models",
-  "tool.sub":"System tool descriptions and bindings, plus this app's MCP mission tools.",
+  "tool.sub":"System tool descriptions and bindings, plus custom tools (command/script/http).",
   "tool.note":"System tools are Claude Code built-ins granted to every agent (not editable — agents already have real Bash/WebFetch). MCP tools are this app's in-process mission blackboard.",
+  "tool.tab.system":"System tools","tool.tab.custom":"Custom tools","tool.new":"New custom tool","tool.calls.n":"Calls {0}",
+  "tool.nodesc":"(no description)","tool.noagent":"(no Agent bound)","tool.badge.custom":"Custom","tool.badge.mcp":"MCP","tool.badge.deferred":"Deferred","tool.badge.disabled":"Disabled",
+  "tool.empty.custom":"(no custom tools yet; click New custom tool at the top right)","tool.empty.custom.q":"No matching custom tools","tool.empty.sys":"No matching system tools",
+  "tool.ct.inert":"Custom tools (command / script / http) are executed by an ARTEX Go backend. This app drives a single Claude Code CLI, so creating or running custom tools is not available here — this editor is a visual reference.",
   "tool.system":"System","tool.system.h":"System tools","tool.mcp.h":"MCP tools","tool.calls":"Calls {0}",
-  "tool.search":"Search tool name, description…","tool.count":"{0} total. Live call counts from the tool-executions log.","tool.count.q":"{0} / {1} matches","tool.nomatch":"No tools match.","tool.allagents":"All agents",
+  "tool.search":"Search tool name, description, Agent…","tool.count":"{0} total. Click a card to view descriptions and bindings.","tool.count.q":"{0} / {1} matches","tool.nomatch":"No tools match.","tool.allagents":"All agents",
   "conv.sec":"Conversations","conv.new":"New chat","conv.new.sub":"A named thread in this project. Pick an agent to give it a persona (optional).",
   "conv.empty":"No conversations yet. Create one above.","conv.empty.pick":"Pick a conversation, or start a new one.",
   "conv.title":"Title","conv.title.ph":"e.g. Recon notes","conv.agent":"Agent","conv.agent.none":"None (plain Claude Code)",
@@ -1082,6 +1126,7 @@ Object.assign(I18N.vi,{
   "fp.sub":"Các lỗ hổng đã xác nhận qua mọi nhiệm vụ.","fp.empty":"Chưa có lỗ hổng. Chạy một nhiệm vụ để thu thập.","fp.task":"Nhiệm vụ",
   "set.root":"Thư mục gốc dự án","set.root.sub":"Thư mục được quét để tìm dự án.","set.appearance":"Giao diện","set.theme":"Chủ đề","set.language":"Ngôn ngữ",
   "set.about":"Giới thiệu","set.build":"Phiên bản","set.save":"Lưu","set.engine":"Claude executable","set.sub":"Giao diện và tùy chọn ứng dụng.",
+  "set.ref":"Chỉ tham khảo — cần backend pentest của ARTEX","set.ops":"Pentest operations (tham khảo ARTEX)",
   "dlg.cancel":"Hủy","dlg.confirm":"Xác nhận",
   "proj.trash.title":"Chuyển “{0}” vào thùng rác?","proj.trash.body":"Thư mục dự án sẽ được chuyển vào .afv-trash và ẩn khỏi danh sách. Bạn có thể hoàn tác ngay.","proj.trash.ok":"Chuyển vào thùng rác",
   "proj.trashed":"Đã chuyển “{0}” vào thùng rác","proj.undo":"Hoàn tác","proj.restored":"Đã khôi phục “{0}”","proj.created":"Đã tạo dự án “{0}”",
@@ -1119,16 +1164,31 @@ Object.assign(I18N.vi,{
   "ws.download":"Tải về","ws.save":"Lưu","ws.saved":"Đã lưu file","ws.created":"Đã tạo","ws.deleted":"Đã xóa","ws.empty":"Thư mục trống.",
   "ws.err":"Không đọc được thư mục này.","ws.binary":"File nhị phân — tải về để xem.","ws.toolarge":"File quá lớn để sửa trực tiếp — hãy tải về.","ws.del.body":"Xóa “{0}”? Không thể hoàn tác.",
   "nav.llm":"LLM","nav.tool":"Tool","llm.limit.none":"chưa có dữ liệu",
-  "llm.sub":"Model mặc định mỗi vai trò. App chạy một Claude Code CLI đã đăng nhập — pin theo task/chat sẽ ghi đè.",
+  "llm.sub":"Format, model và rate limit dùng chung cho mọi Agent. Bấm một card để sửa; dấu sao đánh dấu profile đang hoạt động.",
   "llm.note":"Một Claude Code CLI · không API key. Đặt model mặc định cho từng vai trò ở đây.",
   "llm.defaults":"Model mặc định","llm.model.default":"Mặc định tài khoản",
+  "llm.tab.models":"Cấu hình model","llm.tab.retry":"Retry & backoff",
+  "llm.btn.rotation":"Cài đặt rotation","llm.btn.claudesub":"Claude Pro/Max","llm.btn.new":"Mới","llm.on":"Bật",
+  "llm.setactive":"Đặt hoạt động","llm.active":"Đang dùng","llm.healthy":"Khỏe","llm.nokey":"Không cần key","llm.thinking":"Thinking","llm.fmt.claudesub":"CLAUDE-SUB",
+  "llm.empty.profiles":"Chưa có profile model. Bấm Mới ở góc phải trên để tạo cái đầu tiên.",
+  "llm.roles":"Gán theo vai trò","llm.account.model":"(mặc định tài khoản)",
+  "llm.retry.intro":"Một lệnh gọi model thất bại đi qua năm lớp retry, từ trong ra ngoài: Connection → Empty response → Same-provider safe window → Rotation circuit breaker → Intent rerun. Lớp ngoài chỉ chạy khi lớp trong cạn, nên số lần nhân lên. Để trống mọi ô để giữ mặc định hiện tại.",
+  "llm.retry.count":"Số lần retry","llm.retry.interval":"Khoảng (ms)","llm.retry.save":"Lưu","llm.retry.restore":"Khôi phục mặc định","llm.retry.saved":"Đã lưu (chỉ cục bộ — app chỉ có một backend Claude CLI)",
+  "llm.rot.title":"LLM rotation · Failover","llm.rot.desc":"Khi bật, Agent không chỉ định model sẽ tự chuyển sang profile kế tiếp khi profile hiện tại không khả dụng. App này chạy một Claude Code CLI nên chỉ có một backend, rotation không có tác dụng.",
+  "llm.rot.enable":"Bật rotation","llm.rot.note":"Mặc định tắt. Với một Claude login chỉ có một profile; thêm provider khác trong ARTEX để dùng failover.",
+  "llm.sub.title":"Claude Pro/Max","llm.sub.desc":"Model gói đăng nhập Claude Code của server này — không cần API key. Đây là các model id mà CLI có thể chạy.",
+  "llm.pf.new":"Profile model mới","llm.pf.edit":"Sửa profile","llm.pf.name":"Tên","llm.pf.format":"Format","llm.pf.model":"Model","llm.pf.baseurl":"Base URL (tùy chọn)","llm.pf.proxy":"Proxy (tùy chọn)","llm.pf.key":"API key","llm.pf.rps":"Giới hạn mỗi giây","llm.pf.rpm":"Giới hạn mỗi phút","llm.pf.ctx":"Context window (K)","llm.pf.inert":"Các trường provider, key, proxy, rate-limit chỉ dùng cho backend đa provider của ARTEX. App này chạy một Claude login, nên chỉ Model và Reasoning effort có hiệu lực.","llm.pf.save":"Lưu","llm.activated":"Đã kích hoạt: {0}",
   "llm.planner":"Model Planner","llm.planner.s":"Model mạnh để lập kế hoạch mission.",
   "llm.worker":"Model Worker","llm.worker.s":"Model cho worker pool.",
   "llm.chat":"Model Chat","llm.chat.s":"Mặc định cho phiên chat mới.",
   "llm.effort":"Reasoning effort","llm.effort.s":"Độ sâu suy luận mặc định.",
   "llm.save":"Lưu mặc định","llm.saved":"Đã lưu mặc định LLM","llm.models":"Model khả dụng",
-  "tool.sub":"Mô tả & ràng buộc tool hệ thống, kèm các MCP mission tool của app.",
+  "tool.sub":"Mô tả & ràng buộc tool hệ thống, kèm custom tool (command/script/http).",
   "tool.note":"System tool là built-in của Claude Code cấp cho mọi agent (không sửa — agent đã có Bash/WebFetch thật). MCP tool là blackboard mission in-process của app.",
+  "tool.tab.system":"System tools","tool.tab.custom":"Custom tools","tool.new":"Custom tool mới","tool.calls.n":"Gọi {0}",
+  "tool.nodesc":"(chưa có mô tả)","tool.noagent":"(chưa gán Agent)","tool.badge.custom":"Custom","tool.badge.mcp":"MCP","tool.badge.deferred":"Deferred","tool.badge.disabled":"Tắt",
+  "tool.empty.custom":"(chưa có custom tool; bấm Custom tool mới ở góc phải trên)","tool.empty.custom.q":"Không có custom tool khớp","tool.empty.sys":"Không có system tool khớp",
+  "tool.ct.inert":"Custom tool (command / script / http) được thực thi bởi backend Go của ARTEX. App này chạy một Claude Code CLI nên không thể tạo/chạy custom tool ở đây — trình soạn này chỉ để tham khảo giao diện.",
   "tool.system":"System","tool.system.h":"System tools","tool.mcp.h":"MCP tools (mission)","tool.calls":"{0} lần gọi",
   "conv.sec":"Hội thoại","conv.new":"Chat mới","conv.new.sub":"Một thread đặt tên trong project này. Chọn agent để gán vai trò (tùy chọn).",
   "conv.empty":"Chưa có hội thoại. Tạo một cái ở trên.","conv.empty.pick":"Chọn một hội thoại, hoặc tạo mới.",
@@ -1163,6 +1223,7 @@ var P={
   trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   send:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
   bolt:'<path d="M13 2 4 14h7l-1 8 10-12h-7z"/>',
+  star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
   bot:'<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M8 2h8M9 13h.01M15 13h.01M9 17h6"/>',
   arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   x:'<path d="M6 6l12 12M18 6 6 18"/>',
@@ -2922,52 +2983,206 @@ function llmModelSelect(cur,models){
   list.forEach(function(m){ var o=el("option",{value:m.value}); o.textContent=m.label+(m.desc?(" — "+m.desc):""); sel.appendChild(o); });
   sel.value=cur||""; return sel;
 }
+/* profiles synthesized from the Claude models the single CLI can run */
+function llmProfiles(){
+  var models=(S.llm&&S.llm.models&&S.llm.models.length)?S.llm.models:MODELS.filter(function(m){return m.value;}).map(function(m){return {value:m.value,label:optLabel(m),desc:optDesc(m)};});
+  var cfg=(S.llm&&S.llm.config)||{};
+  var list=[{value:"",name:t("llm.model.default"),model:t("llm.account.model"),desc:""}];
+  models.forEach(function(m){ list.push({value:m.value,name:m.label,model:m.value,desc:m.desc||""}); });
+  var active=cfg.chatModel||"";
+  list.forEach(function(p){ p.active=(p.value===active); });
+  if(!list.some(function(p){return p.active;})) list[0].active=true;
+  return list;
+}
+function llmActivate(value){
+  var cfg=(S.llm&&S.llm.config)||{};
+  api("/api/llm",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({plannerModel:cfg.plannerModel||"",workerModel:cfg.workerModel||"",chatModel:value,effort:cfg.effort||""})}).then(function(r){
+    if(r&&r.error){ toast(r.error,"err"); return; } S.llm.config=r; renderLLM(); }).catch(function(){ toast("save failed","err"); });
+}
+function llmProfileCard(p){
+  var card=el("div",{class:"llm-card"+(p.active?" def":""),onclick:function(){ openLlmProfileSheet(p); }},
+    el("div",{class:"lc-h"},
+      el("span",{class:"lc-star"},icon("star")),
+      el("span",{class:"lc-nm",text:p.name}),
+      el("span",{class:"u-badge out tiny",style:"text-transform:uppercase",text:t("llm.fmt.claudesub")}),
+      el("span",{class:"u-sb green",style:"margin-left:auto",text:t("llm.healthy")})),
+    el("div",{class:"lc-model",text:p.model}),
+    el("div",{class:"lc-meta"},el("span",{text:t("llm.nokey")}),((S.llm.config&&S.llm.config.effort)?el("span",{text:t("llm.thinking")+" "+S.llm.config.effort}):null)),
+    el("div",{class:"lc-act"},
+      p.active?el("button",{class:"u-btn sm",disabled:"1",style:"flex:1;opacity:.6",onclick:function(ev){ ev.stopPropagation(); }},t("llm.active"))
+             :el("button",{class:"u-btn out sm",style:"flex:1",onclick:function(ev){ ev.stopPropagation(); llmActivate(p.value); toast(t("llm.activated",p.name),"ok"); }},t("llm.setactive"))));
+  return card;
+}
+function retryPanel(spec){
+  var cnt=el("input",{class:"u-in u-mono",type:"number",placeholder:"Default "+spec.dc,style:"height:30px"});
+  var intv=el("input",{class:"u-in u-mono",type:"number",placeholder:"Default backoff",style:"height:30px"});
+  return el("div",{class:"retry-panel"},
+    el("div",{class:"rp-t",text:spec.t}),
+    el("div",{class:"rp-w",text:spec.w}),
+    el("div",{class:"rp-d",text:spec.d}),
+    el("div",{class:"rp-row"},
+      el("div",{class:"u-field"},el("div",{class:"u-label",text:t("llm.retry.count")}),cnt),
+      el("div",{class:"u-field"},el("div",{class:"u-label",text:t("llm.retry.interval")}),intv)),
+    el("div",{class:"rp-off",text:spec.off}));
+}
+function renderRetryTab(root){
+  root.appendChild(el("div",{class:"retry-intro",text:t("llm.retry.intro")}));
+  var specs=[
+    {t:"Connection retries",w:"SDK · Before HTTP 200",dc:3,d:"Connection failures or no HTTP 200 yet (reset, timeout, DNS, 408/429/5xx). Resends the same request unchanged.",off:"Blank = default; -1 = no retries, propagate failures immediately."},
+    {t:"Empty-response retries",w:"SDK · OpenAI format only",dc:2,d:"HTTP 200 with a normal stop but no content blocks at all. Resends the entire prompt, so keep the count low.",off:"Blank = default; -1 = return empty responses unchanged."},
+    {t:"Same-provider safe-window retries",w:"Application · Before output delivery",dc:2,d:"Failures after the stream is established but before any token is delivered. Replays the same request on the same profile.",off:"Blank = default; -1 = pass failures to the outer intent rerun layer."},
+    {t:"Rotation circuit breaker",w:"Application · One global process-level state",dc:3,d:"Transient failures trip the circuit after consecutive failures reach the threshold; deterministic failures trip immediately.",off:"Blank = default; -1 = never trip on transient failures."},
+    {t:"Intent reruns",w:"Application · One global process-level state",dc:2,d:"When earlier layers cannot recover, the whole intent restarts from the beginning (outermost layer, multiplies inner attempts).",off:"Blank = default; -1 = no reruns; mark the intent blocked immediately."}
+  ];
+  var grid=el("div",{class:"retry-grid"}); specs.forEach(function(s){ grid.appendChild(retryPanel(s)); }); root.appendChild(grid);
+  root.appendChild(el("div",{class:"u-row",style:"gap:8px;margin-top:12px"},
+    el("button",{class:"u-btn",onclick:function(){ toast(t("llm.retry.saved"),"ok"); }},icon("download"),t("llm.retry.save")),
+    el("button",{class:"u-btn out",onclick:function(){ renderLLM(); }},icon("refresh"),t("llm.retry.restore"))));
+}
+function openLlmRotation(){
+  var ov=el("div",{class:"u-ov",onclick:function(e){ if(e.target===ov) close(); }});
+  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+  var sw=el("input",{type:"checkbox",disabled:"1"});
+  var sheet=el("div",{class:"u-sheet w45"},
+    el("div",{class:"u-sheet-h"},
+      el("div",{class:"u-row",style:"gap:8px"},el("span",{class:"u-tile-ic"},icon("bolt")),el("span",{class:"u-card-t",text:t("llm.rot.title")})),
+      el("div",{class:"u-card-d",style:"margin-top:3px",text:t("llm.rot.desc")}),
+      el("button",{class:"u-ic u-sheet-x",onclick:close},icon("x"))),
+    el("div",{class:"u-sheet-b"},
+      el("label",{class:"u-row",style:"gap:9px;align-items:center"},sw,el("span",{class:"u-label",text:t("llm.rot.enable")})),
+      el("div",{class:"llm-sheet-note",style:"margin-top:12px",text:t("llm.rot.note")})));
+  ov.appendChild(sheet); document.body.appendChild(ov);
+}
+function openClaudeSub(){
+  var ov=el("div",{class:"u-ov",onclick:function(e){ if(e.target===ov) close(); }});
+  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+  var ids=["claude-opus-4-8","claude-opus-5-5","claude-sonnet-5-5","claude-haiku-5-5","claude-fable-5-1","claude-sonnet-4-5","claude-haiku-4-5"];
+  var sheet=el("div",{class:"u-sheet w45"},
+    el("div",{class:"u-sheet-h"},
+      el("div",{class:"u-row",style:"gap:8px"},el("span",{class:"u-tile-ic"},icon("sparkles")),el("span",{class:"u-card-t",text:t("llm.sub.title")})),
+      el("div",{class:"u-card-d",style:"margin-top:3px",text:t("llm.sub.desc")}),
+      el("button",{class:"u-ic u-sheet-x",onclick:close},icon("x"))),
+    el("div",{class:"u-sheet-b"},
+      el("div",{class:"u-row",style:"flex-wrap:wrap;gap:6px"},ids.map(function(m){ return el("span",{class:"u-badge out tiny u-mono",text:m}); })),
+      (S.llm&&S.llm.claudeBin)?el("div",{class:"llm-sheet-note",style:"margin-top:14px",text:S.llm.claudeBin}):null));
+  ov.appendChild(sheet); document.body.appendChild(ov);
+}
+function openLlmProfileSheet(p){
+  var ov=el("div",{class:"u-ov",onclick:function(e){ if(e.target===ov) close(); }});
+  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+  var cfg=(S.llm&&S.llm.config)||{};
+  var isNew=!p;
+  var nameIn=el("input",{class:"u-in",placeholder:"For example: OpenAI production"}); nameIn.value=isNew?"":(p.name||"");
+  var fmt=el("select",{class:"u-sel"}); [["claude-sub","Claude Pro/Max"]].forEach(function(o){ var op=el("option",{value:o[0]}); op.textContent=o[1]; fmt.appendChild(op); });
+  var mdl=llmModelSelect(isNew?"":p.value,S.llm.models);
+  var ef=el("select",{class:"u-sel"}); EFFORTS.forEach(function(o){ var op=el("option",{value:o.value}); op.textContent=optLabel(o); ef.appendChild(op); }); ef.value=cfg.effort||"";
+  function inert(lbl,ph){ var i=el("input",{class:"u-in",placeholder:ph||"",disabled:"1",style:"opacity:.55"}); return el("div",{class:"u-field"},el("div",{class:"u-label",text:lbl}),i); }
+  function field(lbl,node){ return el("div",{class:"u-field"},el("div",{class:"u-label",text:lbl}),node); }
+  var save=el("button",{class:"u-btn",onclick:function(){
+    save.disabled=true;
+    api("/api/llm",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({plannerModel:cfg.plannerModel||"",workerModel:cfg.workerModel||"",chatModel:mdl.value,effort:ef.value})}).then(function(r){ save.disabled=false; if(r&&r.error){toast(r.error,"err");return;} S.llm.config=r; toast(t("llm.saved"),"ok"); close(); renderLLM(); }).catch(function(){ save.disabled=false; toast("save failed","err"); });
+  }},icon("download"),t("llm.pf.save"));
+  var sheet=el("div",{class:"u-sheet w45"},
+    el("div",{class:"u-sheet-h"},
+      el("div",{class:"u-row",style:"gap:8px"},el("span",{class:"u-tile-ic"},icon("brain")),el("span",{class:"u-card-t",text:isNew?t("llm.pf.new"):(t("llm.pf.edit")+": "+p.name)})),
+      el("button",{class:"u-ic u-sheet-x",onclick:close},icon("x"))),
+    el("div",{class:"u-sheet-b",style:"display:grid;gap:12px"},
+      field(t("llm.pf.name"),nameIn),
+      field(t("llm.pf.format"),fmt),
+      field(t("llm.pf.model"),mdl),
+      field(t("llm.effort"),ef),
+      el("div",{class:"llm-sheet-note",text:t("llm.pf.inert")}),
+      el("div",{class:"sheet-row"},inert(t("llm.pf.baseurl"),"https://api.openai.com/v1"),inert(t("llm.pf.proxy"),"http://127.0.0.1:8080")),
+      inert(t("llm.pf.key"),"sk-…"),
+      el("div",{class:"sheet-row"},inert(t("llm.pf.rps"),"0"),inert(t("llm.pf.rpm"),"0"),inert(t("llm.pf.ctx"),"200")),
+      el("div",{style:"display:flex;justify-content:flex-end"},save)));
+  ov.appendChild(sheet); document.body.appendChild(ov);
+}
 function renderLLM(){
   var root=document.getElementById("llm-page"); if(!root) return; clr(root); root.className="u-page";
-  root.appendChild(el("div",{class:"u-head"},el("div",{},el("div",{class:"u-h1"},"LLM"),el("div",{class:"u-sub",text:t("llm.sub")}))));
+  if(!S.llmTab) S.llmTab="profiles";
+  var act=el("div",{class:"u-head-act"},
+    el("button",{class:"u-btn out sm",onclick:openLlmRotation},icon("bolt"),t("llm.btn.rotation")),
+    el("button",{class:"u-btn out sm",onclick:openClaudeSub},icon("sparkles"),t("llm.btn.claudesub")),
+    el("button",{class:"u-btn sm",onclick:function(){ openLlmProfileSheet(null); }},icon("plus"),t("llm.btn.new")));
+  root.appendChild(el("div",{class:"u-head"},el("div",{},el("div",{class:"u-h1"},"LLM"),el("div",{class:"u-sub",text:t("llm.sub")})),act));
   if(!S.llm){ loadLLM(); root.appendChild(el("div",{class:"u-empty",text:t("lib.loading")})); return; }
+  var tabs=el("div",{class:"u-tabs"});
+  [["profiles",t("llm.tab.models")],["retry",t("llm.tab.retry")]].forEach(function(tt){
+    tabs.appendChild(el("button",{class:"u-tab"+(S.llmTab===tt[0]?" on":""),onclick:function(){ S.llmTab=tt[0]; renderLLM(); }},el("span",{text:tt[1]})));
+  });
+  root.appendChild(tabs);
+  if(S.llmTab==="retry"){ renderRetryTab(root); return; }
+  var profs=llmProfiles();
+  var grid=profs.length?el("div",{class:"u-grid"},profs.map(llmProfileCard)):el("div",{class:"u-empty",text:t("llm.empty.profiles")});
+  root.appendChild(grid);
+  /* real per-role bindings (app-specific, functional) */
   var cfg=S.llm.config||{}, models=S.llm.models;
   var pm=llmModelSelect(cfg.plannerModel,models), wm=llmModelSelect(cfg.workerModel,models), cm=llmModelSelect(cfg.chatModel,models);
   var ef=el("select",{class:"u-sel"}); EFFORTS.forEach(function(o){ var op=el("option",{value:o.value}); op.textContent=optLabel(o); ef.appendChild(op); }); ef.value=cfg.effort||"";
-  function field(lbl,sub,node){ return el("div",{class:"u-field"},
-    el("div",{},el("div",{class:"u-label",text:lbl}),el("div",{class:"u-card-d",style:"margin-top:1px",text:sub})), node); }
+  function field(lbl,sub,node){ return el("div",{class:"u-field"},el("div",{},el("div",{class:"u-label",text:lbl}),el("div",{class:"u-card-d",style:"margin-top:1px",text:sub})),node); }
   var save=el("button",{class:"u-btn",onclick:function(){
     save.disabled=true;
-    api("/api/llm",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({plannerModel:pm.value,workerModel:wm.value,chatModel:cm.value,effort:ef.value})}).then(function(r){ save.disabled=false; if(r&&r.error){toast(r.error,"err");return;} S.llm.config=r; toast(t("llm.saved"),"ok"); }).catch(function(){ save.disabled=false; toast("save failed","err"); });
+    api("/api/llm",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({plannerModel:pm.value,workerModel:wm.value,chatModel:cm.value,effort:ef.value})}).then(function(r){ save.disabled=false; if(r&&r.error){toast(r.error,"err");return;} S.llm.config=r; toast(t("llm.saved"),"ok"); renderLLM(); }).catch(function(){ save.disabled=false; toast("save failed","err"); });
   }},icon("download"),t("llm.save"));
-  root.appendChild(el("div",{class:"u-card"},
-    el("div",{class:"u-card-h"},el("div",{class:"u-card-t",text:t("llm.defaults")}),el("div",{class:"u-card-d",text:t("llm.note")+(S.llm.claudeBin?(" · "+S.llm.claudeBin):"")})),
+  root.appendChild(el("div",{class:"u-card",style:"margin-top:14px"},
+    el("div",{class:"u-card-h"},el("div",{class:"u-card-t",text:t("llm.roles")}),el("div",{class:"u-card-d",text:t("llm.note")+(S.llm.claudeBin?(" · "+S.llm.claudeBin):"")})),
     el("div",{class:"u-card-c",style:"display:grid;gap:14px"},
       field(t("llm.planner"),t("llm.planner.s"),pm),
       field(t("llm.worker"),t("llm.worker.s"),wm),
       field(t("llm.chat"),t("llm.chat.s"),cm),
       field(t("llm.effort"),t("llm.effort.s"),ef),
       el("div",{},save))));
-  if(models&&models.length){
-    root.appendChild(el("div",{class:"u-sectitle",style:"margin-top:4px"},icon("brain"),el("span",{text:t("llm.models")}),el("span",{class:"u-badge sec tiny",text:String(models.length)})));
-    root.appendChild(el("div",{class:"u-grid",style:"padding-bottom:8px"},models.map(function(m){
-      return el("div",{class:"u-tile nohov"},
-        el("div",{class:"u-tile-h"},el("span",{class:"u-tile-ic"},icon("brain")),el("span",{class:"u-tile-nm",text:m.label}),el("span",{class:"u-key u-mta",text:m.value})),
-        m.desc?el("div",{class:"u-desc one",text:m.desc}):null);
-    })));
-  }
 }
 
 /* ---------- Tool catalog (System built-ins + MCP mission tools) ---------- */
 function loadTools(){ return api("/api/tools").then(function(d){ S.tools=d||{system:[],mcp:[]}; if(S.page==="tool") renderTool(); }).catch(function(){}); }
 function toolCard(tl){
   var isMcp=tl.kind==="mcp";
-  var card=el("div",{class:"u-tile nohov"},
-    el("div",{class:"u-tile-h"},
-      el("span",{class:"u-tile-nm u-mono",text:tl.key}),
-      isMcp?el("span",{class:"u-badge out tiny",text:"MCP"+(tl.server?(" · "+tl.server):"")}):el("span",{class:"u-badge sec tiny",text:t("tool.system")}),
-      el("span",{class:"u-badge sec tiny u-mta u-num",title:t("tool.calls",String(tl.calls||0)),text:t("tool.calls",String(tl.calls||0))})),
-    el("div",{class:"u-desc one",text:tl.desc||t("ag.nodesc")}));
-  var foot=el("div",{class:"u-row u-mta-top",style:"gap:6px;padding-top:1px"});
+  var top=el("div",{class:"u-tile-h",style:"flex-wrap:wrap"},
+    el("span",{class:"u-tile-nm u-mono",text:tl.key}),
+    isMcp?el("span",{class:"u-badge out tiny",text:t("tool.badge.mcp")+(tl.server?(" · "+tl.server):"")}):el("span",{class:"u-badge sec tiny",text:t("tool.system")}),
+    (tl.deferred?el("span",{class:"u-badge out tiny",text:t("tool.badge.deferred")}):null),
+    (tl.enabled===false?el("span",{class:"u-badge out tiny",style:"color:var(--err)",text:t("tool.badge.disabled")}):null),
+    el("span",{class:"u-badge sec tiny u-mta u-num",title:t("tool.calls.n",String(tl.calls||0)),text:t("tool.calls.n",String(tl.calls||0))}));
+  var card=el("div",{class:"u-tile nohov"},top,
+    el("div",{class:"u-desc one",text:tl.desc||t("tool.nodesc")}));
+  var foot=el("div",{class:"u-row u-mta-top",style:"gap:6px;padding-top:1px;flex-wrap:wrap"});
   if(tl.errors) foot.appendChild(el("span",{class:"u-badge dstr tiny",text:tl.errors+" errors"}));
-  foot.appendChild(el("span",{style:"font-size:10px;color:var(--faint)",text:isMcp?(tl.loggedAs||""):t("tool.allagents")}));
+  foot.appendChild(el("span",{class:"u-badge out tiny",style:"color:var(--faint)",text:isMcp?(tl.loggedAs||t("tool.noagent")):t("tool.allagents")}));
   card.appendChild(foot);
   return card;
+}
+function openCustomToolSheet(){
+  var ov=el("div",{class:"u-ov",onclick:function(e){ if(e.target===ov) close(); }});
+  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+  function field(lbl,node){ return el("div",{class:"u-field"},el("div",{class:"u-label",text:lbl}),node); }
+  var keyIn=el("input",{class:"u-in u-mono",placeholder:"For example, nmap_scan"});
+  var descIn=el("textarea",{class:"u-ta",style:"min-height:56px",placeholder:"Description (sent to the model)"});
+  var typeSel=el("select",{class:"u-sel"}); [["shell","shell (Bash environment declaration)"],["command","command (shell command template)"],["script","script (Python script)"],["http","http (API request)"]].forEach(function(o){ var op=el("option",{value:o[0]}); op.textContent=o[1]; typeSel.appendChild(op); });
+  var cmdIn=el("textarea",{class:"u-ta u-mono",style:"min-height:60px",placeholder:"nmap -p {ports} {target}"});
+  var agents=(S.library&&S.library.agents)?S.library.agents:[];
+  var bindBox=el("div",{class:"u-row",style:"flex-direction:column;gap:5px;align-items:stretch"});
+  if(agents.length) agents.forEach(function(a){ bindBox.appendChild(el("label",{class:"u-row",style:"gap:8px;opacity:.55"},el("input",{type:"checkbox",disabled:"1"}),el("span",{class:"u-mono",style:"font-size:12px",text:a.id}),el("span",{class:"u-card-d",text:a.name}))); });
+  else bindBox.appendChild(el("div",{class:"u-card-d",text:"(no Agents)"}));
+  var testOut=el("pre",{class:"sk-pre",style:"min-height:40px;margin-top:6px",text:"(no output)"});
+  var createBtn=el("button",{class:"u-btn",onclick:function(){ toast(t("tool.ct.inert"),"err"); }},icon("plus"),"Create");
+  var sheet=el("div",{class:"u-sheet w45"},
+    el("div",{class:"u-sheet-h"},
+      el("div",{class:"u-row",style:"gap:8px"},el("span",{class:"u-tile-ic"},icon("wrench")),el("span",{class:"u-card-t",text:t("tool.new")})),
+      el("div",{class:"u-card-d",style:"margin-top:3px",text:"shell declares a Bash environment tool using only a name and description. command/script/http require execution specifications."}),
+      el("button",{class:"u-ic u-sheet-x",onclick:close},icon("x"))),
+    el("div",{class:"u-sheet-b",style:"display:grid;gap:12px"},
+      el("div",{class:"llm-sheet-note",text:t("tool.ct.inert")}),
+      field("Key",keyIn),
+      field("Description (sent to the model)",descIn),
+      field("Type",typeSel),
+      field("Command template (placeholder {param})",cmdIn),
+      field("Bind Agents",bindBox),
+      el("label",{class:"u-row",style:"gap:9px;align-items:center;opacity:.55"},el("input",{type:"checkbox",disabled:"1",checked:"1"}),el("span",{class:"u-label",text:"Enabled"})),
+      el("div",{class:"u-field"},el("div",{class:"u-label",text:"Test run (uses current form without saving)"}),el("textarea",{class:"u-ta u-mono",disabled:"1",style:"min-height:44px;opacity:.55",placeholder:'{"target":"example.com"}'}),testOut),
+      el("div",{style:"display:flex;justify-content:flex-end"},createBtn)));
+  ov.appendChild(sheet); document.body.appendChild(ov);
 }
 function renderTool(){
   var root=document.getElementById("tool-page"); if(!root) return; clr(root); root.className="u-page";
@@ -2979,21 +3194,44 @@ function renderTool(){
     el("div",{class:"u-head-act"},el("div",{class:"u-search",style:"width:264px"},icon("search"),searchIn))));
   if(!S.tools){ loadTools(); root.appendChild(el("div",{class:"u-empty",text:t("lib.loading")})); return; }
   var d=S.tools, q=(S.toolQ||"").toLowerCase();
+  var sysAll=(d.system||[]).concat((d.mcp||[]));
   var tabs=el("div",{class:"u-tabs"});
-  [["system",t("tool.system.h"),(d.system||[]).length],["mcp",t("tool.mcp.h"),(d.mcp||[]).length]].forEach(function(tt){
+  [["system",t("tool.tab.system"),sysAll.length],["custom",t("tool.tab.custom"),0]].forEach(function(tt){
     tabs.appendChild(el("button",{class:"u-tab"+(S.toolTab===tt[0]?" on":""),onclick:function(){ S.toolTab=tt[0]; renderTool(); }},
       el("span",{text:tt[1]}),el("span",{class:"u-badge tiny sec",text:String(tt[2])})));
   });
   root.appendChild(tabs);
-  var all=(S.toolTab==="mcp"?(d.mcp||[]):(d.system||[]));
+  if(S.toolTab==="custom"){
+    var cgrid=el("div",{class:"u-empty",text:q?t("tool.empty.custom.q"):t("tool.empty.custom")});
+    root.appendChild(el("div",{class:"u-card"},
+      el("div",{class:"u-card-h"},
+        el("div",{},el("div",{class:"u-card-t",text:t("tool.tab.custom")}),el("div",{class:"u-card-d",text:t("tool.count",String(0))})),
+        el("button",{class:"u-btn sm",style:"margin-left:auto",onclick:openCustomToolSheet},icon("plus"),t("tool.new"))),
+      el("div",{class:"u-card-c"},cgrid)));
+    return;
+  }
+  var all=sysAll;
   var list=q?all.filter(function(tl){ return (tl.key+" "+(tl.desc||"")+" "+(tl.loggedAs||"")).toLowerCase().indexOf(q)>=0; }):all;
-  var grid=list.length?el("div",{class:"u-grid"},list.map(toolCard)):el("div",{class:"u-empty",text:q?t("tool.nomatch"):t("ag.empty")});
+  var grid=list.length?el("div",{class:"u-grid"},list.map(toolCard)):el("div",{class:"u-empty",text:q?t("tool.empty.sys"):t("ag.empty")});
   var sub=q?t("tool.count.q",String(list.length),String(all.length)):t("tool.count",String(all.length));
   root.appendChild(el("div",{class:"u-card"},
-    el("div",{class:"u-card-h"},el("div",{class:"u-card-t",text:S.toolTab==="mcp"?t("tool.mcp.h"):t("tool.system.h")}),el("div",{class:"u-card-d",text:sub})),
+    el("div",{class:"u-card-h"},el("div",{class:"u-card-t",text:t("tool.tab.system")}),el("div",{class:"u-card-d",text:sub})),
     el("div",{class:"u-card-c"},grid)));
 }
 
+function setCardT(iconName,title){ return el("div",{class:"u-card-t"},el("span",{class:"u-tile-ic"},icon(iconName)),el("span",{text:title})); }
+/* ARTEX pentest-ops card (reference shell — no backend here) */
+function setRefCard(iconName,title,desc,controls){
+  return el("div",{class:"u-card"},
+    el("div",{class:"u-card-h"},setCardT(iconName,title),el("div",{class:"u-card-d",text:desc})),
+    el("div",{class:"u-card-c",style:"display:grid;gap:10px"},
+      el("div",{class:"set-inert"},controls),
+      el("span",{class:"set-ref",text:t("set.ref")})));
+}
+function setToggle(label,on){ return el("label",{class:"u-row",style:"gap:9px;align-items:center"},el("input",{type:"checkbox",disabled:"1",checked:on?"1":undefined}),el("span",{class:"u-label",text:label})); }
+function setInput(label,ph){ return el("div",{class:"u-field"},el("div",{class:"u-label",text:label}),el("input",{class:"u-in",disabled:"1",placeholder:ph||""})); }
+function setNum(label,ph){ return el("div",{class:"u-field"},el("div",{class:"u-label",text:label}),el("input",{class:"u-in u-mono",type:"number",disabled:"1",placeholder:ph||"",style:"width:120px"})); }
+function setSel(label,opts){ var s=el("select",{class:"u-sel",disabled:"1"}); opts.forEach(function(o){ var op=el("option"); op.textContent=o; s.appendChild(op); }); return el("div",{class:"u-field"},el("div",{class:"u-label",text:label}),s); }
 function renderSettings(){
   var root=document.getElementById("settings"); if(!root) return; clr(root); root.className="u-page";
   root.appendChild(el("div",{class:"u-head"},el("div",{},el("div",{class:"u-h1"},t("nav.settings")),el("div",{class:"u-sub",text:t("set.sub")}))));
@@ -3001,16 +3239,30 @@ function renderSettings(){
   themeSel.addEventListener("change",function(){ applyTheme(themeSel.value); });
   var langSel=el("select",{class:"u-sel"}); [["en","English"],["vi","Tiếng Việt"]].forEach(function(m){ var o=el("option",{value:m[0]}); o.textContent=m[1]; if(LANG===m[0])o.selected=true; langSel.appendChild(o); });
   langSel.addEventListener("change",function(){ setLang(langSel.value); });
-  root.appendChild(el("div",{class:"u-card"},
-    el("div",{class:"u-card-h"},el("div",{class:"u-card-t",text:t("set.appearance")})),
-    el("div",{class:"u-card-c",style:"display:grid;gap:14px;grid-template-columns:1fr 1fr;max-width:520px"},
+  var grid=el("div",{class:"set-grid"});
+  /* functional cards */
+  grid.appendChild(el("div",{class:"u-card"},
+    el("div",{class:"u-card-h"},setCardT("sparkles",t("set.appearance"))),
+    el("div",{class:"u-card-c",style:"display:grid;gap:14px"},
       el("div",{class:"u-field"},el("div",{class:"u-label",text:t("set.theme")}),themeSel),
       el("div",{class:"u-field"},el("div",{class:"u-label",text:t("set.language")}),langSel))));
-  root.appendChild(el("div",{class:"u-card"},
-    el("div",{class:"u-card-h"},el("div",{class:"u-card-t",text:t("set.about")})),
+  grid.appendChild(el("div",{class:"u-card"},
+    el("div",{class:"u-card-h"},setCardT("history",t("set.about"))),
     el("div",{class:"u-card-c",style:"display:flex;flex-direction:column;gap:8px"},
       el("div",{class:"u-row",style:"justify-content:space-between"},el("span",{class:"u-card-d",text:t("set.build")}),el("b",{class:"u-mono",style:"font-size:13px",text:AFV_BUILD})),
       el("div",{class:"u-row",style:"justify-content:space-between"},el("span",{class:"u-card-d",text:"K1nzr3c0n · agent-fleet-viewer"}),el("b",{class:"u-mono",style:"font-size:13px",text:"vanilla · 0 deps"})))));
+  /* ARTEX pentest-ops reference shells */
+  grid.appendChild(setRefCard("download","Binary self-update","Compares the running version with the latest release and updates in place.",el("div",{class:"u-row",style:"gap:8px"},el("button",{class:"u-btn out sm",disabled:"1"},"Check for updates"),el("button",{class:"u-btn sm",disabled:"1"},"Up to date"))));
+  grid.appendChild(setRefCard("bolt","Traffic capture","Capture requests/responses through the built-in intercepting proxy for agent tools.",setToggle("Traffic capture enabled",false)));
+  grid.appendChild(setRefCard("bolt","Target / global proxy (Burp)","Route all platform and agent traffic through an upstream proxy such as Burp.",el("div",{class:"u-row",style:"flex-direction:column;gap:9px;align-items:stretch"},setToggle("Route all traffic through this proxy",false),setInput("Proxy address","http://127.0.0.1:8080"),el("div",{class:"u-row",style:"gap:8px"},el("button",{class:"u-btn out sm",disabled:"1"},"Test"),el("button",{class:"u-btn sm",disabled:"1"},t("set.save"))))));
+  grid.appendChild(setRefCard("bolt","Noise governor","How loud active checks are against a target. Paces scanners and request concurrency.",setSel("Profile",["quiet — low & slow","balanced — default moderate pacing","aggressive — fast, authorized window"])));
+  grid.appendChild(setRefCard("shield","Operational constraints injection","Inject safety/scope constraints into planner and worker system prompts.",el("div",{class:"u-row",style:"flex-direction:column;gap:9px;align-items:stretch"},setToggle("Inject into Planner",true),setToggle("Inject into Worker",true))));
+  grid.appendChild(setRefCard("search","Web search","Enable web_search for agents and pick a search backend.",el("div",{class:"u-row",style:"flex-direction:column;gap:9px;align-items:stretch"},setToggle("Web search enabled",false),setSel("Backend",["ddgs (DuckDuckGo)","brave-free","tavily","deepseek"]))));
+  grid.appendChild(setRefCard("wrench","Python interpreter","Path to the Python interpreter used by script tools.",el("div",{class:"u-row",style:"flex-direction:column;gap:9px;align-items:stretch"},setInput("Interpreter path","/usr/bin/python3"),el("div",{class:"u-row",style:"gap:8px"},el("button",{class:"u-btn out sm",disabled:"1"},"Detect"),el("button",{class:"u-btn sm",disabled:"1"},t("set.save"))))));
+  grid.appendChild(setRefCard("cpu","Worker pool size","How many worker agents run concurrently per mission.",setNum("Workers","3")));
+  grid.appendChild(setRefCard("bolt","Max concurrent LLM","Global cap on concurrent model calls (0 = unlimited).",setNum("Max concurrent","0")));
+  grid.appendChild(setRefCard("msg","Chat send mode","Keyboard behavior for sending a chat message.",setSel("Send with",["Enter to send","Cmd/Ctrl + Enter to send"])));
+  root.appendChild(grid);
 }
 
 /* ---------- boot ---------- */
