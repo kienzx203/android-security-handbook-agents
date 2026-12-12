@@ -944,7 +944,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="0xDR0ID-66";
+var AFV_BUILD="0xDR0ID-67";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -3927,7 +3927,9 @@ function mcpTest(name){
   var box=document.getElementById("mcptest-"+name); if(box){ clr(box); box.appendChild(el("span",{class:"u-sub2",text:"Testing…"})); }
   api("/api/mcp/servers/"+encodeURIComponent(name)+"/test",{method:"POST"}).then(function(r){
     if(!box) return; clr(box);
-    var ok=r&&r.ok; box.appendChild(el("span",{class:"mcp-tr "+(ok?"ok":"bad")},icon(ok?"check":"x"),(r&&(r.detail||r.error))||"failed"));
+    if(r&&r.ok===true){ box.appendChild(el("span",{class:"mcp-tr ok"},icon("check"),r.detail||"ok")); }
+    else if(r&&(r.unknown||r.ok===null)){ box.appendChild(el("span",{class:"mcp-tr",style:"color:var(--muted)"},icon("activity"),r.detail||"unknown")); }
+    else { box.appendChild(el("span",{class:"mcp-tr bad"},icon("x"),(r&&(r.detail||r.error))||"failed")); }
   }).catch(function(){ if(box){ clr(box); box.appendChild(el("span",{class:"mcp-tr bad"},icon("x"),"test failed")); } });
 }
 function mcpDelete(s){

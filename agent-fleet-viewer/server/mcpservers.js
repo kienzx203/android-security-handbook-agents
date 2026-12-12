@@ -140,9 +140,23 @@ export async function test(name) {
   if (!s) throw new Error("unknown MCP server: " + name);
   if (s.transport === "stdio") {
     if (!s.command) return { ok: false, detail: "no command set" };
-    const r = spawnSync("sh", ["-c", 'command -v "$1" || which "$1"', "sh", s.command], { encoding: "utf8" });
+    const cmd = s.command;
+    // Windows absolute path (e.g. C:\...\python.exe) → check the real file via /mnt.
+    const win = cmd.match(/^([A-Za-z]):[\\/](.*)$/);
+    if (win) {
+      const wsl = "/mnt/" + win[1].toLowerCase() + "/" + win[2].replace(/\\/g, "/");
+      return fs.existsSync(wsl)
+        ? { ok: true, detail: "file có thật: " + cmd }
+        : { ok: false, detail: "không thấy file (chưa build/cài?): " + cmd };
+    }
+    // Managing the native Windows config, but the command is a bare name → it resolves
+    // on the WINDOWS PATH, which this WSL process cannot see. Don't report a false error.
+    if (CLAUDE_JSON.startsWith("/mnt/") && !cmd.includes("/")) {
+      return { ok: null, unknown: true, detail: "lệnh PATH phía Windows — xác minh bằng /mcp trong Claude Code" };
+    }
+    const r = spawnSync("sh", ["-c", 'command -v "$1" || which "$1"', "sh", cmd], { encoding: "utf8" });
     const found = (r.stdout || "").trim().split(/\r?\n/)[0];
-    return found ? { ok: true, detail: "found on PATH: " + found } : { ok: false, detail: "command not found on PATH: " + s.command };
+    return found ? { ok: true, detail: "found on PATH: " + found } : { ok: false, detail: "command not found on PATH: " + cmd };
   }
   try {
     const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 6000);
