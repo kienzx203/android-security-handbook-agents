@@ -21,7 +21,13 @@ import * as projects from "./projects.js";
 const CFG_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "data", "mcp-config.json");
 function resolveClaudeJson() {
   if (process.env.AFV_CLAUDE_JSON) return path.resolve(process.env.AFV_CLAUDE_JSON);
-  try { const c = JSON.parse(fs.readFileSync(CFG_FILE, "utf8")); if (c && c.claudeJsonPath) return path.resolve(String(c.claudeJsonPath)); } catch {}
+  try {
+    const c = JSON.parse(fs.readFileSync(CFG_FILE, "utf8"));
+    const p = c && c.claudeJsonPath ? String(c.claudeJsonPath) : "";
+    // Running natively on Windows, a WSL-style "/mnt/..." override is invalid → ignore it and
+    // use the native ~/.claude.json (same file). The override only matters for the WSL-hybrid run.
+    if (p && !(process.platform === "win32" && /^\/mnt\//i.test(p))) return path.resolve(p);
+  } catch {}
   return path.join(os.homedir(), ".claude.json");
 }
 const CLAUDE_JSON = resolveClaudeJson();
@@ -141,20 +147,23 @@ export async function test(name) {
   if (s.transport === "stdio") {
     if (!s.command) return { ok: false, detail: "no command set" };
     const cmd = s.command;
-    // Windows absolute path (e.g. C:\...\python.exe) → check the real file via /mnt.
+    const onWin = process.platform === "win32";
+    // Absolute Windows path (e.g. C:\...\python.exe) → check the real file. On WSL, translate to /mnt.
     const win = cmd.match(/^([A-Za-z]):[\\/](.*)$/);
     if (win) {
-      const wsl = "/mnt/" + win[1].toLowerCase() + "/" + win[2].replace(/\\/g, "/");
-      return fs.existsSync(wsl)
+      const target = onWin ? cmd : "/mnt/" + win[1].toLowerCase() + "/" + win[2].replace(/\\/g, "/");
+      return fs.existsSync(target)
         ? { ok: true, detail: "file có thật: " + cmd }
         : { ok: false, detail: "không thấy file (chưa build/cài?): " + cmd };
     }
-    // Managing the native Windows config, but the command is a bare name → it resolves
-    // on the WINDOWS PATH, which this WSL process cannot see. Don't report a false error.
-    if (CLAUDE_JSON.startsWith("/mnt/") && !cmd.includes("/")) {
+    // Running under WSL but managing the native Windows config: a bare command resolves on the
+    // WINDOWS PATH, which this WSL process cannot see. Don't report a false error.
+    if (!onWin && CLAUDE_JSON.startsWith("/mnt/") && !cmd.includes("/")) {
       return { ok: null, unknown: true, detail: "lệnh PATH phía Windows — xác minh bằng /mcp trong Claude Code" };
     }
-    const r = spawnSync("sh", ["-c", 'command -v "$1" || which "$1"', "sh", cmd], { encoding: "utf8" });
+    const r = onWin
+      ? spawnSync("where", [cmd], { encoding: "utf8" })
+      : spawnSync("sh", ["-c", 'command -v "$1" || which "$1"', "sh", cmd], { encoding: "utf8" });
     const found = (r.stdout || "").trim().split(/\r?\n/)[0];
     return found ? { ok: true, detail: "found on PATH: " + found } : { ok: false, detail: "command not found on PATH: " + cmd };
   }

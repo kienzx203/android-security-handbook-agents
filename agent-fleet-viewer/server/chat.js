@@ -115,7 +115,7 @@ const sessions = new Map(); // conversationId -> ChatSession
 function detectClaude() {
   if (process.env.AFV_CLAUDE_BIN && fs.existsSync(process.env.AFV_CLAUDE_BIN)) return process.env.AFV_CLAUDE_BIN;
   for (const c of ["claude", "claude.cmd", "claude.exe"]) {
-    try { const p = execSync(`command -v ${c}`, { stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); if (p) return p; } catch {}
+    try { const w = process.platform === "win32" ? "where" : "command -v"; const p = execSync(`${w} ${c}`, { stdio: ["ignore", "pipe", "ignore"] }).toString().trim().split(/\r?\n/)[0]; if (p) return p; } catch {}
   }
   return undefined; // fall back to the SDK's bundled binary
 }

@@ -101,14 +101,17 @@ export async function runExec({ kind, exec, params }) {
   if (kind === "shell") return { output: "a shell-kind tool is a bash environment declaration and has nothing to execute", is_error: true };
   if (kind === "command") {
     const cmd = subst(exec.command || "", params);
-    const r = spawnSync("bash", ["-lc", cmd], { encoding: "utf8", timeout, maxBuffer: 4 * 1024 * 1024 });
+    const r = process.platform === "win32"
+      ? spawnSync("cmd", ["/d", "/s", "/c", cmd], { encoding: "utf8", timeout, maxBuffer: 4 * 1024 * 1024 })
+      : spawnSync("bash", ["-lc", cmd], { encoding: "utf8", timeout, maxBuffer: 4 * 1024 * 1024 });
     if (r.error) return { output: String(r.error.message || r.error), is_error: true };
     return { output: clip((r.stdout || "") + (r.stderr ? "\n" + r.stderr : "")), is_error: r.status !== 0 };
   }
   if (kind === "script") {
     const env = { ...process.env };
     for (const k of Object.keys(params)) env["TOOL_" + k.toUpperCase()] = String(params[k]);
-    const r = spawnSync("python3", ["-I", "-c", String(exec.code || ""), "--"], { input: JSON.stringify(params), env, encoding: "utf8", timeout, maxBuffer: 4 * 1024 * 1024 });
+    const py = process.platform === "win32" ? "python" : "python3";
+    const r = spawnSync(py, ["-I", "-c", String(exec.code || ""), "--"], { input: JSON.stringify(params), env, encoding: "utf8", timeout, maxBuffer: 4 * 1024 * 1024 });
     if (r.error) return { output: String(r.error.message || r.error), is_error: true };
     return { output: clip((r.stdout || "") + (r.stderr ? "\n" + r.stderr : "")), is_error: r.status !== 0 };
   }

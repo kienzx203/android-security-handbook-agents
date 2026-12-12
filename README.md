@@ -59,28 +59,25 @@ cp -r .claude/agents/* ~/.claude/agents/
 Kiểm tra: trong Claude Code gõ `/agents` → thấy `ash-01-…-expert` … `ash-81-…-expert`.
 
 ### Phase 3 · Chạy app 0xDR0ID (phần B)
-```bash
+**Khuyến nghị: chạy bằng Node trên Windows** (PowerShell) — để phiên chat trong app lái **Claude Windows**
+và tự nạp **6 MCP server** từ config Windows (mọi thứ Windows-native, không lệch WSL):
+```powershell
 cd agent-fleet-viewer
 npm install
 npm start                 # mở http://127.0.0.1:4317
-# npm run demo            # feed demo xem nhanh
 ```
-- Sửa `server/*.js` (backend) → **restart** `node server/index.js`.
-- Sửa `public/index.html` (frontend) → chỉ **refresh** trình duyệt.
+> App tự dò `claude.cmd`/`claude.exe` trên PATH; chat dùng `settingSources:["user"]` nên **tự load MCP + handbook** từ `C:\Users\<you>\.claude.json`. Không cần `data/mcp-config.json` khi chạy native Windows.
+- Sửa `server/*.js` (backend) → **restart** `npm start`. Sửa `public/index.html` → chỉ **refresh** trình duyệt.
 
-### Phase 4 · Trỏ app tới đúng config Claude
-App chọn file config MCP theo thứ tự ưu tiên:
-1. env `AFV_CLAUDE_JSON`
-2. `agent-fleet-viewer/data/mcp-config.json` → `claudeJsonPath` *(bền, không cần env — khuyến nghị)*
-3. `~/.claude.json` (mặc định)
+### Phase 4 · Config Claude app quản lý
+App chọn file config MCP theo thứ tự: 1) env `AFV_CLAUDE_JSON` → 2) `data/mcp-config.json` → `claudeJsonPath` → 3) `~/.claude.json` (mặc định).
 
-**Chạy app trong WSL nhưng dùng Claude trên Windows?** `data/` bị gitignore nên tự tạo:
-`agent-fleet-viewer/data/mcp-config.json`
-```json
-{ "claudeJsonPath": "/mnt/c/Users/<you>/.claude.json" }
-```
-Restart app → trang **MCP** quản lý đúng `C:\Users\<you>\.claude.json` (ghi atomic + backup `.afv-backup`).
-> ⚠️ Đừng nhét env vào `npm` script trên WSL: `npm` ở đây thường là npm **Windows** (chạy qua `cmd.exe`) nên vỡ cú pháp shell — dùng `mcp-config.json`.
+- **Chạy native Windows (khuyến nghị):** không cần làm gì — app dùng `C:\Users\<you>\.claude.json` mặc định, cùng file Claude CLI Windows đọc. (Nếu còn file `data/mcp-config.json` kiểu `/mnt/...` từ setup cũ, app **tự bỏ qua** trên Windows.)
+- **Chạy WSL-hybrid (tuỳ chọn):** nếu vẫn muốn chạy app trong WSL mà quản lý Claude Windows, tạo `agent-fleet-viewer/data/mcp-config.json`:
+  ```json
+  { "claudeJsonPath": "/mnt/c/Users/<you>/.claude.json" }
+  ```
+  Lưu ý: chạy WSL thì chat trong app lái **Claude WSL** (không có 6 MCP server Windows) — chỉ trang MCP là đồng bộ. Muốn chat dùng được 6 server → chạy native Windows.
 
 ### Phase 5 · Bộ 6 MCP server Android-RE
 > 📘 **Chi tiết cài nền từng server (Windows):** [MCP-SETUP.md](./MCP-SETUP.md)
