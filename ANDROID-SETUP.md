@@ -80,6 +80,47 @@ adb shell getprop ro.build.version.release
 
 ---
 
+## 4b. Chạy emulator với quyền ghi /system (writable-system)
+
+Cần cho RE: push file vào `/system`, cài **CA cert hệ thống** (đọc HTTPS của app), sửa `hosts`, thay lib…
+Yêu cầu: AVD dùng ảnh **google_apis / AOSP** (KHÔNG playstore) để `adb root` chạy được.
+
+```powershell
+emulator -list-avds                         # lấy tên AVD, vd Pixel_8_Pro
+# Cold boot KÈM -writable-system (BẮT BUỘC; nút ▶ trong GUI KHÔNG truyền cờ này):
+emulator -avd Pixel_8_Pro -writable-system -no-snapshot
+```
+Mở PowerShell thứ 2:
+```powershell
+adb root
+adb remount                                 # nếu OK → /system đã ghi được, xong
+# nếu remount đòi tắt verity:
+adb disable-verity
+adb reboot
+# chờ boot xong; nếu bạn TẮT rồi MỞ LẠI emulator thì phải kèm -writable-system lần nữa
+adb root
+adb remount
+```
+> Cách gộp (mới hơn): `adb remount -R` = remount + tự reboot. Nếu `disable-verity` làm **treo máy** (hay gặp ở API cũ): thay bằng `adb shell avbctl disable-verification` rồi `adb reboot`.
+
+Kiểm tra đã ghi được:
+```powershell
+adb shell mount | findstr /i system         # thấy "rw"
+adb shell "touch /system/_rw_test && echo WRITABLE_OK"
+```
+
+**Cài CA cert hệ thống** (để Burp/mitmproxy giải mã HTTPS của app targetSdk ≥ 24):
+```powershell
+# Tạo tên hash (máy có openssl): openssl x509 -inform PEM -subject_hash_old -in cert.pem  → đổi tên cert thành <hash>.0
+adb push <hash>.0 /data/local/tmp/
+adb shell "mv /data/local/tmp/<hash>.0 /system/etc/security/cacerts/ && chmod 644 /system/etc/security/cacerts/<hash>.0 && chown root:root /system/etc/security/cacerts/<hash>.0"
+adb reboot
+```
+
+> **API 37 là bản preview** — nếu writable-system/verity giở chứng, tạo AVD **API 34 hoặc 35 (google_apis, x86_64)**: 2 bản này được cộng đồng xác nhận chạy ổn writable-system.
+
+---
+
 ## 5. (Tuỳ chọn) frida-server trên máy ảo — cho dynamic analysis/hook
 ```powershell
 pip install frida-tools
