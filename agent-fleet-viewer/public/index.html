@@ -430,10 +430,13 @@
 
   /* session tab: lanes | transcript */
   .sess-wrap{display:grid;grid-template-columns:252px 1fr;height:100%;}
-  .lanes{border-right:1px solid var(--border);background:var(--bg2);overflow:auto;padding:12px 10px;}
-  .lane-g{font-size:11px;letter-spacing:0;color:var(--muted);font-weight:500;margin:14px 4px 6px;display:flex;align-items:center;gap:7px;} .lane-g svg{width:13px;height:13px;}
-  .se-railhd{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 6px;} .se-rh-t{font-size:12px;font-weight:600;}
-  .se-tasktotal{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:0 4px 8px;border-bottom:1px solid var(--border);margin-bottom:4px;} .se-tt-l{font-size:11px;color:var(--muted);}
+  .lanes{border-right:1px solid var(--border);background:var(--bg2);overflow:auto;padding:14px 11px;}
+  .lane-g{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:700;margin:16px 5px 7px;display:flex;align-items:center;gap:7px;} .lane-g svg{width:12px;height:12px;opacity:.85;}
+  .se-railhd{display:flex;align-items:center;justify-content:space-between;padding:2px 5px 11px;} .se-rh-t{font-size:13px;font-weight:700;letter-spacing:.01em;}
+  .se-tasktotal{display:flex;flex-direction:column;gap:8px;padding:10px 12px;margin:2px 3px 10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--sh);} .se-tt-l{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);font-weight:700;} .se-tasktotal .tokmeter{gap:7px;}
+  .lane-empty{padding:11px 11px;font-size:11.5px;color:var(--faint);line-height:1.5;background:var(--bg);border:1px dashed var(--border);border-radius:10px;margin:2px 3px 6px;}
+  .pane-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:100%;color:var(--faint);text-align:center;padding:28px;}
+  .pane-empty-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:var(--surface);border:1px solid var(--border);color:var(--muted);} .pane-empty-ic svg{width:21px;height:21px;} .pane-empty .pe-tx{font-size:13px;max-width:360px;line-height:1.6;}
   .se-new{margin-left:auto;display:inline-flex;align-items:center;gap:3px;border:none;background:transparent;color:var(--muted);cursor:pointer;font:inherit;font-size:11px;padding:2px 5px;border-radius:6px;} .se-new:hover{background:var(--elev);color:var(--fg);} .se-new svg{width:12px;height:12px;}
   .ov-wrap,.m-scroll{position:absolute;inset:0;overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px;}
   .ov-tiles{display:grid;gap:12px;grid-template-columns:repeat(2,1fr);} @media(min-width:900px){.ov-tiles{grid-template-columns:repeat(4,1fr);}}
@@ -512,9 +515,9 @@
   .sk-body-l{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px;}
   .sk-pre{border:1px solid var(--border);background:var(--bg);border-radius:10px;padding:14px;font-family:"Geist Mono",ui-monospace,monospace;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;margin:0;}
   .lane-g:first-child{margin-top:2px;} .lane-g svg{width:13px;height:13px;}
-  .lane{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:9px;border:1px solid transparent;cursor:pointer;font-size:12.5px;margin-bottom:3px;transition:.12s ease;}
-  .lane:hover{background:var(--elev);}
-  .lane.on{background:var(--surface);border-color:var(--border);box-shadow:var(--sh);}
+  .lane{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:9px;border:1px solid transparent;cursor:pointer;font-size:12.5px;margin-bottom:2px;transition:.12s ease;color:var(--muted);}
+  .lane:hover{background:var(--elev);color:var(--fg);}
+  .lane.on{background:var(--surface);border-color:var(--border);box-shadow:var(--sh);color:var(--fg);font-weight:500;}
   .lane .wid{font-size:10px;color:var(--faint);font-family:"Geist Mono",ui-monospace,monospace;flex:none;}
   .lane .wt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
   .lane .live{font-size:9px;font-weight:700;color:var(--run);border:1px solid color-mix(in srgb,var(--run) 35%,transparent);border-radius:999px;padding:0 6px;flex:none;}
@@ -593,7 +596,7 @@
   .sevb{display:inline-flex;align-items:center;gap:5px;border:1px solid;border-radius:999px;padding:1px 8px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-family:"Geist Mono",ui-monospace,monospace;flex:none;}
   .sdot{width:7px;height:7px;border-radius:50%;flex:none;}
   /* lane accent + session panel */
-  .lane-acc{width:3px;height:15px;border-radius:2px;flex:none;}
+  .lane-acc{width:3px;height:16px;border-radius:3px;flex:none;}
   .spanel{display:flex;flex-direction:column;overflow:hidden;min-width:0;}
   .spanel-hd{flex:none;display:flex;align-items:center;gap:9px;padding:11px 18px;border-bottom:1px solid var(--border);background:var(--bg);}
   .spanel-t{font-weight:650;font-size:13.5px;line-height:18px;}
@@ -910,7 +913,7 @@
       <button class="tb-trig" id="sb-trig" title="Toggle sidebar"><span class="ic" id="ic-trig"></span></button>
       <span class="grow"></span>
       <span class="tb-conn" id="st-conn" title="connection"><span class="ic" id="ic-conn"></span></span>
-      <span class="tb-ver" id="tb-ver">Version · 0xDR0ID-62</span>
+      <span class="tb-ver" id="tb-ver">Version · 0xDR0ID-63</span>
       <button class="tb-ic" id="btn-theme" title="Theme"><span class="ic" id="ic-theme"></span></button>
       <button class="tb-ic" id="btn-reset" title="Reset"><span class="ic" id="ic-reset"></span></button>
       <span class="tb-account" id="tb-account" title="Operator"><span class="nu-av sm">OP</span></span>
@@ -935,7 +938,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="0xDR0ID-62";
+var AFV_BUILD="0xDR0ID-63";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -2422,7 +2425,7 @@ function renderSession(mv,p){
   var wrap=el("div",{class:"sess-wrap"}), lanes=el("div",{class:"lanes"});
   // rail header (ARTEX "Sessions · Live" + "Task total" tokens)
   lanes.appendChild(el("div",{class:"se-railhd"},el("span",{class:"se-rh-t",text:t("se.sessions")}),running?el("span",{class:"live"},el("span",{class:"d"}),t("st.live")):null));
-  lanes.appendChild(el("div",{class:"se-tasktotal"},el("span",{class:"se-tt-l",text:t("se.tasktotal")+" ·"}),tokMeter(tk)));
+  lanes.appendChild(el("div",{class:"se-tasktotal"},el("span",{class:"se-tt-l",text:t("se.tasktotal")}),tokMeter(tk)));
   // Main Agent group
   lanes.appendChild(el("div",{class:"lane-g"},icon("user"),el("span",{style:"flex:1",text:t("se.mainagent")}),
     el("button",{class:"se-new",title:t("se.new"),onclick:function(e){ e.stopPropagation(); lg.main=[]; S.mlane="main"; renderMissionBody(); }},icon("plus"),el("span",{text:t("se.new")}))));
@@ -2438,7 +2441,7 @@ function renderSession(mv,p){
   var wmap={}; (ms.workers||[]).forEach(function(w){wmap[w.id]=w;});
   Object.keys(lg.workers||{}).forEach(function(k){ if(!wmap[k]) wmap[k]={id:k,status:"done"}; });
   var ids=Object.keys(wmap).sort(function(a,b){return (parseInt(b.slice(1))||0)-(parseInt(a.slice(1))||0);});
-  if(!ids.length) lanes.appendChild(el("div",{class:"empty",style:"padding:12px 6px;text-align:left"},t("m.workers.none")));
+  if(!ids.length) lanes.appendChild(el("div",{class:"lane-empty",text:t("m.workers.none")}));
   ids.forEach(function(id){ var w=wmap[id]; lanes.appendChild(laneItem(id,{wid:id,title:trunc(w.title||t("lane.worker"),30),status:w.status,live:w.status==="running"})); });
   wrap.appendChild(lanes);
 
@@ -2463,7 +2466,7 @@ function renderSession(mv,p){
     sys.forEach(function(e){ tr.appendChild(el("div",{class:"sysline"+(e.level==="error"?" error":"")},el("span",{class:"tm",text:hhmm(e.t)}),el("span",{},e.text))); });
   } else if(isMain){
     var mn=lg.main||[];
-    if(!mn.length) tr.appendChild(el("div",{class:"empty",style:"text-align:left"},t("se.main.empty")));
+    if(!mn.length) tr.appendChild(el("div",{class:"pane-empty"},el("span",{class:"pane-empty-ic"},icon("bot")),el("div",{class:"pe-tx",text:t("se.main.empty")})));
     mn.forEach(function(m){ var node=msgNode(m); if(node) tr.appendChild(node); });
   } else {
     var arr = lane==="planner" ? lg.planner : (lg.workers&&lg.workers[lane])||[];
