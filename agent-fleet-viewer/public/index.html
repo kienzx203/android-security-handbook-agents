@@ -908,7 +908,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-44";
+var AFV_BUILD="artex-45";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -3453,7 +3453,7 @@ function openLlmProfileSheet(p){
       el("div",{class:"u-row",style:"gap:8px"},el("span",{class:"u-tile-ic"},icon("brain")),el("span",{class:"u-card-t",text:isNew?t("llm.pf.new"):(t("llm.pf.edit")+": "+(p.name||""))})),
       el("div",{class:"u-card-d",style:"margin-top:3px",text:isNew?t("llm.pf.newdesc"):t("llm.pf.editdesc")}),
       el("button",{class:"u-ic u-sheet-x",onclick:close},icon("x"))),
-    el("div",{class:"u-sheet-b",style:"display:grid;gap:12px"},
+    el("div",{class:"u-sheet-b",style:"display:flex;flex-direction:column;gap:14px"},
       el("div",{class:"sheet-row"},sf(t("llm.pf.name"),nameIn),sf(t("llm.pf.format"),fmt)),
       field(t("llm.pf.model"),mrow),
       field(t("llm.effort"),ef),
@@ -3464,7 +3464,7 @@ function openLlmProfileSheet(p){
       el("div",{class:"sheet-row"},sf(t("llm.pf.rps"),rpsIn),sf(t("llm.pf.rpm"),rpmIn),sf(t("llm.pf.ctx"),ctxIn)),
       el("div",{class:"u-card-d",style:"margin-top:-4px",text:"Rate limit 0 = unlimited, shared by all Agents. Context window is in K (thousand tokens): 0 defaults to 200K; maximum 1000 (1M)."}),
       field("Max concurrent requests",maxcIn,"Caps this profile's in-flight requests. 0 inherits the global System setting."),
-      el("div",{class:"u-row",style:"justify-content:flex-end;gap:8px"},ftKids)));
+      el("div",{class:"u-row",style:"justify-content:flex-end;gap:8px;margin-top:auto;padding-top:14px;border-top:1px solid var(--border)"},ftKids)));
   ov.appendChild(sheet); document.body.appendChild(ov);
 }
 function renderLLM(){
@@ -3543,12 +3543,12 @@ function openToolEditor(tl){
       el("div",{class:"u-row",style:"gap:8px"},el("span",{class:"u-tile-ic"},icon("wrench")),el("span",{class:"u-card-t u-mono",text:tl.key})),
       el("div",{class:"u-card-d",style:"margin-top:3px",text:"Edit description, parameter defaults, and Agent bindings"}),
       el("button",{class:"u-ic u-sheet-x",onclick:close},icon("x"))),
-    el("div",{class:"u-sheet-b",style:"display:grid;gap:12px"},
+    el("div",{class:"u-sheet-b",style:"display:flex;flex-direction:column;gap:14px"},
       field("Bind Agents (which Agents receive this tool)",bind.box),
       el("label",{class:"u-row",style:"gap:9px;align-items:center"},enCb,el("span",{class:"u-label",text:"Enabled"})),
       field("Tool description (sent to the model)",descIn),
       pkeys.length?el("div",{class:"u-field"},el("div",{class:"u-label",text:"Parameters (name, type, and required flag are read-only; descriptions and defaults are editable)"}),paramsBox):null,
-      el("div",{class:"u-row",style:"gap:8px;justify-content:flex-end"},
+      el("div",{class:"u-row",style:"gap:8px;justify-content:flex-end;margin-top:auto;padding-top:14px;border-top:1px solid var(--border)"},
         el("button",{class:"u-btn out sm",onclick:function(){ api("/api/tools/"+encodeURIComponent(tl.key)+"/reset",{method:"POST"}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); return; } toast('Restored “'+tl.key+'” to code defaults',"ok"); close(); loadTools(); }).catch(function(){ toast("request failed","err"); }); }},icon("refresh"),"Restore defaults"),
         el("button",{class:"u-btn sm",onclick:function(){ api("/api/tools/"+encodeURIComponent(tl.key),{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({description:descIn.value,agents:bind.get(),enabled:enCb.checked,schema:sch})}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); return; } toast('Saved tool “'+tl.key+'”',"ok"); close(); loadTools(); }).catch(function(){ toast("request failed","err"); }); }},icon("check"),"Save"))));
   ov.appendChild(sheet); document.body.appendChild(ov);
@@ -3628,7 +3628,7 @@ function openCustomToolSheet(tool){
       toast(isNew?"Custom tool created":"Saved","ok"); close(); loadTools();
     }).catch(function(){ toast("request failed","err"); });
   }
-  var footer=el("div",{class:"u-row",style:"gap:8px;justify-content:flex-end"});
+  var footer=el("div",{class:"u-row",style:"gap:8px;justify-content:flex-end;margin-top:auto;padding-top:14px;border-top:1px solid var(--border)"});
   if(!isNew) footer.appendChild(el("button",{class:"u-btn out sm",style:"color:var(--err);margin-right:auto",onclick:function(){ confirmDialog({title:'Delete “'+tool.key+'”?',body:"This action cannot be undone.",confirmLabel:"Delete",cancelLabel:t("dlg.cancel"),danger:true}).then(function(ok){ if(!ok) return; api("/api/tools/custom/"+encodeURIComponent(tool.key),{method:"DELETE"}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); return; } toast("Deleted","ok"); close(); loadTools(); }); }); }},icon("trash"),"Delete"));
   footer.appendChild(el("button",{class:"u-btn sm",onclick:save},icon("check"),isNew?"Create":"Save"));
   var toggles=el("div",{class:"u-row",style:"gap:18px;flex-wrap:wrap"},el("label",{class:"u-row",style:"gap:8px;align-items:center"},enCb,el("span",{class:"u-label",text:"Enabled"})),el("label",{class:"u-row",style:"gap:8px;align-items:center"},defCb,el("span",{class:"u-label",text:"Deferred (only for many infrequently used tools)"})));
@@ -3637,7 +3637,7 @@ function openCustomToolSheet(tool){
       el("div",{class:"u-row",style:"gap:8px"},el("span",{class:"u-tile-ic"},icon("wrench")),el("span",{class:"u-card-t",text:isNew?"New custom tool":("Edit "+tool.key)})),
       el("div",{class:"u-card-d",style:"margin-top:3px",text:"shell declares a Bash environment tool using only a name and description. command/script/http require execution specifications."}),
       el("button",{class:"u-ic u-sheet-x",onclick:close},icon("x"))),
-    el("div",{class:"u-sheet-b",style:"display:grid;gap:12px"},
+    el("div",{class:"u-sheet-b",style:"display:flex;flex-direction:column;gap:14px"},
       field("Key",keyIn),
       field("Description (sent to the model)",descIn),
       field("Type",typeSel),
