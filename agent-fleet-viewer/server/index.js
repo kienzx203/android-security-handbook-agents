@@ -69,6 +69,16 @@ app.post("/api/library/agent", wrap((req) => { const r = library.addAgent(req.bo
 app.delete("/api/library/skill/:id", wrap((req) => { const r = library.removeSkill(req.params.id); syncLibraryToAll(); return r; }));
 app.delete("/api/library/agent/:id", wrap((req) => { const r = library.removeAgent(req.params.id); agentcfg.remove(req.params.id); syncLibraryToAll(); return r; }));
 
+// ---- Skill page: file tree editor + per-skill meta + per-Agent visibility ----
+app.get("/api/library/skill/:id/file", wrap((req) => library.readSkillFile(req.params.id, req.query.path)));
+app.put("/api/library/skill/:id/file", wrap((req) => { const r = library.writeSkillFile(req.params.id, req.body?.path, req.body?.content); syncLibraryToAll(); return r; }));
+app.delete("/api/library/skill/:id/file", wrap((req) => { const r = library.deleteSkillPath(req.params.id, req.query.path); syncLibraryToAll(); return r; }));
+app.post("/api/library/skill/:id/dir", wrap((req) => { const r = library.createSkillDir(req.params.id, req.body?.path); syncLibraryToAll(); return r; }));
+app.post("/api/library/skill/upload", wrap((req) => { const r = library.installSkillZip(req.body?.data, !!req.body?.overwrite); syncLibraryToAll(); return r; }));
+app.put("/api/library/skill/:id/meta", wrap((req) => { const r = library.updateSkillMeta(req.params.id, req.body || {}); syncLibraryToAll(); return r; }));
+app.get("/api/library/skill/:id/visibility", wrap((req) => library.skillVisibility(req.params.id)));
+app.post("/api/skill-visibility/toggle", wrap((req) => library.toggleSkillVisibility(req.body?.agent_id, req.body?.skill_name, !!req.body?.visible)));
+
 // ---- Agent detail drawer (config / prompt versions / mission brains / wrap-up / visibility) ----
 app.get("/api/agents/:key", wrap((req) => agentcfg.getDetail(req.params.key)));
 app.put("/api/agents/:key/config", wrap((req) => agentcfg.saveConfig(req.params.key, req.body || {})));

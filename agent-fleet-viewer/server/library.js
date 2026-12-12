@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -41,13 +42,42 @@ function parseFront(md) {
 function front(obj) {
   return "---\n" + Object.entries(obj).filter(([, v]) => v != null && v !== "").map(([k, v]) => `${k}: ${v}`).join("\n") + "\n---\n";
 }
+// comma/space list -> array of trimmed names
+function splitList(s) { return String(s || "").split(/[,\n]/).map((x) => x.trim()).filter(Boolean); }
+// reject path traversal; return a clean relative path under a skill dir
+function safeRel(p) {
+  const rel = String(p == null ? "" : p).replace(/\\/g, "/").replace(/^\/+/, "");
+  const parts = rel.split("/").filter((s) => s !== "");
+  if (!parts.length || parts.some((s) => s === "." || s === "..")) throw new Error("invalid path");
+  return parts.join("/");
+}
+// recursive file tree: dirs carry a trailing "/", files do not (ARTEX skillFileNode.files)
+function walkSkillTree(dir, base) {
+  base = base || "";
+  let out = [];
+  let ents;
+  try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch { return out; }
+  ents.sort((a, b) => { const ad = a.isDirectory(), bd = b.isDirectory(); if (ad !== bd) return ad ? -1 : 1; return a.name.toLowerCase().localeCompare(b.name.toLowerCase()); });
+  for (const e of ents) {
+    if (e.name.startsWith(".")) continue;
+    const rel = base ? base + "/" + e.name : e.name;
+    if (e.isDirectory()) { out.push(rel + "/"); out = out.concat(walkSkillTree(path.join(dir, e.name), rel)); }
+    else out.push(rel);
+  }
+  return out;
+}
+function skillMeta(id) {
+  let f = {};
+  try { f = parseFront(fs.readFileSync(path.join(SKILLS, safeId(id), "SKILL.md"), "utf8")); } catch {}
+  return { name: f.name || id, description: f.description || "", license: f.license || "", compatibility: f.compatibility || "", mcps: splitList(f.mcps) };
+}
 
 export function listSkills() {
   return safeReaddir(SKILLS)
     .filter((e) => { try { return fs.statSync(path.join(SKILLS, e)).isDirectory(); } catch { return false; } })
     .map((e) => {
       let f = {}; try { f = parseFront(fs.readFileSync(path.join(SKILLS, e, "SKILL.md"), "utf8")); } catch {}
-      return { id: e, name: f.name || e, description: f.description || "" };
+      return { id: e, name: f.name || e, description: f.description || "", license: f.license || "", compatibility: f.compatibility || "", mcps: splitList(f.mcps), calls: 0, tasks: 0, usage_agents: [] };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -70,15 +100,23 @@ export function listAgents() {
 }
 export function summary() { return { skills: listSkills().length, agents: listAgents().length }; }
 
-export function addSkill({ name, description = "", body = "" } = {}) {
+export function addSkill({ name, description = "", body = "", instructions = "", license = "", compatibility = "", mcps = [] } = {}) {
   ensureDirs();
   const id = slugify(name);
   const dir = path.join(SKILLS, id);
   if (fs.existsSync(dir)) throw new Error("a skill with that name already exists");
+  const nm = name.trim();
+  const desc = String(description).replace(/\n/g, " ").trim();
+  const mcpArr = Array.isArray(mcps) ? mcps : splitList(mcps);
+  const fm = { name: nm, description: desc };
+  if (String(license).trim()) fm.license = String(license).trim();
+  if (String(compatibility).trim()) fm.compatibility = String(compatibility).trim();
+  if (mcpArr.length) fm.mcps = mcpArr.join(", ");
+  const text = (instructions || body || "").trim() || `## ${nm}\n\n<!-- Describe the procedure here -->\n\n1. \n2. \n3. \n`;
   fs.mkdirSync(dir, { recursive: true });
-  const md = front({ name: name.trim(), description: String(description).replace(/\n/g, " ").trim() }) + "\n" + (body || `# ${name.trim()}\n`);
+  const md = front(fm) + "\n" + text;
   fs.writeFileSync(path.join(dir, "SKILL.md"), md.endsWith("\n") ? md : md + "\n");
-  return { id, name: name.trim(), description };
+  return { id, name: nm, description: desc };
 }
 export function addAgent({ name, description = "", body = "", tools = "" } = {}) {
   ensureDirs();
@@ -123,13 +161,124 @@ export function setAgentBody(id, body) {
   fs.writeFileSync(file, (fm ? (fm.endsWith("\n") ? fm : fm + "\n") : "") + nb + (nb.endsWith("\n") ? "" : "\n"));
   return { ok: true };
 }
-// Full detail for one skill: frontmatter + SKILL.md body + the skill folder's file list.
+// Full detail for one skill: frontmatter meta + SKILL.md body + the recursive file
+// tree (dirs carry a trailing "/"). calls/tasks/usage are 0/empty — this app does not
+// track per-skill invocations (shown as real zeros, not fabricated).
 export function skillDetail(id) {
   const dir = path.join(SKILLS, safeId(id));
-  let f = {}, body = "", files = [];
+  let f = {}, body = "";
   try { const raw = fs.readFileSync(path.join(dir, "SKILL.md"), "utf8"); f = parseFront(raw); body = raw.replace(/^---\s*\n[\s\S]*?\n---\s*\n?/, "").trim(); } catch {}
-  try { files = fs.readdirSync(dir).filter((e) => { try { return fs.statSync(path.join(dir, e)).isFile(); } catch { return false; } }); } catch {}
-  return { id, name: f.name || id, description: f.description || "", body, files };
+  return { id, name: f.name || id, description: f.description || "", license: f.license || "", compatibility: f.compatibility || "", mcps: splitList(f.mcps), body, files: walkSkillTree(dir), calls: 0, tasks: 0, usage_agents: [], last_used: null };
+}
+// --- skill file operations (used by the Skill page file-tree editor) ---
+export function readSkillFile(id, rel) {
+  const p = path.join(SKILLS, safeId(id), safeRel(rel));
+  if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) throw new Error("not found");
+  return { file: safeRel(rel), content: fs.readFileSync(p, "utf8") };
+}
+export function writeSkillFile(id, rel, content) {
+  const r = safeRel(rel);
+  const p = path.join(SKILLS, safeId(id), r);
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, String(content == null ? "" : content));
+  return { ok: true, file: r };
+}
+export function createSkillDir(id, rel) {
+  const r = safeRel(rel);
+  fs.mkdirSync(path.join(SKILLS, safeId(id), r), { recursive: true });
+  return { ok: true, dir: r };
+}
+export function deleteSkillPath(id, rel) {
+  const r = safeRel(rel);
+  const p = path.join(SKILLS, safeId(id), r);
+  if (!fs.existsSync(p)) throw new Error("not found");
+  if (r === "SKILL.md") throw new Error("SKILL.md cannot be deleted");
+  fs.rmSync(p, { recursive: true, force: true });
+  return { deleted: r };
+}
+// Rewrite ONLY the SKILL.md frontmatter (description/license/compatibility/mcps),
+// preserving the body — matches ARTEX updateSkillMeta.
+export function updateSkillMeta(id, meta) {
+  const dir = path.join(SKILLS, safeId(id));
+  const file = path.join(dir, "SKILL.md");
+  let raw = ""; try { raw = fs.readFileSync(file, "utf8"); } catch { throw new Error("not found"); }
+  const f = parseFront(raw);
+  const body = raw.replace(/^---\s*\n[\s\S]*?\n---\s*\n?/, "");
+  const fm = { name: f.name || id, description: f.description || "" };
+  if (meta.description != null) fm.description = String(meta.description).replace(/\n/g, " ").trim();
+  const lic = meta.license != null ? meta.license : f.license;
+  const comp = meta.compatibility != null ? meta.compatibility : f.compatibility;
+  const mcpArr = meta.mcps != null ? (Array.isArray(meta.mcps) ? meta.mcps : splitList(meta.mcps)) : splitList(f.mcps);
+  if (String(lic || "").trim()) fm.license = String(lic).trim();
+  if (String(comp || "").trim()) fm.compatibility = String(comp).trim();
+  if (mcpArr.length) fm.mcps = mcpArr.join(", ");
+  fs.writeFileSync(file, front(fm) + "\n" + body.replace(/^\n+/, ""));
+  return { ok: true };
+}
+// --- per-Agent skill visibility (sidecar; stored for parity, like the drawer) ---
+const SKILL_VIS = path.join(DATA_DIR, "skill-visibility.json");
+function readVis() { try { return JSON.parse(fs.readFileSync(SKILL_VIS, "utf8")) || {}; } catch { return {}; } }
+function writeVis(v) { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(SKILL_VIS, JSON.stringify(v, null, 2)); }
+// Install a skill from an uploaded .zip (base64). Dependency-free ZIP reader:
+// parse the central directory, inflate each entry (stored/deflate), require a
+// SKILL.md, and write the skill folder. Rejects zip-slip paths.
+export function installSkillZip(base64, overwrite) {
+  const buf = Buffer.from(String(base64 || ""), "base64");
+  if (buf.length < 22) throw new Error("not a zip file");
+  let eo = -1;
+  for (let i = buf.length - 22; i >= 0 && buf.length - i < 66000; i--) { if (buf.readUInt32LE(i) === 0x06054b50) { eo = i; break; } }
+  if (eo < 0) throw new Error("not a zip file");
+  const count = buf.readUInt16LE(eo + 10);
+  let p = buf.readUInt32LE(eo + 16);
+  const entries = [];
+  for (let n = 0; n < count && p + 46 <= buf.length; n++) {
+    if (buf.readUInt32LE(p) !== 0x02014b50) break;
+    const method = buf.readUInt16LE(p + 10), csize = buf.readUInt32LE(p + 20);
+    const nlen = buf.readUInt16LE(p + 28), elen = buf.readUInt16LE(p + 30), clen = buf.readUInt16LE(p + 32);
+    const lho = buf.readUInt32LE(p + 42);
+    const name = buf.toString("utf8", p + 46, p + 46 + nlen);
+    entries.push({ name, method, csize, lho });
+    p = p + 46 + nlen + elen + clen;
+  }
+  const files = [];
+  for (const e of entries) {
+    if (e.name.endsWith("/")) continue;
+    if (buf.readUInt32LE(e.lho) !== 0x04034b50) continue;
+    const start = e.lho + 30 + buf.readUInt16LE(e.lho + 26) + buf.readUInt16LE(e.lho + 28);
+    const comp = buf.slice(start, start + e.csize);
+    let data;
+    if (e.method === 0) data = comp;
+    else if (e.method === 8) data = zlib.inflateRawSync(comp);
+    else throw new Error("unsupported compression in zip");
+    files.push({ name: e.name.replace(/\\/g, "/"), data });
+  }
+  const skill = files.find((f) => /(^|\/)SKILL\.md$/i.test(f.name));
+  if (!skill) throw new Error("the archive must contain a SKILL.md");
+  const prefix = skill.name.slice(0, skill.name.length - "SKILL.md".length);
+  const f = parseFront(skill.data.toString("utf8"));
+  const id = slugify((f.name || "").trim() || (prefix ? prefix.replace(/\/+$/, "").split("/").pop() : "") || "skill");
+  const dir = path.join(SKILLS, id);
+  if (fs.existsSync(dir)) { if (!overwrite) throw new Error("Already exists"); fs.rmSync(dir, { recursive: true, force: true }); }
+  let wrote = 0;
+  for (const file of files) {
+    if (prefix && file.name.indexOf(prefix) !== 0) continue;
+    const parts = file.name.slice(prefix.length).split("/").filter((s) => s !== "");
+    if (!parts.length || parts.some((s) => s === "." || s === "..")) continue;
+    const dest = path.join(dir, parts.join("/"));
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, file.data);
+    wrote++;
+  }
+  return { name: id, files: wrote };
+}
+export function skillVisibility(name) { const v = readVis(); return { agents: Array.isArray(v[name]) ? v[name] : [] }; }
+export function toggleSkillVisibility(agentId, name, visible) {
+  const v = readVis();
+  const set = new Set(Array.isArray(v[name]) ? v[name] : []);
+  if (visible) set.add(agentId); else set.delete(agentId);
+  v[name] = Array.from(set);
+  writeVis(v);
+  return { ok: true, agents: v[name] };
 }
 export function agentDetail(id) {
   const list = listAgents().find((a) => a.id === id) || { id, name: id, description: "", tools: "" };
