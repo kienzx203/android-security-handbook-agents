@@ -83,6 +83,8 @@ Restart app → trang **MCP** quản lý đúng `C:\Users\<you>\.claude.json` (g
 > ⚠️ Đừng nhét env vào `npm` script trên WSL: `npm` ở đây thường là npm **Windows** (chạy qua `cmd.exe`) nên vỡ cú pháp shell — dùng `mcp-config.json`.
 
 ### Phase 5 · Bộ 6 MCP server Android-RE
+> 📘 **Chi tiết cài nền từng server (Windows):** [MCP-SETUP.md](./MCP-SETUP.md)
+
 Thêm bằng trang **MCP → Add server** (hoặc `claude mcp add`). Cài nền (Windows PowerShell):
 ```powershell
 winget install Astral.UV OpenJS.NodeJS Python.Python.3.12 Git.Git
@@ -125,6 +127,6 @@ rm -rf ~/.claude/skills/ash-* ~/.claude/agents/ash-*-expert.md
 ```
 
 ## 5. Tài liệu
-[ROUTING.md](./ROUTING.md) (định tuyến 81 chương) · [README_AI.md](./README_AI.md) (bootstrap AI) · [agent-fleet-viewer/README.md](./agent-fleet-viewer/README.md) (app) · [RESOURCES.md](./RESOURCES.md) · [ATTRIBUTION.md](./ATTRIBUTION.md)
+[MCP-SETUP.md](./MCP-SETUP.md) (cài nền 6 MCP server) · [ROUTING.md](./ROUTING.md) (định tuyến 81 chương) · [README_AI.md](./README_AI.md) (bootstrap AI) · [agent-fleet-viewer/README.md](./agent-fleet-viewer/README.md) (app) · [RESOURCES.md](./RESOURCES.md) · [ATTRIBUTION.md](./ATTRIBUTION.md)
 
 > ℹ️ `data/` trong app là **local, gitignore** (LLM key/profile, library, `mcp-config.json`, `mobsf.json`, workspaces) — không lên git.
