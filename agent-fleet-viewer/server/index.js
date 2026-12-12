@@ -23,6 +23,7 @@ import * as toolcat from "./tools.js";
 import * as customtools from "./customtools.js";
 import * as conversations from "./conversations.js";
 import * as agentcfg from "./agentcfg.js";
+import * as tasktemplates from "./tasktemplates.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.AFV_PORT ? Number(process.env.AFV_PORT) : 4317;
@@ -140,6 +141,12 @@ app.post("/api/tools/custom", wrap((req) => customtools.create(req.body || {})))
 app.put("/api/tools/custom/:key", wrap((req) => customtools.update(req.params.key, req.body || {})));
 app.delete("/api/tools/custom/:key", wrap((req) => customtools.remove(req.params.key)));
 app.post("/api/tools/custom/test", wrap((req) => customtools.runExec(req.body || {})));
+
+// task templates (named presets that pre-fill the New-task form)
+app.get("/api/task-templates", wrap(() => tasktemplates.list()));
+app.post("/api/task-templates", wrap((req) => tasktemplates.create(req.body || {})));
+app.put("/api/task-templates/:id", wrap((req) => tasktemplates.update(req.params.id, req.body || {})));
+app.delete("/api/task-templates/:id", wrap((req) => tasktemplates.remove(req.params.id)));
 
 // mission board
 app.get("/api/board", wrap((req) => board.get(projects.resolveProjectPath(req.query.project))));

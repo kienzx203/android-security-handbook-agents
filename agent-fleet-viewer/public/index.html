@@ -582,6 +582,22 @@
   .inp:focus{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px var(--acc-weak);}
   .inp.ta{resize:vertical;min-height:40px;line-height:1.5;}
   .chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--fg);cursor:pointer;} .chk input{width:15px;height:15px;accent-color:var(--acc);}
+  .sheet-adv-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);margin-top:2px;}
+  /* task-template picker (in New-task sheet) */
+  .tpl-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .tpl-acts{display:flex;gap:6px;}
+  .tpl-mini{border:1px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;padding:4px 8px;border-radius:7px;display:inline-flex;align-items:center;gap:5px;}
+  .tpl-mini:hover{color:var(--acc);background:var(--acc-weak);} .tpl-mini svg{width:13px;height:13px;} .tpl-mini:disabled{opacity:.45;cursor:not-allowed;}
+  /* task-template manager (2-pane) */
+  .ttm-wrap{display:flex;gap:14px;min-height:300px;}
+  .ttm-rail{width:188px;flex:none;display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--border);padding-right:12px;}
+  .ttm-list{display:flex;flex-direction:column;gap:3px;overflow:auto;max-height:50vh;}
+  .ttm-item{text-align:left;background:transparent;border:none;color:var(--fg);font:inherit;padding:7px 9px;border-radius:8px;cursor:pointer;min-width:0;}
+  .ttm-item:hover{background:var(--elev);} .ttm-item.on{background:var(--acc-weak);}
+  .ttm-item b{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .ttm-item.on b{color:var(--acc);}
+  .ttm-item span{display:block;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ttm-form{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0;}
+  @media(max-width:640px){ .ttm-wrap{flex-direction:column;} .ttm-rail{width:auto;border-right:none;border-bottom:1px solid var(--border);padding-right:0;padding-bottom:12px;} }
   /* SevBadge */
   .sevb{display:inline-flex;align-items:center;gap:5px;border:1px solid;border-radius:999px;padding:1px 8px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-family:ui-monospace,monospace;flex:none;}
   .sdot{width:7px;height:7px;border-radius:50%;flex:none;}
@@ -930,7 +946,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-49";
+var AFV_BUILD="artex-50";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -1012,12 +1028,14 @@ Object.assign(I18N.en,{
   "lane.main":"Main Agent","lane.planner":"Planner","lane.worker":"Worker","lane.workers":"Workers","lane.system":"System",
   "st.idle":"Idle","st.running":"Running","st.paused":"Paused","st.done":"Completed","st.stopped":"Stopped","st.failed":"Failed","st.live":"Live",
   "btn.create":"Create","btn.creating":"Creating","btn.newtask":"New task","btn.pause":"Pause","btn.resume":"Resume","btn.stop":"Stop","btn.cancel":"Cancel",
-  "sheet.title":"New task","sheet.sub":"Enter the test target and objectives. Expand advanced settings as needed.",
+  "sheet.title":"New task","sheet.sub":"Enter the test target and objectives, or apply a saved template.",
   "f.name":"Name (optional)","f.name.ph":"Give the task a recognizable name, e.g. server audit",
   "f.mission":"Mission","f.desc":"Description","f.desc.ph":"Test target and background, e.g. review the ./server folder for bugs",
   "f.target":"Target","f.target.ph":"Desired result, e.g. find auth bypasses or injection",
   "f.planner":"Planner brain","f.worker":"Worker brain","f.cap":"Workers","f.adv":"Advanced settings",
   "f.heartbeat":"Planner re-plan rounds","f.firstintent":"Dispatch first intent directly","f.coverage":"Asset coverage features",
+  "f.template":"Task template","f.template.ph":"Choose a template…","f.template.none":"No templates yet","f.template.manage":"Manage","f.template.save":"Save as template",
+  "tt.title":"Task templates","tt.sub":"Reusable presets that fill a task's description and target.","tt.new":"New template","tt.empty":"No templates yet.","tt.name":"Name","tt.name.ph":"e.g. Android APK triage","tt.saved":"Template saved","tt.deleted":"Template deleted","tt.applied":"Applied: {0}","tt.needname":"Enter a template name.","tt.needdesc":"Enter a description.","tt.del.body":"Delete template “{0}”? This cannot be undone.",
   "mt.pentest":"Pentest","mt.redteam":"Red Team","mt.source":"Source Review","mt.design":"Design Review",
   "tok.in":"Input","tok.cache":"Cache","tok.out":"Output","tok.cost":"Cost",
   "panel.worker":"Worker execution session","panel.main":"Interactive","panel.situation":"Planner · situation",
@@ -1047,12 +1065,14 @@ Object.assign(I18N.vi,{
   "lane.main":"Agent chính","lane.planner":"Planner","lane.worker":"Worker","lane.workers":"Workers","lane.system":"Hệ thống",
   "st.idle":"Nghỉ","st.running":"Đang chạy","st.paused":"Tạm dừng","st.done":"Hoàn tất","st.stopped":"Đã dừng","st.failed":"Thất bại","st.live":"Trực tiếp",
   "btn.create":"Tạo","btn.creating":"Đang tạo","btn.newtask":"Nhiệm vụ mới","btn.pause":"Tạm dừng","btn.resume":"Tiếp tục","btn.stop":"Dừng","btn.cancel":"Huỷ",
-  "sheet.title":"Nhiệm vụ mới","sheet.sub":"Nhập mục tiêu kiểm thử và kết quả mong muốn. Mở cài đặt nâng cao nếu cần.",
+  "sheet.title":"Nhiệm vụ mới","sheet.sub":"Nhập mục tiêu kiểm thử và kết quả mong muốn, hoặc áp một mẫu đã lưu.",
   "f.name":"Tên (tuỳ chọn)","f.name.ph":"Đặt tên dễ nhớ, vd: rà soát server",
   "f.mission":"Loại nhiệm vụ","f.desc":"Mô tả","f.desc.ph":"Mục tiêu & bối cảnh, vd: rà soát thư mục ./server tìm lỗi",
   "f.target":"Mục tiêu","f.target.ph":"Kết quả mong muốn, vd: tìm bypass xác thực hoặc injection",
   "f.planner":"Não Planner","f.worker":"Não Worker","f.cap":"Số worker","f.adv":"Cài đặt nâng cao",
   "f.heartbeat":"Số vòng re-plan của Planner","f.firstintent":"Giao intent đầu tiên trực tiếp","f.coverage":"Tính năng độ phủ",
+  "f.template":"Mẫu task","f.template.ph":"Chọn mẫu…","f.template.none":"Chưa có mẫu","f.template.manage":"Quản lý","f.template.save":"Lưu thành mẫu",
+  "tt.title":"Mẫu task","tt.sub":"Preset dùng lại, điền sẵn mô tả và mục tiêu cho task.","tt.new":"Mẫu mới","tt.empty":"Chưa có mẫu.","tt.name":"Tên","tt.name.ph":"vd: Triage APK Android","tt.saved":"Đã lưu mẫu","tt.deleted":"Đã xóa mẫu","tt.applied":"Đã áp: {0}","tt.needname":"Nhập tên mẫu.","tt.needdesc":"Nhập mô tả.","tt.del.body":"Xóa mẫu “{0}”? Không thể hoàn tác.",
   "mt.pentest":"Pentest","mt.redteam":"Red Team","mt.source":"Soát mã nguồn","mt.design":"Soát thiết kế",
   "tok.in":"Vào","tok.cache":"Cache","tok.out":"Ra","tok.cost":"Chi phí",
   "panel.worker":"Phiên thực thi Worker","panel.main":"Tương tác","panel.situation":"Planner · tình huống",
@@ -2246,40 +2266,58 @@ function openTaskSheet(p,ms){
   var ov=el("div",{class:"sheet-ov",onclick:function(e){ if(e.target===ov) close(); }});
   function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
   var nameIn=el("input",{class:"inp",placeholder:t("f.name.ph")});
-  var missionSel=el("select",{class:"mdlsel"});
-  [["pentest","mt.pentest"],["redteam","mt.redteam"],["source","mt.source"],["design","mt.design"]].forEach(function(m){ var o=el("option",{value:m[0]}); o.textContent=t(m[1]); missionSel.appendChild(o); });
   var descIn=el("textarea",{class:"inp ta",rows:"3",placeholder:t("f.desc.ph")});
   var targetIn=el("textarea",{class:"inp ta",rows:"2",placeholder:t("f.target.ph")});
   var pm=modelMini(p,(ms&&ms.plannerModel)||"opus"), wm=modelMini(p,(ms&&ms.workerModel)||"sonnet"), cap=capSel((ms&&ms.cap)||3);
   var rounds=el("input",{class:"inp",type:"number",min:"1",max:"20",value:String((ms&&ms.maxPlannerRuns)||8),style:"width:84px"});
   var firstIntent=el("input",{type:"checkbox"});
   var coverage=el("input",{type:"checkbox"}); coverage.checked=true;
-  var adv=el("div",{class:"sheet-adv",style:"display:none"},
+  // Advanced settings — always visible (no toggle), per ARTEX request
+  var adv=el("div",{class:"sheet-adv"},
     field(t("f.heartbeat"),rounds),
     el("label",{class:"chk"},firstIntent,t("f.firstintent")),
     el("label",{class:"chk"},coverage,t("f.coverage")));
-  var advBtn=el("button",{class:"sheet-advtog",onclick:function(){ var show=adv.style.display==="none"; adv.style.display=show?"grid":"none"; advBtn.firstChild&&(advBtn.textContent=""); advBtn.appendChild(icon(show?"minus":"plus")); advBtn.appendChild(document.createTextNode(" "+t("f.adv"))); }},icon("plus")," "+t("f.adv"));
   function field(lbl,node){ return el("label",{class:"sheet-f"},el("span",{class:"sheet-lbl"},lbl),node); }
+  // Task-template picker — fills Description + Target from a saved preset (ARTEX)
+  var TPL=[];
+  var tplSel=el("select",{class:"mdlsel"});
+  var tplManage=el("button",{type:"button",class:"tpl-mini",onclick:function(){ openTemplateManager(loadTpls); }},icon("gear")," "+t("f.template.manage"));
+  var tplSave=el("button",{type:"button",class:"tpl-mini",onclick:saveAsTpl},icon("download")," "+t("f.template.save"));
+  function renderTplOptions(){ clr(tplSel);
+    var o0=el("option",{value:""}); o0.textContent=TPL.length?t("f.template.ph"):t("f.template.none"); tplSel.appendChild(o0);
+    TPL.forEach(function(x){ var o=el("option",{value:x.id}); o.textContent=x.name; tplSel.appendChild(o); });
+    tplSel.disabled=!TPL.length; }
+  function loadTpls(){ return api("/api/task-templates").then(function(d){ TPL=Array.isArray(d)?d:[]; renderTplOptions(); }).catch(function(){ TPL=[]; renderTplOptions(); }); }
+  tplSel.addEventListener("change",function(){ var x=TPL.find(function(y){return y.id===tplSel.value;}); if(!x) return;
+    descIn.value=x.description||""; targetIn.value=x.target||""; toast(t("tt.applied",x.name),"ok"); });
+  function saveAsTpl(){ var desc=descIn.value.trim(); if(!desc){ descIn.focus(); toast(t("tt.needdesc"),"err"); return; }
+    askName(t("f.template.save"),t("tt.name.ph")).then(function(nm){ if(!nm) return;
+      api("/api/task-templates",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:nm,description:desc,target:targetIn.value.trim()})})
+        .then(function(r){ if(r&&r.error){ toast(r.error,"err"); return; } toast(t("tt.saved"),"ok"); loadTpls(); }).catch(function(){ toast("failed","err"); }); }); }
+  renderTplOptions();
+  var tplBlock=el("div",{class:"sheet-f"},
+    el("div",{class:"tpl-hd"},el("span",{class:"sheet-lbl"},t("f.template")),el("div",{class:"tpl-acts"},tplManage,tplSave)),
+    tplSel);
   var sheet=el("div",{class:"sheet"},
     el("div",{class:"sheet-hd"},el("div",{class:"sheet-t"},t("sheet.title")),el("button",{class:"sheet-x",onclick:close},icon("x"))),
     el("div",{class:"sheet-sub"},t("sheet.sub")),
     el("div",{class:"sheet-body"},
       field(t("f.name"),nameIn),
-      field(t("f.mission"),missionSel),
+      tplBlock,
       field(t("f.desc"),descIn),
       field(t("f.target"),targetIn),
       el("div",{class:"sheet-row"},field(t("f.planner"),pm),field(t("f.worker"),wm),field(t("f.cap"),cap)),
-      advBtn, adv),
+      el("div",{class:"sheet-adv-lbl",text:t("f.adv")}), adv),
     el("div",{class:"sheet-ft"},
       el("button",{class:"mbtn ghost2",onclick:close},t("btn.cancel")),
       el("button",{class:"mbtn",onclick:function(){
         var desc=descIn.value.trim(); if(!desc){ descIn.focus(); return; }
-        var parts=["["+missionSel.options[missionSel.selectedIndex].text+"] "+desc];
+        var parts=[desc];
         if(targetIn.value.trim()) parts.push("Target / objective: "+targetIn.value.trim());
         if(coverage.checked) parts.push("Record coverage for every area examined, including negative (no_issue) results.");
         if(firstIntent.checked) parts.push("You may dispatch the first intent directly.");
         var nm=nameIn.value.trim();
-        var start=function(projName){ sendWS({cmd:"mission.start",project:projName,name:nm||undefined,task:parts.join("\n"),mission:missionSel.value,plannerModel:pm.value,model:wm.value,cap:Number(cap.value),maxPlannerRuns:Number(rounds.value)||8}); };
+        var start=function(projName){ sendWS({cmd:"mission.start",project:projName,name:nm||undefined,task:parts.join("\n"),mission:"pentest",plannerModel:pm.value,model:wm.value,cap:Number(cap.value),maxPlannerRuns:Number(rounds.value)||8}); };
         if(p){ S.sel=p; S.taskView="detail"; start(p.name); close(); if(S.page==="tasks") renderMission(); }
         else {
           if(!nm){ nameIn.focus(); toast(t("tl.name.req"),"err"); return; }
@@ -2291,7 +2329,52 @@ function openTaskSheet(p,ms){
       }},icon("play"),t("btn.create"))));
   ov.appendChild(sheet);
   (document.getElementById("mission")||document.body).appendChild(ov);
+  loadTpls();
   setTimeout(function(){ try{ descIn.focus(); }catch(e){} },30);
+}
+function openTemplateManager(onChange){
+  var ov=el("div",{class:"sheet-ov",onclick:function(e){ if(e.target===ov) close(); }});
+  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+  var list=[], selId=null;
+  var nameIn=el("input",{class:"inp",placeholder:t("tt.name.ph")});
+  var descIn=el("textarea",{class:"inp ta",rows:"3",placeholder:t("f.desc.ph")});
+  var targetIn=el("textarea",{class:"inp ta",rows:"2",placeholder:t("f.target.ph")});
+  var railList=el("div",{class:"ttm-list"});
+  var delBtn=el("button",{class:"mbtn ghost2",style:"margin-right:auto;color:var(--err)",onclick:doDelete},icon("trash")," "+t("lib.remove"));
+  function fld(lbl,node){ return el("label",{class:"sheet-f"},el("span",{class:"sheet-lbl"},lbl),node); }
+  function loadDraft(x){ selId=x?x.id:null; nameIn.value=x?x.name:""; descIn.value=x?(x.description||""):""; targetIn.value=x?(x.target||""):""; delBtn.style.display=selId?"":"none"; renderRail(); }
+  function renderRail(){ clr(railList);
+    if(!list.length){ railList.appendChild(el("div",{class:"u-empty",style:"padding:16px 6px;font-size:12px",text:t("tt.empty")})); return; }
+    list.forEach(function(x){ railList.appendChild(el("button",{class:"ttm-item"+(x.id===selId?" on":""),onclick:function(){ loadDraft(x); }},el("b",{text:x.name}),el("span",{text:x.description||""}))); }); }
+  function reload(){ return api("/api/task-templates").then(function(d){ list=Array.isArray(d)?d:[]; renderRail(); }).catch(function(){ list=[]; renderRail(); }); }
+  function doSave(){ var nm=nameIn.value.trim(); if(!nm){ nameIn.focus(); toast(t("tt.needname"),"err"); return; }
+    var desc=descIn.value.trim(); if(!desc){ descIn.focus(); toast(t("tt.needdesc"),"err"); return; }
+    var payload={name:nm,description:desc,target:targetIn.value.trim()};
+    var req=selId?api("/api/task-templates/"+encodeURIComponent(selId),{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(payload)})
+                 :api("/api/task-templates",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
+    req.then(function(r){ if(r&&r.error){ toast(r.error,"err"); return; } toast(t("tt.saved"),"ok"); if(onChange)onChange(); reload().then(function(){ loadDraft(r); }); }).catch(function(){ toast("failed","err"); }); }
+  function doDelete(){ if(!selId) return; var cur=list.find(function(x){return x.id===selId;});
+    confirmDialog({title:t("lib.remove"),body:t("tt.del.body",cur?cur.name:""),confirmLabel:t("lib.remove"),cancelLabel:t("dlg.cancel"),danger:true}).then(function(ok){ if(!ok) return;
+      api("/api/task-templates/"+encodeURIComponent(selId),{method:"DELETE"}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); return; } toast(t("tt.deleted"),"ok"); if(onChange)onChange(); reload().then(function(){ loadDraft(null); }); }).catch(function(){ toast("failed","err"); }); }); }
+  var sheet=el("div",{class:"sheet wide"},
+    el("div",{class:"sheet-hd"},el("div",{class:"sheet-t"},t("tt.title")),el("button",{class:"sheet-x",onclick:close},icon("x"))),
+    el("div",{class:"sheet-sub"},t("tt.sub")),
+    el("div",{class:"sheet-body"},
+      el("div",{class:"ttm-wrap"},
+        el("div",{class:"ttm-rail"},
+          el("button",{class:"u-btn out sm",style:"width:100%",onclick:function(){ loadDraft(null); nameIn.focus(); }},icon("plus")," "+t("tt.new")),
+          railList),
+        el("div",{class:"ttm-form"},
+          fld(t("tt.name"),nameIn),
+          fld(t("f.desc"),descIn),
+          fld(t("f.target"),targetIn)))),
+    el("div",{class:"sheet-ft"},
+      delBtn,
+      el("button",{class:"mbtn ghost2",onclick:close},t("btn.cancel")),
+      el("button",{class:"mbtn",onclick:doSave},icon("download")," "+t("set.save"))));
+  ov.appendChild(sheet); document.body.appendChild(ov);
+  loadDraft(null);
+  reload();
 }
 function renderMTabs(p,g){
   var c=(g&&g.counts)||{}, tabs=el("div",{class:"u-tabs"});
