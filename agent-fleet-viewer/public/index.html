@@ -89,8 +89,8 @@
   .sb-head{height:52px;flex:none;display:flex;align-items:center;padding:0 10px;}
   .sb-brand{display:flex;align-items:center;gap:9px;flex:1;min-width:0;text-decoration:none;color:var(--fg);border-radius:9px;padding:6px 6px;}
   .sb-brand:hover{background:var(--elev);}
-  .sb-logo{width:30px;height:30px;flex:none;display:grid;place-items:center;}
-  .sb-logo svg{width:30px;height:30px;}
+  .sb-logo{width:32px;height:32px;flex:none;display:grid;place-items:center;}
+  .sb-logo svg{width:32px;height:32px;}
   .sb-name{font-weight:700;font-size:16px;letter-spacing:0.02em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .sb-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 8px;}
   .sb-group{height:30px;display:flex;align-items:center;font-size:12px;letter-spacing:0;color:var(--faint);font-weight:500;margin:10px 2px 2px;padding:0 8px;white-space:nowrap;}
@@ -910,7 +910,7 @@
       <button class="tb-trig" id="sb-trig" title="Toggle sidebar"><span class="ic" id="ic-trig"></span></button>
       <span class="grow"></span>
       <span class="tb-conn" id="st-conn" title="connection"><span class="ic" id="ic-conn"></span></span>
-      <span class="tb-ver" id="tb-ver">Version · 0xDR0ID-61</span>
+      <span class="tb-ver" id="tb-ver">Version · 0xDR0ID-62</span>
       <button class="tb-ic" id="btn-theme" title="Theme"><span class="ic" id="ic-theme"></span></button>
       <button class="tb-ic" id="btn-reset" title="Reset"><span class="ic" id="ic-reset"></span></button>
       <span class="tb-account" id="tb-account" title="Operator"><span class="nu-av sm">OP</span></span>
@@ -935,7 +935,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="0xDR0ID-61";
+var AFV_BUILD="0xDR0ID-62";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -1416,7 +1416,7 @@ function optDesc(o){ return o.dk?t(o.dk):(o.desc||""); }
 var ws=null;
 
 /* ---------- static icons ---------- */
-document.getElementById("sb-logo").innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="16" fill="var(--primary)"/><text x="32" y="32" text-anchor="middle" dominant-baseline="central" font-family="Geist,system-ui,-apple-system,sans-serif" font-size="26" font-weight="800" letter-spacing="-1" fill="var(--primary-fg)">0x</text></svg>';
+document.getElementById("sb-logo").innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="lgEdge" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6ee7b7"/><stop offset=".5" stop-color="#22d3ee"/><stop offset="1" stop-color="#34d399"/></linearGradient><radialGradient id="lgBg" cx="32" cy="24" r="36" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0f1f2e"/><stop offset="1" stop-color="#05090f"/></radialGradient><filter id="lgGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M32 4 55 17.5 55 46.5 32 60 9 46.5 9 17.5Z" fill="url(#lgBg)" stroke="url(#lgEdge)" stroke-width="2.6" stroke-linejoin="round" filter="url(#lgGlow)"/><path d="M4 31 9 31M55 31 60 31" stroke="url(#lgEdge)" stroke-width="2" stroke-linecap="round" opacity=".9"/><circle cx="4" cy="31" r="2.1" fill="#34d399"/><circle cx="60" cy="31" r="2.1" fill="#22d3ee"/><text x="32" y="33" text-anchor="middle" dominant-baseline="central" font-family="Geist Mono,ui-monospace,monospace" font-size="19" font-weight="800" fill="url(#lgEdge)" filter="url(#lgGlow)">0x</text></svg>';
 (function(){ var set=function(id,name){ var e=document.getElementById(id); if(e) e.innerHTML=svg(name); };
   set("ic-reset","refresh"); set("ic-trig","panel"); set("ic-more","ellipsis");
 })();
