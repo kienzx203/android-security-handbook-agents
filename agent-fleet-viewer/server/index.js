@@ -32,7 +32,7 @@ const CHATLOG_MAX = 800;
 
 // ---------- HTTP ----------
 const app = express();
-app.use(express.json({ limit: "16mb" }));
+app.use(express.json({ limit: "64mb" }));
 app.use(express.text({ type: "text/*", limit: "16mb" }));
 
 // hook sink (external Claude Code sessions)
@@ -108,6 +108,7 @@ app.get("/api/workspace/list", wrap((req) => workspace.list(req.query.project, r
 app.get("/api/workspace/read", wrap((req) => workspace.read(req.query.project, req.query.path || "")));
 app.post("/api/workspace/write", wrap((req) => workspace.write(req.body?.project, req.body?.path, req.body?.content)));
 app.post("/api/workspace/mkdir", wrap((req) => workspace.mkdir(req.body?.project, req.body?.path)));
+app.post("/api/workspace/upload", wrap((req) => workspace.upload(req.body?.project, req.body?.path || "", req.body?.files)));
 app.delete("/api/workspace/delete", wrap((req) => workspace.remove(req.query.project, req.query.path || "")));
 app.get("/api/workspace/download", (req, res) => {
   try { const { abs, name } = workspace.resolveDownload(req.query.project, req.query.path || ""); res.download(abs, name); }

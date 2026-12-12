@@ -65,6 +65,26 @@ export function write(ref, rel, content) {
   return { ok: true, path: relOf(root, abs) };
 }
 
+// Upload base64-encoded files into a directory (path-confined). Names are
+// basename-sanitized so no entry can traverse out of the target dir.
+export function upload(ref, relDir, files) {
+  const root = base(ref);
+  const dir = safe(root, relDir);
+  fs.mkdirSync(dir, { recursive: true });
+  let uploaded = 0;
+  const entries = [];
+  for (const f of (Array.isArray(files) ? files : [])) {
+    let name = path.basename(String((f && f.name) || "file")).replace(/[^\w.\- ]/g, "_").slice(0, 120) || "file";
+    const abs = path.join(dir, name);
+    const buf = Buffer.from(String((f && f.dataB64) || ""), "base64");
+    if (buf.length > UPLOAD_MAX) continue;
+    fs.writeFileSync(abs, buf);
+    uploaded++;
+    entries.push({ name, path: relOf(root, abs), size: buf.length });
+  }
+  return { uploaded, entries };
+}
+
 export function mkdir(ref, rel) {
   const root = base(ref);
   const abs = safe(root, rel);
