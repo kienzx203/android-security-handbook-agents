@@ -21,6 +21,7 @@ import * as workspace from "./workspace.js";
 import * as llm from "./llm.js";
 import * as toolcat from "./tools.js";
 import * as customtools from "./customtools.js";
+import * as mcpservers from "./mcpservers.js";
 import * as conversations from "./conversations.js";
 import * as agentcfg from "./agentcfg.js";
 import * as tasktemplates from "./tasktemplates.js";
@@ -141,6 +142,13 @@ app.post("/api/tools/custom", wrap((req) => customtools.create(req.body || {})))
 app.put("/api/tools/custom/:key", wrap((req) => customtools.update(req.params.key, req.body || {})));
 app.delete("/api/tools/custom/:key", wrap((req) => customtools.remove(req.params.key)));
 app.post("/api/tools/custom/test", wrap((req) => customtools.runExec(req.body || {})));
+
+// MCP servers — synced with Claude Code: read user/project/local scope, write user scope
+app.get("/api/mcp/servers", wrap(() => ({ servers: mcpservers.list() })));
+app.post("/api/mcp/servers", wrap((req) => mcpservers.add(req.body || {})));
+app.put("/api/mcp/servers/:name", wrap((req) => mcpservers.update(req.params.name, req.body || {})));
+app.delete("/api/mcp/servers/:name", wrap((req) => mcpservers.remove(req.params.name)));
+app.post("/api/mcp/servers/:name/test", wrap((req) => mcpservers.test(req.params.name)));
 
 // task templates (named presets that pre-fill the New-task form)
 app.get("/api/task-templates", wrap(() => tasktemplates.list()));

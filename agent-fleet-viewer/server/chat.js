@@ -14,6 +14,7 @@ import * as projects from "./projects.js";
 import * as library from "./library.js";
 import * as agentcfg from "./agentcfg.js";
 import * as customtools from "./customtools.js";
+import * as mcpservers from "./mcpservers.js";
 
 // In-process MCP "mission" server — the shared blackboard tools. Bound to one project path so
 // every agent/subagent in that session coordinates through the same board.
@@ -163,6 +164,10 @@ class ChatSession {
       const customSrv = customServer(this.cwd, this.agentKey);
       const disabled = disabledSystemTools();
       const appendSystemPrompt = (this.appendPrompt || "") + shellDeclarations(this.agentKey);
+      // MCP servers synced with Claude Code (user/project/local scope) load automatically via
+      // settingSources below; here we just allow their tools (allowedTools acts as an allowlist).
+      let extAllowed = [];
+      try { extAllowed = mcpservers.allowedToolPrefixes(); } catch {}
       this.q = query({
         prompt: this.input(),
         options: {
@@ -171,7 +176,7 @@ class ChatSession {
           includePartialMessages: true,
           settingSources: ["user", "project", "local"],
           mcpServers: { mission: missionServer(this.cwd), ...(customSrv ? { custom: customSrv } : {}) },
-          allowedTools: ["mcp__mission"].concat(customSrv ? ["mcp__custom"] : []).concat(this.webSearch ? ["WebSearch"] : []),
+          allowedTools: ["mcp__mission"].concat(customSrv ? ["mcp__custom"] : []).concat(this.webSearch ? ["WebSearch"] : []).concat(extAllowed),
           ...(disabled.length ? { disallowedTools: disabled } : {}),
           ...(appendSystemPrompt ? { appendSystemPrompt } : {}),
           ...(this.model ? { model: this.model } : {}),

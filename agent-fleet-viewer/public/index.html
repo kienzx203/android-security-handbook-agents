@@ -207,6 +207,11 @@
   .app[data-page="agent"] #pg-agent{display:block;overflow:auto;}
   .app[data-page="llm"] #pg-llm{display:block;overflow:auto;}
   .app[data-page="tool"] #pg-tool{display:block;overflow:auto;}
+  .app[data-page="mcp"] #pg-mcp{display:block;overflow:auto;}
+  .mcp-note{display:flex;gap:9px;align-items:flex-start;font-size:12px;color:var(--muted);line-height:1.55;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;} .mcp-note svg{width:15px;height:15px;flex:none;margin-top:1px;color:var(--faint);} .mcp-note.sm{font-size:11.5px;padding:8px 10px;}
+  .u-sub2{font-size:11px;color:var(--faint);}
+  .mcp-test:empty{display:none;} .mcp-test{margin-top:2px;}
+  .mcp-tr{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-family:"Geist Mono",ui-monospace,monospace;word-break:break-all;} .mcp-tr svg{width:13px;height:13px;flex:none;} .mcp-tr.ok{color:#22c55e;} .mcp-tr.bad{color:#ef4444;}
   .app[data-page="settings"] #pg-settings{display:block;overflow:auto;}
   #pg-chat,#pg-tasks{height:100%;}
   #mission{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);min-width:0;}
@@ -913,7 +918,7 @@
       <button class="tb-trig" id="sb-trig" title="Toggle sidebar"><span class="ic" id="ic-trig"></span></button>
       <span class="grow"></span>
       <span class="tb-conn" id="st-conn" title="connection"><span class="ic" id="ic-conn"></span></span>
-      <span class="tb-ver" id="tb-ver">Version · 0xDR0ID-63</span>
+      <span class="tb-ver" id="tb-ver">Version · 0xDR0ID-64</span>
       <button class="tb-ic" id="btn-theme" title="Theme"><span class="ic" id="ic-theme"></span></button>
       <button class="tb-ic" id="btn-reset" title="Reset"><span class="ic" id="ic-reset"></span></button>
       <span class="tb-account" id="tb-account" title="Operator"><span class="nu-av sm">OP</span></span>
@@ -931,6 +936,7 @@
       <div class="page-view page-agent" id="pg-agent"><div id="agent-page"></div></div>
       <div class="page-view page-llm" id="pg-llm"><div id="llm-page"></div></div>
       <div class="page-view page-tool" id="pg-tool"><div id="tool-page"></div></div>
+      <div class="page-view page-mcp" id="pg-mcp"><div id="mcp-page"></div></div>
       <div class="page-view page-settings" id="pg-settings"><div id="settings"></div></div>
     </main>
   </div>
@@ -938,7 +944,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="0xDR0ID-63";
+var AFV_BUILD="0xDR0ID-64";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -1126,7 +1132,7 @@ Object.assign(I18N.en,{
   "ws.newfolder":"New folder","ws.newfile":"New file","ws.upload":"Upload","ws.uploaded":"Uploaded {0} file(s)","ws.upload.toobig":"File too large (max 48 MB).","ws.name.ph":"name","ws.col.name":"Name","ws.col.size":"Size","ws.col.mtime":"Modified at","ws.col.actions":"Actions",
   "ws.download":"Download","ws.save":"Save","ws.saved":"File saved","ws.created":"Created","ws.deleted":"Deleted","ws.empty":"This folder is empty.",
   "ws.err":"Could not read this folder.","ws.binary":"Binary file — download to view.","ws.toolarge":"File too large to edit inline — download it.","ws.del.body":"Delete “{0}”? This cannot be undone.",
-  "nav.llm":"LLM","nav.tool":"Tool","llm.limit.none":"no data yet",
+  "nav.llm":"LLM","nav.tool":"Tool","nav.mcp":"MCP","llm.limit.none":"no data yet",
   "llm.sub":"Format, model, and rate limits shared by all Agents. Click a card to edit; the star marks the active profile.",
   "llm.note":"Single Claude Code CLI · no API keys. Set the default model per role here.",
   "llm.defaults":"Default models","llm.model.default":"Account default",
@@ -1460,6 +1466,7 @@ var NAV=[
     {id:"agent",     icon:"bot",       title:"nav.agent"},
     {id:"library",   icon:"sparkles",  title:"nav.skill"},
     {id:"tool",      icon:"wrench",    title:"nav.tool"},
+    {id:"mcp",       icon:"link",      title:"nav.mcp"},
     {id:"settings",  icon:"gear",      title:"nav.settings"}
   ]}
 ];
@@ -2580,6 +2587,7 @@ function renderAll(){
     else if(S.page==="agent") renderAgents();
     else if(S.page==="llm") renderLLM();
     else if(S.page==="tool") renderTool();
+    else if(S.page==="mcp") renderMcp();
     else if(S.page==="settings") renderSettings();
     else { renderConvRail(); renderChat(); }  // chat page (2-pane, ARTEX)
   }catch(err){ afvShowError("renderAll/"+S.page, err); }
@@ -3832,6 +3840,127 @@ function openCustomToolSheet(tool){
   render();
   ov.appendChild(sheet); document.body.appendChild(ov);
   if(isNew) setTimeout(function(){ try{ keyIn.focus(); }catch(e){} },30);
+}
+/* ---------- MCP servers — synced with Claude Code (user/project/local scope) ---------- */
+function loadMcp(){ return api("/api/mcp/servers").then(function(d){ S.mcp=(d&&d.servers)||[]; if(S.page==="mcp") renderMcp(); }).catch(function(){ S.mcp=[]; if(S.page==="mcp") renderMcp(); }); }
+function mcpScopeBadge(s){
+  if(s.scope==="user") return el("span",{class:"u-badge pri tiny",text:"user"});
+  return el("span",{class:"u-badge out tiny",title:"Managed in Claude Code "+s.scope+" scope"+(s.project?" · "+s.project:""),text:s.scope+(s.project?" · "+s.project:"")});
+}
+function mcpArgStr(args){ return (args||[]).map(function(a){ return /\s/.test(a)?'"'+a+'"':a; }).join(" "); }
+function renderMcp(){
+  var root=document.getElementById("mcp-page"); if(!root) return; clr(root); root.className="sk-page";
+  root.appendChild(el("div",{class:"sk-topbar"},
+    el("div",{class:"sk-tt"},el("span",{class:"u-tile-ic"},icon("link")),el("span",{style:"font-weight:600;font-size:13px",text:"MCP"}),
+      el("span",{class:"sk-sub",text:"Model Context Protocol servers · synced with Claude Code"}))));
+  var body=el("div",{style:"padding:16px 18px;display:flex;flex-direction:column;gap:14px"});
+  body.appendChild(el("div",{class:"mcp-note"},icon("activity"),
+    el("span",{},"Read from Claude Code (user · project · local scope) and loaded by the live chat session. New servers are written to user scope ",el("b",{class:"u-mono",text:"~/.claude.json"}),", so the ",el("b",{class:"u-mono",text:"claude"})," CLI stays in sync.")));
+  var top=el("div",{class:"u-row",style:"justify-content:space-between;align-items:center"},
+    el("div",{class:"u-sub2",text:(S.mcp?S.mcp.length:0)+" server"+((S.mcp&&S.mcp.length===1)?"":"s")}),
+    el("button",{class:"u-btn sm",onclick:function(){ openMcpSheet(null); }},icon("plus"),"Add server"));
+  body.appendChild(top);
+  if(S.mcp===undefined){ loadMcp(); body.appendChild(el("div",{class:"u-empty",text:"Loading…"})); root.appendChild(body); return; }
+  if(!S.mcp.length){ body.appendChild(el("div",{class:"u-empty",style:"margin-top:4px",text:"No MCP servers yet. Click Add server — or run `claude mcp add` — both stay in sync."})); root.appendChild(body); return; }
+  var grid=el("div",{class:"set-grid"});
+  S.mcp.forEach(function(s){ grid.appendChild(mcpCard(s)); });
+  body.appendChild(grid);
+  root.appendChild(body);
+}
+function mcpCard(s){
+  var detail=s.transport==="stdio"?(s.command+(s.args.length?" "+mcpArgStr(s.args):"")):s.url;
+  var chipNodes=[];
+  if(s.transport==="stdio"&&Object.keys(s.env||{}).length) chipNodes.push(el("span",{class:"u-chip"},"env "+Object.keys(s.env).length));
+  if(s.transport!=="stdio"&&Object.keys(s.headers||{}).length) chipNodes.push(el("span",{class:"u-chip"},"headers "+Object.keys(s.headers).length));
+  var chips=null; if(chipNodes.length){ chips=el("div",{class:"u-row",style:"gap:6px;flex-wrap:wrap"}); chipNodes.forEach(function(c){ chips.appendChild(c); }); }
+  var tr=el("div",{class:"mcp-test",id:"mcptest-"+s.name});
+  var card=el("div",{class:"u-tile nohov"},
+    el("div",{class:"u-tile-h"},
+      el("span",{class:"u-tile-ic"},icon(s.transport==="stdio"?"terminal":"link")),
+      el("span",{class:"u-tile-nm",text:s.name}),
+      el("span",{class:"u-badge sec tiny",text:s.transport}),
+      mcpScopeBadge(s)),
+    el("div",{class:"u-mono",style:"font-size:11.5px;color:var(--muted);word-break:break-all;line-height:1.5",text:detail||"—"}),
+    chips,
+    tr);
+  var acts=el("div",{class:"u-row",style:"gap:6px;margin-top:4px"});
+  acts.appendChild(el("button",{class:"u-btn ghost sm",onclick:function(){ mcpTest(s.name); }},icon("activity"),"Test"));
+  if(s.editable){
+    acts.appendChild(el("button",{class:"u-btn out sm",onclick:function(){ openMcpSheet(s); }},"Edit"));
+    acts.appendChild(el("button",{class:"u-btn dstr sm",onclick:function(){ mcpDelete(s); }},icon("trash"),"Delete"));
+  } else {
+    acts.appendChild(el("span",{class:"u-sub2",style:"align-self:center",text:"managed in "+s.scope+" scope"}));
+  }
+  card.appendChild(acts);
+  return card;
+}
+function mcpTest(name){
+  var box=document.getElementById("mcptest-"+name); if(box){ clr(box); box.appendChild(el("span",{class:"u-sub2",text:"Testing…"})); }
+  api("/api/mcp/servers/"+encodeURIComponent(name)+"/test",{method:"POST"}).then(function(r){
+    if(!box) return; clr(box);
+    var ok=r&&r.ok; box.appendChild(el("span",{class:"mcp-tr "+(ok?"ok":"bad")},icon(ok?"check":"x"),(r&&(r.detail||r.error))||"failed"));
+  }).catch(function(){ if(box){ clr(box); box.appendChild(el("span",{class:"mcp-tr bad"},icon("x"),"test failed")); } });
+}
+function mcpDelete(s){
+  confirmDialog({title:"Delete MCP server",body:'Remove "'+s.name+'" from Claude Code user scope (~/.claude.json)? The claude CLI will stop loading it.',confirmLabel:"Delete",cancelLabel:"Cancel",danger:true}).then(function(ok){
+    if(!ok) return;
+    api("/api/mcp/servers/"+encodeURIComponent(s.name),{method:"DELETE"}).then(function(r){
+      if(r&&r.error){ toast(r.error,"err"); return; }
+      toast("Removed: "+s.name,"ok"); loadMcp();
+    }).catch(function(){ toast("delete failed","err"); });
+  });
+}
+function openMcpSheet(server){
+  var edit=!!server;
+  var st={ transport:server?server.transport:"stdio",
+    name:server?server.name:"", command:server?server.command:"", args:server?mcpArgStr(server.args):"",
+    env:server?Object.keys(server.env||{}).map(function(k){return k+"="+server.env[k];}).join("\n"):"",
+    url:server?server.url:"", headers:server?Object.keys(server.headers||{}).map(function(k){return k+"="+server.headers[k];}).join("\n"):"" };
+  var ov=el("div",{class:"u-ov",onclick:function(e){ if(e.target===ov) close(); }});
+  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+  var bodyWrap=el("div",{class:"u-sheet-b"});
+  var sheet=el("div",{class:"u-sheet",style:"width:min(520px,94vw)"},
+    el("div",{class:"u-sheet-h"},
+      el("div",{class:"u-row",style:"gap:8px"},el("span",{class:"u-tile-ic"},icon("link")),el("span",{class:"u-card-t",text:edit?("Edit "+server.name):"Add MCP server"})),
+      el("button",{class:"u-ic u-sheet-x",onclick:close},icon("x"))),
+    bodyWrap);
+  ov.appendChild(sheet); document.body.appendChild(ov);
+  function field(label,node,help){ return el("div",{class:"u-field"},el("label",{class:"u-label",text:label}),node,help?el("div",{class:"u-sub2",text:help}):null); }
+  function render(){
+    clr(bodyWrap);
+    var nameIn=el("input",{class:"u-in",placeholder:"filesystem"}); nameIn.value=st.name; nameIn.addEventListener("input",function(){ st.name=nameIn.value; });
+    bodyWrap.appendChild(field("Name",nameIn,"Letters, digits, _ or - . Becomes the mcp__<name> tool prefix."));
+    var sel=el("select",{class:"u-sel"});
+    [["stdio","stdio · local command"],["http","http · URL"],["sse","sse · URL"]].forEach(function(o){ var op=el("option",{value:o[0]}); op.textContent=o[1]; sel.appendChild(op); });
+    sel.value=st.transport; sel.addEventListener("change",function(){ st.transport=sel.value; render(); });
+    bodyWrap.appendChild(field("Transport",sel));
+    if(st.transport==="stdio"){
+      var cmd=el("input",{class:"u-in",placeholder:"npx"}); cmd.value=st.command; cmd.addEventListener("input",function(){ st.command=cmd.value; });
+      bodyWrap.appendChild(field("Command",cmd));
+      var ar=el("input",{class:"u-in",placeholder:"-y @modelcontextprotocol/server-filesystem /path"}); ar.value=st.args; ar.addEventListener("input",function(){ st.args=ar.value; });
+      bodyWrap.appendChild(field("Arguments",ar,'Space-separated; use "quotes" for values with spaces.'));
+      var env=el("textarea",{class:"u-ta",rows:"3",placeholder:"API_KEY=…\nDEBUG=1"}); env.value=st.env; env.addEventListener("input",function(){ st.env=env.value; });
+      bodyWrap.appendChild(field("Environment",env,"One KEY=VALUE per line (optional)."));
+    } else {
+      var urlIn=el("input",{class:"u-in",placeholder:"https://host/mcp"}); urlIn.value=st.url; urlIn.addEventListener("input",function(){ st.url=urlIn.value; });
+      bodyWrap.appendChild(field("URL",urlIn));
+      var hd=el("textarea",{class:"u-ta",rows:"3",placeholder:"Authorization=Bearer …"}); hd.value=st.headers; hd.addEventListener("input",function(){ st.headers=hd.value; });
+      bodyWrap.appendChild(field("Headers",hd,"One KEY=VALUE per line (optional)."));
+    }
+    bodyWrap.appendChild(el("div",{class:"mcp-note sm"},icon("activity"),el("span",{text:"Saved to Claude Code user scope (~/.claude.json); a one-time backup is written on the first change."})));
+    bodyWrap.appendChild(el("div",{class:"u-row",style:"gap:8px;margin-top:2px"},
+      el("button",{class:"u-btn",onclick:save},icon("check"),edit?"Save":"Add server"),
+      el("button",{class:"u-btn ghost",onclick:close},"Cancel")));
+  }
+  function save(){
+    var payload={ name:st.name, transport:st.transport, command:st.command, args:st.args, env:st.env, url:st.url, headers:st.headers };
+    var u=edit?("/api/mcp/servers/"+encodeURIComponent(server.name)):"/api/mcp/servers";
+    api(u,{method:edit?"PUT":"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)}).then(function(r){
+      if(r&&r.error){ toast(r.error,"err"); return; }
+      toast(edit?("Saved: "+((r&&r.name)||st.name)):("Added: "+((r&&r.name)||st.name)),"ok"); close(); loadMcp();
+    }).catch(function(){ toast("save failed","err"); });
+  }
+  render();
 }
 function renderTool(){
   var root=document.getElementById("tool-page"); if(!root) return; clr(root); root.className="u-page";
