@@ -454,8 +454,11 @@
   .sk-rail{border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;min-width:0;}
   .sk-rail-top{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px;border-bottom:1px solid var(--border);}
   .sk-rail-list{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:1px;}
-  .sk-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:13px;color:var(--muted);} .sk-item:hover{background:var(--elev);color:var(--fg);} .sk-item.on{background:var(--elev);color:var(--fg);font-weight:500;}
+  .sk-item{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:13px;color:var(--muted);} .sk-item:hover{background:var(--elev);color:var(--fg);} .sk-item.on{background:var(--elev);color:var(--fg);font-weight:500;}
   .sk-item .u-tile-ic svg{width:14px;height:14px;} .sk-item-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .sk-item .chev{width:13px;height:13px;flex:none;color:var(--faint);transition:transform .12s ease;display:grid;} .sk-item .chev svg{width:13px;height:13px;} .sk-item.open .chev{transform:rotate(90deg);}
+  .sk-item .fld svg{color:#3b82f6;} html[data-theme="hacker"] .sk-item .fld svg,html[data-theme="dark"] .sk-item .fld svg{color:#60a5fa;}
+  .sk-file-row{display:flex;align-items:center;gap:7px;padding:5px 9px 5px 31px;border-radius:7px;cursor:pointer;font-size:12px;color:var(--muted);font-family:ui-monospace,monospace;} .sk-file-row:hover{background:var(--elev);color:var(--fg);} .sk-file-row.on{background:var(--elev);color:var(--fg);} .sk-file-row svg{width:13px;height:13px;color:var(--faint);flex:none;}
   .sk-pane{overflow-y:auto;padding:20px 24px;min-width:0;}
   .sk-ov .sk-ov-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,160px));gap:12px;}
   .sk-detail{display:flex;flex-direction:column;gap:16px;max-width:900px;}
@@ -863,7 +866,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-27";
+var AFV_BUILD="artex-28";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -1010,7 +1013,7 @@ Object.assign(I18N.en,{
   "dash.quick":"Quick actions","dash.open.chat":"Open Chat","dash.open.tasks":"New task","dash.recent":"Recent activity","dash.none":"No activity yet.",
   "fp.sub":"Confirmed findings across all tasks.","fp.empty":"No findings yet. Run a task to collect findings.","fp.task":"Task",
   "set.root":"Projects root","set.root.sub":"Folder scanned for projects.","set.appearance":"Appearance","set.theme":"Theme","set.language":"Language",
-  "set.about":"About","set.build":"Build","set.save":"Save","set.engine":"Claude executable",
+  "set.about":"About","set.build":"Build","set.save":"Save","set.engine":"Claude executable","set.sub":"Appearance and application preferences.",
   "dlg.cancel":"Cancel","dlg.confirm":"Confirm",
   "proj.trash.title":"Move “{0}” to trash?","proj.trash.body":"The project folder is moved to .afv-trash and removed from the list. You can undo this right away.","proj.trash.ok":"Move to trash",
   "proj.trashed":"“{0}” moved to trash","proj.undo":"Undo","proj.restored":"“{0}” restored","proj.created":"Project “{0}” created",
@@ -1028,15 +1031,15 @@ Object.assign(I18N.en,{
   "lib.import.none":"Nothing found to import.","lib.import.fail":"Could not scan sources.","lib.import.has":"in library","lib.import.pick":"Select at least one item.",
   "lib.import.all":"Import all new","lib.import.sel":"Import selected","lib.import.done":"Imported {0}",
   "nav.agent":"Agent","nav.brains":"Mission Brains","nav.skill":"Skill",
-  "lib.sub.skill":"Skill library · available to every project · per-Agent visibility","sk.search":"Search skills…","sk.nomatch":"No matching skills.","sk.selecthint":"Select a skill on the left to view its SKILL.md.","sk.files":"Files",
+  "lib.sub.skill":"Skill library · agentskills.io specification · Per-Agent visibility","sk.search":"Search skills…","sk.nomatch":"No matching skills.","sk.selecthint":"Select a skill on the left to view its SKILL.md.","sk.files":"Files",
   "ag.sub":"Built-in Agent prompts and configuration; create and manage custom conversation Agents.","ag.new":"New Agent","ag.list":"Agent list","ag.total":"Total {0} items","ag.nodesc":"(no description)","ag.tools":"Tools","ag.prompt":"System prompt",
   "ag.cat.builtin":"Built-in team roles","ag.cat.custom":"Custom agents","ag.empty":"No custom agents yet. Create one — it applies to every project.",
   "ag.builtin":"Built in","ag.custom":"Custom","ag.brain.default":"Default brain","ag.brain.custom":"Custom brain",
   "ag.role.planner":"Planning","ag.role.planner.d":"Reads the board, sets goals, and queues parallel intents for the worker pool.",
   "ag.role.worker":"Execution","ag.role.worker.d":"Claims one intent, executes it with tools, writes findings/coverage/hints back.",
-  "br.sub":"Edit the system prompt each role uses, per mission. Empty = inherit the built-in default.",
+  "br.sub":"Per-mission Main/Planner/Worker/Goals system prompts. A task's mission selects which brains run. Empty = fall back to the built-in default (bug-bounty / red-team keep the pentest defaults when empty).",
   "br.ph":"Leave empty to use the built-in default for this role…","br.custom":"Custom","br.inherit":"Inherit default",
-  "br.saved":"Brain saved","br.save":"Save","br.reset":"Clear","br.loaddef":"Load default","br.ph.empty":"empty = built-in default",
+  "br.saved":"Saved","br.save":"Save","br.saving":"Saving…","br.reset":"Clear","br.loaddef":"Load default","br.ph.empty":"empty = built-in default",
   "br.role.planner":"How the planner decomposes the task into intents.","br.role.worker":"How a worker executes its assigned intent and records results.",
   "nav.workspace":"Workspace",
   "te.sub":"Every tool call any agent made — searchable, newest first.","te.search":"Search tool, input, output, agent…","te.allproj":"All projects",
@@ -1056,7 +1059,7 @@ Object.assign(I18N.en,{
   "llm.chat":"Chat model","llm.chat.s":"Default for new chat sessions.",
   "llm.effort":"Reasoning effort","llm.effort.s":"Default thinking depth.",
   "llm.save":"Save defaults","llm.saved":"LLM defaults saved","llm.models":"Available models",
-  "tool.sub":"Tools agents can call, with live usage counts from the tool-executions log.",
+  "tool.sub":"System tool descriptions and bindings, plus this app's MCP mission tools.",
   "tool.note":"System tools are Claude Code built-ins granted to every agent (not editable — agents already have real Bash/WebFetch). MCP tools are this app's in-process mission blackboard.",
   "tool.system":"System","tool.system.h":"System tools","tool.mcp.h":"MCP tools","tool.calls":"Calls {0}",
   "tool.search":"Search tool name, description…","tool.count":"{0} total. Live call counts from the tool-executions log.","tool.count.q":"{0} / {1} matches","tool.nomatch":"No tools match.","tool.allagents":"All agents",
@@ -1078,7 +1081,7 @@ Object.assign(I18N.vi,{
   "dash.quick":"Thao tác nhanh","dash.open.chat":"Mở Trò chuyện","dash.open.tasks":"Nhiệm vụ mới","dash.recent":"Hoạt động gần đây","dash.none":"Chưa có hoạt động.",
   "fp.sub":"Các lỗ hổng đã xác nhận qua mọi nhiệm vụ.","fp.empty":"Chưa có lỗ hổng. Chạy một nhiệm vụ để thu thập.","fp.task":"Nhiệm vụ",
   "set.root":"Thư mục gốc dự án","set.root.sub":"Thư mục được quét để tìm dự án.","set.appearance":"Giao diện","set.theme":"Chủ đề","set.language":"Ngôn ngữ",
-  "set.about":"Giới thiệu","set.build":"Phiên bản","set.save":"Lưu","set.engine":"Claude executable",
+  "set.about":"Giới thiệu","set.build":"Phiên bản","set.save":"Lưu","set.engine":"Claude executable","set.sub":"Giao diện và tùy chọn ứng dụng.",
   "dlg.cancel":"Hủy","dlg.confirm":"Xác nhận",
   "proj.trash.title":"Chuyển “{0}” vào thùng rác?","proj.trash.body":"Thư mục dự án sẽ được chuyển vào .afv-trash và ẩn khỏi danh sách. Bạn có thể hoàn tác ngay.","proj.trash.ok":"Chuyển vào thùng rác",
   "proj.trashed":"Đã chuyển “{0}” vào thùng rác","proj.undo":"Hoàn tác","proj.restored":"Đã khôi phục “{0}”","proj.created":"Đã tạo dự án “{0}”",
@@ -1096,15 +1099,15 @@ Object.assign(I18N.vi,{
   "lib.import.none":"Không tìm thấy gì để nhập.","lib.import.fail":"Không quét được nguồn.","lib.import.has":"đã có","lib.import.pick":"Chọn ít nhất một mục.",
   "lib.import.all":"Nhập tất cả mục mới","lib.import.sel":"Nhập mục đã chọn","lib.import.done":"Đã nhập {0}",
   "nav.agent":"Agent","nav.brains":"Mission Brains","nav.skill":"Skill",
-  "lib.sub.skill":"Thư viện skill · mọi project dùng · hiển thị theo Agent","sk.search":"Tìm skill…","sk.nomatch":"Không có skill khớp.","sk.selecthint":"Chọn một skill bên trái để xem SKILL.md.","sk.files":"Files",
+  "lib.sub.skill":"Thư viện skill · chuẩn agentskills.io · hiển thị theo từng Agent","sk.search":"Tìm skill…","sk.nomatch":"Không có skill khớp.","sk.selecthint":"Chọn một skill bên trái để xem SKILL.md.","sk.files":"Files",
   "ag.sub":"Prompt & cấu hình Agent built-in; tạo và quản lý Agent hội thoại tùy chỉnh.","ag.new":"Agent mới","ag.list":"Danh sách Agent","ag.total":"Tổng {0} mục","ag.nodesc":"(chưa có mô tả)","ag.tools":"Tools","ag.prompt":"System prompt",
   "ag.cat.builtin":"Vai trò đội built-in","ag.cat.custom":"Agent tùy chỉnh","ag.empty":"Chưa có agent tùy chỉnh. Tạo một cái — áp dụng cho mọi project.",
   "ag.builtin":"Built in","ag.custom":"Tùy chỉnh","ag.brain.default":"Brain mặc định","ag.brain.custom":"Brain tùy chỉnh",
   "ag.role.planner":"Lập kế hoạch","ag.role.planner.d":"Đọc board, đặt mục tiêu, xếp các intent song song cho worker pool.",
   "ag.role.worker":"Thực thi","ag.role.worker.d":"Nhận một intent, thực thi bằng tool, ghi finding/coverage/hint trở lại board.",
-  "br.sub":"Sửa system-prompt mỗi vai trò dùng, theo từng mission. Để trống = dùng mặc định built-in.",
+  "br.sub":"System-prompt Main/Planner/Worker/Goals theo từng mission. Mission của task quyết định brain nào chạy. Để trống = dùng mặc định built-in (bug-bounty / red-team giữ mặc định pentest khi trống).",
   "br.ph":"Để trống để dùng prompt mặc định built-in cho vai trò này…","br.custom":"Tùy chỉnh","br.inherit":"Dùng mặc định",
-  "br.saved":"Đã lưu brain","br.save":"Lưu","br.reset":"Xóa","br.loaddef":"Nạp mặc định","br.ph.empty":"để trống = mặc định built-in",
+  "br.saved":"Đã lưu","br.save":"Lưu","br.saving":"Đang lưu…","br.reset":"Xóa","br.loaddef":"Nạp mặc định","br.ph.empty":"để trống = mặc định built-in",
   "br.role.planner":"Cách planner tách nhiệm vụ thành các intent.","br.role.worker":"Cách worker thực thi intent được giao và ghi kết quả.",
   "nav.workspace":"Workspace",
   "te.sub":"Mọi tool-call của mọi agent — tìm kiếm được, mới nhất lên đầu.","te.search":"Tìm tool, input, output, agent…","te.allproj":"Tất cả project",
@@ -1124,7 +1127,7 @@ Object.assign(I18N.vi,{
   "llm.chat":"Model Chat","llm.chat.s":"Mặc định cho phiên chat mới.",
   "llm.effort":"Reasoning effort","llm.effort.s":"Độ sâu suy luận mặc định.",
   "llm.save":"Lưu mặc định","llm.saved":"Đã lưu mặc định LLM","llm.models":"Model khả dụng",
-  "tool.sub":"Các tool agent có thể gọi, kèm số lần dùng thực tế từ log tool-executions.",
+  "tool.sub":"Mô tả & ràng buộc tool hệ thống, kèm các MCP mission tool của app.",
   "tool.note":"System tool là built-in của Claude Code cấp cho mọi agent (không sửa — agent đã có Bash/WebFetch thật). MCP tool là blackboard mission in-process của app.",
   "tool.system":"System","tool.system.h":"System tools","tool.mcp.h":"MCP tools (mission)","tool.calls":"{0} lần gọi",
   "conv.sec":"Hội thoại","conv.new":"Chat mới","conv.new.sub":"Một thread đặt tên trong project này. Chọn agent để gán vai trò (tùy chọn).",
@@ -2676,8 +2679,20 @@ function renderLibrary(){
   rail.appendChild(railTop);
   var railList=el("div",{class:"sk-rail-list"});
   if(!shown.length) railList.appendChild(el("div",{class:"u-empty",style:"padding:16px 8px;font-size:12px",text:q?t("sk.nomatch"):t("lib.empty.skills")}));
-  shown.forEach(function(s){ railList.appendChild(el("div",{class:"sk-item"+(S.skSel===s.id?" on":""),onclick:function(){ S.skSel=s.id; loadSkillDetail(s.id); renderLibrary(); }},
-    el("span",{class:"u-tile-ic"},icon("file")),el("span",{class:"sk-item-nm",text:s.name}))); });
+  S.skOpen=S.skOpen||{};
+  shown.forEach(function(s){
+    var open=!!S.skOpen[s.id];
+    railList.appendChild(el("div",{class:"sk-item"+(open?" open":"")+(S.skSel===s.id?" on":""),onclick:function(){ S.skOpen[s.id]=!S.skOpen[s.id]; S.skSel=s.id; loadSkillDetail(s.id); renderLibrary(); }},
+      el("span",{class:"chev"},icon("chevron")),
+      el("span",{class:"u-tile-ic fld"},icon("folder")),
+      el("span",{class:"sk-item-nm",style:"font-weight:600;color:var(--fg)",text:s.name})));
+    if(open){
+      var d=S.skDetail[s.id];
+      if(d&&d.files&&d.files.length){
+        d.files.forEach(function(f){ railList.appendChild(el("div",{class:"sk-file-row",onclick:function(){ S.skSel=s.id; loadSkillDetail(s.id); renderLibrary(); }},icon("file"),el("span",{style:"overflow:hidden;text-overflow:ellipsis;white-space:nowrap",text:f}))); });
+      } else { railList.appendChild(el("div",{class:"sk-file-row",style:"cursor:default;color:var(--faint)",text:(d===undefined||d===null)?t("lib.loading"):"SKILL.md"})); }
+    }
+  });
   rail.appendChild(railList);
   split.appendChild(rail);
   var pane=el("div",{class:"sk-pane"});
@@ -2773,11 +2788,12 @@ function renderBrains(){
     var grid=el("div",{class:"br-grid2"});
     roles.forEach(function(r){
       var b=brainOf(m.key,r.key)||{override:"",default:"",effective:"",overridden:false};
-      var ta=el("textarea",{class:"u-ta u-mono",style:"min-height:128px;font-size:12px",placeholder:(r.label+" system prompt · "+m.label+" ("+t("br.ph.empty")+")…")}); ta.value=b.override||"";
+      var ta=el("textarea",{class:"u-ta u-mono",style:"min-height:128px;font-size:12px",placeholder:(r.label+" system prompt for "+m.label+" ("+t("br.ph.empty")+")…")}); ta.value=b.override||"";
+      var slbl=el("span",{text:t("br.save")});
       var save=el("button",{class:"u-btn out sm",onclick:function(){
-        save.disabled=true;
-        api("/api/brains/"+encodeURIComponent(m.key)+"/"+encodeURIComponent(r.key),{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({body:ta.value})}).then(function(rr){ save.disabled=false; if(rr&&rr.error){ toast(rr.error,"err"); return; } toast(t("br.saved"),"ok"); loadBrains(); }).catch(function(){ save.disabled=false; toast("request failed","err"); });
-      }},icon("download"),t("br.save"));
+        save.disabled=true; slbl.textContent=t("br.saving");
+        api("/api/brains/"+encodeURIComponent(m.key)+"/"+encodeURIComponent(r.key),{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({body:ta.value})}).then(function(rr){ save.disabled=false; slbl.textContent=t("br.save"); if(rr&&rr.error){ toast(rr.error,"err"); return; } toast(t("br.saved")+" "+m.key+"/"+r.key,"ok"); loadBrains(); }).catch(function(){ save.disabled=false; slbl.textContent=t("br.save"); toast("request failed","err"); });
+      }},icon("download"),slbl);
       grid.appendChild(el("div",{class:"u-field"},
         el("div",{class:"u-row",style:"justify-content:space-between"},el("label",{class:"u-label",style:"text-transform:capitalize",text:r.label}),save),
         ta));
@@ -2980,7 +2996,7 @@ function renderTool(){
 
 function renderSettings(){
   var root=document.getElementById("settings"); if(!root) return; clr(root); root.className="u-page";
-  root.appendChild(el("div",{class:"u-head"},el("div",{},el("div",{class:"u-h1"},t("nav.settings")))));
+  root.appendChild(el("div",{class:"u-head"},el("div",{},el("div",{class:"u-h1"},t("nav.settings")),el("div",{class:"u-sub",text:t("set.sub")}))));
   var themeSel=el("select",{class:"u-sel"}); [["hacker","theme.hacker"],["dark","theme.dark"],["light","theme.light"],["system","theme.system"]].forEach(function(m){ var o=el("option",{value:m[0]}); o.textContent=t(m[1]); if(THEME===m[0])o.selected=true; themeSel.appendChild(o); });
   themeSel.addEventListener("change",function(){ applyTheme(themeSel.value); });
   var langSel=el("select",{class:"u-sel"}); [["en","English"],["vi","Tiếng Việt"]].forEach(function(m){ var o=el("option",{value:m[0]}); o.textContent=m[1]; if(LANG===m[0])o.selected=true; langSel.appendChild(o); });
