@@ -1,154 +1,130 @@
-# Android Security Handbook — Claude Code Skills & Agents
+# 0xDR0ID
 
-**81 skill + 81 expert agent** cho [Claude Code](https://claude.com/claude-code), mỗi chương của
-*Android Security Handbook* một cặp, cộng một skill **router** (`ash-handbook`) để điều phối.
-
-- **Skill** = nguyên văn (verbatim) tiếng Anh toàn bộ kiến thức chương.
-- **Agent** = persona chuyên gia (Identity → Mission → Rules → Workflow → Scope/Handoff) *nạp* skill
-  cùng tên, trả lời trong phạm vi chương, đẩy câu hỏi lệch sang expert khác.
-
-| | |
-|---|---|
-| Skills | **83** (81 chương + router `ash-handbook` + điều phối `ash-orchestrator`) |
-| Expert agents | **82** (81 × `ash-<nn>-<slug>-expert` + `ash-orchestrator`) |
-| Ngôn ngữ nội dung | tiếng Anh (verbatim) · persona tiếng Anh |
-
-**Điều phối đa chuyên gia:** hỏi một vấn đề trải nhiều chủ đề (vd *"audit APK này toàn diện"*) →
-`ash-orchestrator` tự phân rã, gọi đúng các expert `ash-<nn>-<slug>-expert`, chuyền kết quả giữa
-chúng rồi tổng hợp. Chạy chắc chắn nhất khi làm agent chính: `claude --agent ash-orchestrator`.
-
-**Xem agent chạy (tool kèm theo):** [`agent-fleet-viewer/`](./agent-fleet-viewer/) — dashboard web
-theo dõi subagent live qua Claude Code hooks (cây agent + timeline). `cd agent-fleet-viewer &&
-npm install && npm start` → mở `http://127.0.0.1:4317`; `npm run demo` để xem thử ngay.
-
-**Tài liệu:** [INSTALL.md](./INSTALL.md) (**cài đặt ALL**: handbook + app 0xDR0ID + MCP + MobSF) · [ROUTING.md](./ROUTING.md) (bảng định tuyến 81 chương) · [README_AI.md](./README_AI.md) (bootstrap cho AI agent) · [RESOURCES.md](./RESOURCES.md) (repo liên quan) · [ATTRIBUTION.md](./ATTRIBUTION.md)
+**Control plane reverse-engineering Android cho [Claude Code](https://claude.com/claude-code).**
+Gồm bộ **Android Security Handbook** (81 chương skill + agent chuyên gia) và app web **0xDR0ID**
+(`agent-fleet-viewer/`) lái một session Claude: chat theo agent, Tasks, Workspace, trình **quản lý
+MCP đồng bộ Claude Code**, và **chạy MobSF bằng một nút Docker**.
 
 ---
 
-## 0. Cài nhanh bằng script ⚡
+## 1. Trong repo có gì
 
+**(A) Android Security Handbook** — `.claude/skills/` + `.claude/agents/`
+- 81 chương; mỗi chương một **skill** (kiến thức nguyên văn tiếng Anh) + một **agent** chuyên gia `ash-<nn>-<slug>-expert`.
+- Router `ash-handbook` (chỉ đúng chương) + điều phối đa chuyên gia `ash-orchestrator`.
+
+**(B) App 0xDR0ID** — [`agent-fleet-viewer/`](./agent-fleet-viewer/)
+- Web control plane (Node + vanilla JS, **một** session Claude). Trang: Chat · Tasks · Findings · Workspace · LLM · Agent · Skill · Tool · **MCP**.
+- **MCP manager** đồng bộ 2 chiều với config Claude Code (đọc mọi scope, ghi user scope — atomic + backup).
+- **Nút MobSF (Docker)** — Start/Stop container MobSF, cấp **API key cố định**, áp thẳng vào server `mobsf`.
+
+---
+
+## 2. Cài đặt ALL (theo phase)
+
+### Phase 0 · Yêu cầu
+
+| Thành phần | Dùng cho |
+|---|---|
+| **Claude Code** (đã đăng nhập) | tất cả |
+| **Node.js ≥ 18** + `git` | app 0xDR0ID + clone |
+| **Docker** (Docker Desktop, bật WSL integration nếu chạy trong WSL) | nút MobSF |
+| Python 3.11+ · `uv` · JDK 17+ · `adb` | các MCP tool RE (Phase 5, tùy chọn) |
+
+> **Nền tảng khuyến nghị:** app 0xDR0ID chạy bằng **Node của WSL/Linux**; Claude Code dùng để RE có thể là **Claude trên Windows gốc**. Phase 4 chỉ cách cho app quản lý đúng config Claude bạn dùng.
+
+### Phase 1 · Lấy mã nguồn
 ```bash
-git clone https://github.com/kienzx203/android-security-handbook-agents.git
-cd android-security-handbook-agents
-./install.sh                         # cài tất cả vào ~/.claude (mọi project)
-# ./install.sh --scope project .     # chỉ project hiện tại
-# ./install.sh --what skills         # chỉ skills
+git clone https://github.com/kienzx203/0xDR0ID_k1nz.git
+cd 0xDR0ID_k1nz
+```
+
+### Phase 2 · Cài handbook skills + agents (phần A)
+```bash
+./install.sh                     # cài vào ~/.claude (mọi project) — khuyến nghị
+# ./install.sh --scope project . # chỉ project hiện tại
+# ./install.sh --what skills     # chỉ skills
 ```
 Windows (PowerShell): `./install.ps1` · `-Scope project -Dir C:\app` · `-What skills`.
 
-Hoặc cài thủ công theo mục 2 dưới.
+<details><summary>Thủ công (global)</summary>
 
-## 1. Yêu cầu
-
-- Đã cài **Claude Code** ([hướng dẫn](https://docs.claude.com/en/docs/claude-code/overview)).
-- `git` để clone.
-
-## 2. Cài đặt
-
-Claude Code nạp skill/agent từ hai nơi:
-- **User scope** `~/.claude/` → dùng được ở **mọi project** (khuyến nghị).
-- **Project scope** `<project>/.claude/` → chỉ trong project đó.
-
-### Cách A — Cài global (mọi project) ✅ khuyến nghị
-
-**macOS / Linux:**
 ```bash
-git clone https://github.com/kienzx203/android-security-handbook-agents.git
-cd android-security-handbook-agents
 mkdir -p ~/.claude/skills ~/.claude/agents
 cp -r .claude/skills/* ~/.claude/skills/
 cp -r .claude/agents/* ~/.claude/agents/
 ```
+</details>
 
-**Windows (PowerShell):**
+Kiểm tra: trong Claude Code gõ `/agents` → thấy `ash-01-…-expert` … `ash-81-…-expert`.
+
+### Phase 3 · Chạy app 0xDR0ID (phần B)
+```bash
+cd agent-fleet-viewer
+npm install
+npm start                 # mở http://127.0.0.1:4317
+# npm run demo            # feed demo xem nhanh
+```
+- Sửa `server/*.js` (backend) → **restart** `node server/index.js`.
+- Sửa `public/index.html` (frontend) → chỉ **refresh** trình duyệt.
+
+### Phase 4 · Trỏ app tới đúng config Claude
+App chọn file config MCP theo thứ tự ưu tiên:
+1. env `AFV_CLAUDE_JSON`
+2. `agent-fleet-viewer/data/mcp-config.json` → `claudeJsonPath` *(bền, không cần env — khuyến nghị)*
+3. `~/.claude.json` (mặc định)
+
+**Chạy app trong WSL nhưng dùng Claude trên Windows?** `data/` bị gitignore nên tự tạo:
+`agent-fleet-viewer/data/mcp-config.json`
+```json
+{ "claudeJsonPath": "/mnt/c/Users/<you>/.claude.json" }
+```
+Restart app → trang **MCP** quản lý đúng `C:\Users\<you>\.claude.json` (ghi atomic + backup `.afv-backup`).
+> ⚠️ Đừng nhét env vào `npm` script trên WSL: `npm` ở đây thường là npm **Windows** (chạy qua `cmd.exe`) nên vỡ cú pháp shell — dùng `mcp-config.json`.
+
+### Phase 5 · Bộ 6 MCP server Android-RE
+Thêm bằng trang **MCP → Add server** (hoặc `claude mcp add`). Cài nền (Windows PowerShell):
 ```powershell
-git clone https://github.com/kienzx203/android-security-handbook-agents.git
-cd android-security-handbook-agents
-New-Item -ItemType Directory -Force "$HOME\.claude\skills","$HOME\.claude\agents" | Out-Null
-Copy-Item -Recurse -Force .claude\skills\* "$HOME\.claude\skills\"
-Copy-Item -Recurse -Force .claude\agents\* "$HOME\.claude\agents\"
+winget install Astral.UV OpenJS.NodeJS Python.Python.3.12 Git.Git
+mkdir C:\Users\<you>\mcp-servers
 ```
 
-### Cách B — Cài vào một project cụ thể
+| Tên | Vai trò | Command · Args | Cài nền |
+|---|---|---|---|
+| **android-re** | all-in-one 97 tool (lõi) | `android-re-mcp` | `pip install "android-re-mcp[all]"` → `android-re-mcp --setup` |
+| **ghidra** | native `.so` decompiler | `uvx` · `--from git+https://github.com/LaurieWired/GhidraMCP ghidra-mcp --ghidra-server http://127.0.0.1:8080/` | mở Ghidra + plugin GhidraMCP (hoặc `--headless`) |
+| **jadx** | đọc Java sâu (headless) | `…\jadx-mcp-server\.venv\Scripts\python.exe` · `…\mcp_server\jadx_mcp.py` | clone `Qtty/jadx-mcp-server` → `mvn clean package` + venv (JDK17+) |
+| **apktool** | smali/patch/build/sign | `node` · `…\apk-studio-mcp\index.js` | clone `dzshowrav/apk-studio-mcp` → `npm install` (+apktool/aapt/apksigner trên PATH) |
+| **android** | điều khiển thiết bị (adb) | `uvx` · `android-pilot` | `uv` + adb + bật USB debugging |
+| **mobsf** | full-scan APK/IPA | `npx` · `-y gc-mobsf-mcp` · env `MOBSF_URL`,`MOBSF_API_KEY` | xem Phase 6 |
 
-Thay `<project>` bằng đường dẫn project của bạn:
+Sau khi cài nền → **restart Claude Code** để nạp.
+> Nút **Test** chỉ kiểm PATH ở **máy chạy app** (WSL). Tool cài trên Windows sẽ báo "not found" — hãy tin Claude Code thật.
 
+### Phase 6 · MobSF (nút Docker)
+Trang **MCP** có panel **"MobSF scanner (Docker)"**:
+1. **Start MobSF** → `docker run -d --rm --name afv-mobsf -p 8000:8000 -e MOBSF_API_KEY=<key> opensecurity/mobile-security-framework-mobsf` (detached; lần đầu tự pull ~vài phút). API key **cố định** sinh sẵn, lưu `data/mobsf.json`.
+2. Đợi MobSF boot (~20–30s).
+3. **Lấy API key** → **Áp vào server mobsf** (ghi `MOBSF_API_KEY` vào config) → **restart Claude Code**.
+4. Web/REST ở `http://localhost:8000` (đăng nhập mặc định `mobsf/mobsf`).
+
+Cần `docker` trên PATH của máy chạy app (Docker Desktop + WSL integration). Panel hiện badge `no docker` nếu thiếu.
+
+---
+
+## 3. Cách dùng nhanh
+- **Handbook:** hỏi đúng chủ đề → skill khớp trigger tự nạp. Gọi thẳng expert: *"Dùng agent `ash-53-frida-expert`: …"*. Chưa rõ chương → hỏi router `ash-handbook`.
+- **Điều phối đa chuyên gia:** vấn đề trải nhiều chủ đề (*"audit APK này toàn diện"*) → `claude --agent ash-orchestrator`.
+- **App:** mở `:4317` → tạo conversation gắn agent → chat/RE; trang MCP quản lý server; Tasks/Findings/Workspace theo dõi.
+
+## 4. Cập nhật / Gỡ
 ```bash
-git clone https://github.com/kienzx203/android-security-handbook-agents.git
-mkdir -p <project>/.claude/skills <project>/.claude/agents
-cp -r android-security-handbook-agents/.claude/skills/* <project>/.claude/skills/
-cp -r android-security-handbook-agents/.claude/agents/* <project>/.claude/agents/
-```
-
-### Cách C — Mở thẳng repo làm project
-
-```bash
-git clone https://github.com/kienzx203/android-security-handbook-agents.git
-cd android-security-handbook-agents
-claude
-```
-Repo đã có sẵn `.claude/skills` và `.claude/agents` nên Claude Code nhận ngay khi mở trong thư mục này.
-
-## 3. Kiểm tra đã cài
-
-Trong Claude Code:
-- Gõ `/agents` → thấy danh sách `ash-01-…-expert` … `ash-81-…-expert`.
-- Skills tự nạp theo trigger; hoặc kiểm tra thủ công:
-
-```bash
-ls ~/.claude/skills | grep ash- | wc -l    # kỳ vọng 82
-ls ~/.claude/agents | grep ash- | wc -l    # kỳ vọng 81
-```
-
-## 4. Cách dùng
-
-- **Để skill tự kích hoạt:** hỏi đúng chủ đề, skill khớp trigger sẽ tự nạp. Ví dụ hỏi về
-  `AndroidManifest exported` → `ash-32-manifest` tự vào.
-- **Gọi thẳng một expert:** yêu cầu Claude Code dùng subagent, ví dụ:
-  > "Dùng agent `ash-53-frida-expert`: viết Frida hook cho một Java method và giải thích."
-- **Chưa rõ chương nào phụ trách:** hỏi router — "Theo `ash-handbook`, chủ đề *certificate pinning
-  bypass* thuộc chương nào?" → nó chỉ đúng expert (ở đây là `ash-36-certificate-pinning-expert`).
-
-### 11 nhóm chủ đề
-
-Foundations (01–05) · Platform Internals (06–11) · Runtime & Low-level (12–19) · Security
-Architecture (20–26) · App Components (27–33) · Crypto & Network (34–36, 43–44) · Hardening &
-Anti-analysis (37–42) · Identity & Keys (45–50) · Tooling (51–60) · Advanced Offense (61–70) ·
-Reference/Meta (71–81).
-
-## 5. Cập nhật / Gỡ
-
-**Cập nhật:**
-```bash
-cd android-security-handbook-agents && git pull
-# rồi copy lại theo Cách A hoặc B
-```
-
-**Gỡ (global):**
-```bash
-# macOS/Linux
+cd 0xDR0ID_k1nz && git pull          # cập nhật; rồi chạy lại ./install.sh
+# Gỡ handbook (global):
 rm -rf ~/.claude/skills/ash-* ~/.claude/agents/ash-*-expert.md
 ```
-```powershell
-# Windows PowerShell
-Remove-Item "$HOME\.claude\skills\ash-*" -Recurse -Force
-Remove-Item "$HOME\.claude\agents\ash-*-expert.md" -Force
-```
 
-## 6. Cấu trúc repo
+## 5. Tài liệu
+[ROUTING.md](./ROUTING.md) (định tuyến 81 chương) · [README_AI.md](./README_AI.md) (bootstrap AI) · [agent-fleet-viewer/README.md](./agent-fleet-viewer/README.md) (app) · [RESOURCES.md](./RESOURCES.md) · [ATTRIBUTION.md](./ATTRIBUTION.md)
 
-```
-.claude/
-├── skills/
-│   ├── ash-handbook/SKILL.md            # router: mục lục 81 chương + ai phụ trách gì
-│   └── ash-<nn>-<slug>/SKILL.md         # 81 skill: nguyên văn kiến thức chương
-└── agents/
-    └── ash-<nn>-<slug>-expert.md        # 81 expert agent (persona nạp skill)
-```
-
-## 7. Nguồn & giấy phép
-
-Nội dung các chương trích từ **Android Security Handbook (FlyPhantomFly)** —
-<https://github.com/FlyPhantomFly/android-security-handbook> (nội dung **CC BY 4.0**, code **MIT**).
-Mỗi `SKILL.md` giữ dòng attribution riêng. Xem [`ATTRIBUTION.md`](./ATTRIBUTION.md). Repo này chỉ
-dùng cho học tập / security testing hợp pháp.
+> ℹ️ `data/` trong app là **local, gitignore** (LLM key/profile, library, `mcp-config.json`, `mobsf.json`, workspaces) — không lên git.

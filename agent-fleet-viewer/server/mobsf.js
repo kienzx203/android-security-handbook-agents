@@ -3,14 +3,30 @@
 // NOTE: the interactive `-it` form cannot run from a headless backend (no TTY), so we run
 //       DETACHED (-d). The MobSF web UI / REST API then lives at http://localhost:8000.
 import { spawn, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { randomBytes } from "node:crypto";
 
 const NAME = "afv-mobsf";
 const IMAGE = "opensecurity/mobile-security-framework-mobsf";
 const PORT = 8000;
 const URL = "http://localhost:" + PORT;
+const KEY_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "data", "mobsf.json");
 
 function docker(args, opts) { return spawnSync("docker", args, { encoding: "utf8", ...(opts || {}) }); }
 function hasDocker() { try { return docker(["--version"]).status === 0; } catch { return false; } }
+
+// A fixed REST API key, persisted locally (data/ is gitignored). MobSF honours the
+// MOBSF_API_KEY env var, so we inject the SAME key when starting the container — that
+// way the key is deterministic (v4.x no longer prints it to the logs).
+export function apiKey() {
+  try { const j = JSON.parse(fs.readFileSync(KEY_FILE, "utf8")); if (j && typeof j.apiKey === "string" && j.apiKey.length >= 32) return j.apiKey; } catch {}
+  const k = randomBytes(32).toString("hex"); // 64 hex chars
+  try { fs.mkdirSync(path.dirname(KEY_FILE), { recursive: true }); fs.writeFileSync(KEY_FILE, JSON.stringify({ apiKey: k }, null, 2)); } catch {}
+  return k;
+}
+export function key() { return { ok: true, apiKey: apiKey(), url: URL }; }
 
 export function status() {
   if (!hasDocker()) return { docker: false, running: false, imagePresent: false, url: URL, name: NAME, detail: "Docker không thấy trên PATH" };
@@ -29,7 +45,7 @@ export function start() {
   const cur = status();
   if (cur.running) return { ok: true, already: true, detail: "MobSF đang chạy: " + (cur.status || "up"), url: URL };
   try { docker(["rm", "-f", NAME]); } catch {} // clear any stale container with the same name
-  const runArgs = ["run", "-d", "--rm", "--name", NAME, "-p", PORT + ":" + PORT, IMAGE];
+  const runArgs = ["run", "-d", "--rm", "--name", NAME, "-p", PORT + ":" + PORT, "-e", "MOBSF_API_KEY=" + apiKey(), IMAGE];
   if (cur.imagePresent) {
     const r = docker(runArgs, { timeout: 120000 });
     if (r.error) throw new Error("docker run lỗi: " + (r.error.message || r.error));

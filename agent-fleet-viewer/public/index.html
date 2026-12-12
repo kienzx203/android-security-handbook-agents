@@ -944,7 +944,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="0xDR0ID-65";
+var AFV_BUILD="0xDR0ID-66";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -3867,7 +3867,8 @@ function mobsfMsg(t){ var b=document.getElementById("mobsf-msg"); if(b) b.textCo
 function mobsfRefresh(){ mobsfMsg("Checking…"); loadMobsf(); }
 function mobsfStart(){ mobsfMsg("Starting…"); api("/api/mobsf/start",{method:"POST"}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); mobsfMsg(r.error); return; } toast(r.detail||"MobSF starting","ok"); mobsfMsg(r.detail||""); setTimeout(loadMobsf,1800); }).catch(function(){ toast("start failed","err"); mobsfMsg("start failed"); }); }
 function mobsfStop(){ mobsfMsg("Stopping…"); api("/api/mobsf/stop",{method:"POST"}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); mobsfMsg(r.error); return; } toast(r.detail||"stopped","ok"); loadMobsf(); }).catch(function(){ toast("stop failed","err"); mobsfMsg("stop failed"); }); }
-function mobsfKey(){ mobsfMsg("Đọc log…"); api("/api/mobsf/logs").then(function(r){ if(r&&r.error){ mobsfMsg(r.error); return; } var b=mobsfMsg(""); if(!b) return; if(r.apiKey){ b.appendChild(el("span",{text:"API key: "})); b.appendChild(el("b",{class:"u-mono",text:r.apiKey})); b.appendChild(el("span",{class:"u-sub2",text:"  → dán vào env MOBSF_API_KEY của server mobsf."})); toast("API key: "+r.apiKey,"ok"); } else { b.textContent="Chưa thấy API key trong log (MobSF có thể chưa boot xong) — thử lại sau."; } }).catch(function(){ mobsfMsg("đọc log thất bại"); }); }
+function mobsfKey(){ mobsfMsg("Lấy key…"); api("/api/mobsf/key").then(function(r){ if(r&&r.error){ mobsfMsg(r.error); return; } var b=mobsfMsg(""); if(!b||!r.apiKey) return; b.appendChild(el("span",{text:"API key: "})); b.appendChild(el("b",{class:"u-mono",text:r.apiKey})); b.appendChild(el("button",{class:"u-btn out sm",style:"margin-left:8px",onclick:mobsfApply},icon("check"),"Áp vào server mobsf")); b.appendChild(el("div",{class:"u-sub2",style:"margin-top:4px",text:"Key cố định (đã tiêm vào container khi Start). Nếu container đang chạy từ TRƯỚC bản này → bấm Restart để áp key."})); toast("API key sẵn sàng","ok"); }).catch(function(){ mobsfMsg("lấy key thất bại"); }); }
+function mobsfApply(){ api("/api/mobsf/apply-key",{method:"POST"}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); return; } toast("Đã gắn API key vào server mobsf — restart Claude để scan.","ok"); if(S.page==="mcp") loadMcp(); }).catch(function(){ toast("áp key thất bại","err"); }); }
 function loadMcp(){ return api("/api/mcp/servers").then(function(d){ S.mcp=(d&&d.servers)||[]; if(S.page==="mcp") renderMcp(); }).catch(function(){ S.mcp=[]; if(S.page==="mcp") renderMcp(); }); }
 function mcpScopeBadge(s){
   if(s.scope==="user") return el("span",{class:"u-badge pri tiny",text:"user"});

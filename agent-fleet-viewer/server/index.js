@@ -156,6 +156,12 @@ app.get("/api/mobsf/status", wrap(() => mobsf.status()));
 app.post("/api/mobsf/start", wrap(() => mobsf.start()));
 app.post("/api/mobsf/stop", wrap(() => mobsf.stop()));
 app.get("/api/mobsf/logs", wrap(() => mobsf.logs(160)));
+app.get("/api/mobsf/key", wrap(() => mobsf.key()));
+app.post("/api/mobsf/apply-key", wrap(() => {
+  const k = mobsf.apiKey();
+  mcpservers.update("mobsf", { env: { MOBSF_URL: "http://localhost:8000", MOBSF_API_KEY: k } });
+  return { ok: true, apiKey: k };
+}));
 
 // task templates (named presets that pre-fill the New-task form)
 app.get("/api/task-templates", wrap(() => tasktemplates.list()));
