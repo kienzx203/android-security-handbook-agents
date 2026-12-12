@@ -80,6 +80,9 @@ app.put("/api/library/skill/:id/meta", wrap((req) => { const r = library.updateS
 app.get("/api/library/skill/:id/visibility", wrap((req) => library.skillVisibility(req.params.id)));
 app.get("/api/agents/:key/skills", wrap((req) => library.agentSkills(req.params.key)));
 app.post("/api/skill-visibility/toggle", wrap((req) => library.toggleSkillVisibility(req.body?.agent_id, req.body?.skill_name, !!req.body?.visible)));
+// Skill overview (ranking/recent/unused/unmatched) + per-skill call history, from the real skill-call log.
+app.get("/api/skills/overview", wrap(() => library.skillsOverview()));
+app.get("/api/skills/:id/usage", wrap((req) => library.skillUsage(req.params.id, req.query.limit)));
 
 // ---- Agent detail drawer (config / prompt versions / mission brains / wrap-up / visibility) ----
 app.get("/api/agents/:key", wrap((req) => agentcfg.getDetail(req.params.key)));

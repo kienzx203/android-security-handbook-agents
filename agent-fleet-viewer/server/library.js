@@ -73,11 +73,13 @@ function skillMeta(id) {
 }
 
 export function listSkills() {
+  const stats = callStats();
   return safeReaddir(SKILLS)
     .filter((e) => { try { return fs.statSync(path.join(SKILLS, e)).isDirectory(); } catch { return false; } })
     .map((e) => {
       let f = {}; try { f = parseFront(fs.readFileSync(path.join(SKILLS, e, "SKILL.md"), "utf8")); } catch {}
-      return { id: e, name: f.name || e, description: f.description || "", license: f.license || "", compatibility: f.compatibility || "", mcps: splitList(f.mcps), calls: 0, tasks: 0, usage_agents: [] };
+      const s = stats.get(e);
+      return { id: e, name: f.name || e, description: f.description || "", license: f.license || "", compatibility: f.compatibility || "", mcps: splitList(f.mcps), calls: s ? s.calls : 0, tasks: s ? s.tasks.size : 0, usage_agents: s ? Array.from(s.agents) : [], last_used: s ? s.last_used : null };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -162,13 +164,14 @@ export function setAgentBody(id, body) {
   return { ok: true };
 }
 // Full detail for one skill: frontmatter meta + SKILL.md body + the recursive file
-// tree (dirs carry a trailing "/"). calls/tasks/usage are 0/empty — this app does not
-// track per-skill invocations (shown as real zeros, not fabricated).
+// tree (dirs carry a trailing "/"). calls/tasks/usage come from the real skill-call
+// log (recordSkillCall), so they are honest zeros until a skill is actually invoked.
 export function skillDetail(id) {
   const dir = path.join(SKILLS, safeId(id));
   let f = {}, body = "";
   try { const raw = fs.readFileSync(path.join(dir, "SKILL.md"), "utf8"); f = parseFront(raw); body = raw.replace(/^---\s*\n[\s\S]*?\n---\s*\n?/, "").trim(); } catch {}
-  return { id, name: f.name || id, description: f.description || "", license: f.license || "", compatibility: f.compatibility || "", mcps: splitList(f.mcps), body, files: walkSkillTree(dir), calls: 0, tasks: 0, usage_agents: [], last_used: null };
+  const s = callStats().get(id);
+  return { id, name: f.name || id, description: f.description || "", license: f.license || "", compatibility: f.compatibility || "", mcps: splitList(f.mcps), body, files: walkSkillTree(dir), calls: s ? s.calls : 0, tasks: s ? s.tasks.size : 0, usage_agents: s ? Array.from(s.agents) : [], last_used: s ? s.last_used : null };
 }
 // --- skill file operations (used by the Skill page file-tree editor) ---
 export function readSkillFile(id, rel) {
@@ -281,6 +284,66 @@ export function toggleSkillVisibility(agentId, name, visible) {
   v[name] = Array.from(set);
   writeVis(v);
   return { ok: true, agents: v[name] };
+}
+
+// ---- Skill call log (real usage) ------------------------------------------
+// Every time a skill is invoked in a driven session it is appended here (see
+// chat.js, the `Skill` tool_use). The Skill overview (ranking / recent / unused /
+// unmatched) and the per-skill call badges are all derived from this log — so the
+// numbers are real, and a call to a skill that is not in the library naturally
+// becomes an "unmatched call" (exactly ARTEX's definition).
+const SKILL_CALLS = path.join(DATA_DIR, "skill-calls.json");
+function readCalls() { try { const a = JSON.parse(fs.readFileSync(SKILL_CALLS, "utf8")); return Array.isArray(a) ? a : []; } catch { return []; } }
+function writeCalls(a) { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(SKILL_CALLS, JSON.stringify(a.slice(-5000))); }
+export function recordSkillCall({ skill_name, agent_key = "", session_id = "", task_id = 0 } = {}) {
+  const name = String(skill_name || "").trim();
+  if (!name) return { ok: false };
+  const a = readCalls();
+  a.push({ skill: name, agent_key: String(agent_key || ""), session_id: String(session_id || ""), task_id: Number(task_id) || 0, ts: new Date().toISOString() });
+  writeCalls(a);
+  return { ok: true };
+}
+// skill -> { calls, last_used, agents:Set, tasks:Set } aggregated from the log.
+function callStats() {
+  const m = new Map();
+  for (const c of readCalls()) {
+    let e = m.get(c.skill);
+    if (!e) { e = { calls: 0, last_used: null, agents: new Set(), tasks: new Set() }; m.set(c.skill, e); }
+    e.calls++;
+    if (!e.last_used || c.ts > e.last_used) e.last_used = c.ts;
+    if (c.agent_key) e.agents.add(c.agent_key);
+    if (c.task_id) e.tasks.add(c.task_id);
+  }
+  return m;
+}
+export function skillUsage(name, limit = 20) {
+  const a = readCalls().filter((c) => c.skill === name).sort((x, y) => (x.ts < y.ts ? 1 : -1));
+  return { calls: a.slice(0, Math.max(1, Number(limit) || 20)) };
+}
+export function skillsOverview() {
+  const ids = listSkills().map((s) => s.id);
+  const idSet = new Set(ids);
+  const stats = callStats();
+  const all = readCalls();
+  let called = 0;
+  const unused = [], ranking = [];
+  for (const id of ids) {
+    const e = stats.get(id);
+    const calls = e ? e.calls : 0;
+    if (calls > 0) { called++; ranking.push({ name: id, calls, last_used: e.last_used }); } else unused.push(id);
+  }
+  ranking.sort((a, b) => b.calls - a.calls);
+  const missing = [];
+  for (const [name, e] of stats) if (!idSet.has(name)) missing.push({ skill: name, calls: e.calls, last_used: e.last_used, agents: Array.from(e.agents) });
+  missing.sort((a, b) => b.calls - a.calls);
+  const recent = all.filter((c) => idSet.has(c.skill)).sort((x, y) => (x.ts < y.ts ? 1 : -1)).slice(0, 6)
+    .map((c) => ({ skill: c.skill, agent_key: c.agent_key, ts: c.ts, task_id: c.task_id, session_id: c.session_id }));
+  return {
+    total_skills: ids.length, called_count: called, total_calls: all.length,
+    unused, unused_count: unused.length,
+    ranking: ranking.slice(0, 8), recent,
+    missing, missing_calls: missing.reduce((s, m) => s + m.calls, 0),
+  };
 }
 export function agentDetail(id) {
   const list = listAgents().find((a) => a.id === id) || { id, name: id, description: "", tools: "" };

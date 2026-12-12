@@ -217,6 +217,10 @@ class ChatSession {
             this.toolUseAgent.set(b.id, agentId || `main:${this.sdkSessionId}`);
             this.toolUseName.set(b.id, b.input?.subagent_type || b.input?.description || null);
           }
+          // Record real skill invocations for the Skill page (ranking/recent/unused/unmatched).
+          if (b.name === "Skill" && b.input && b.input.skill) {
+            try { library.recordSkillCall({ skill_name: b.input.skill, agent_key: agentId || this.agentKey || "", session_id: this.sdkSessionId || "" }); } catch {}
+          }
           this.emit({ sub: "tool", tool: b.name, input: b.input, agentId, toolUseId: b.id });
         }
       }

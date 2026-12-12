@@ -489,7 +489,17 @@
   .set-ref::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--warn);flex:none;}
   .set-inert{opacity:.55;pointer-events:none;}
   .sk-pane{overflow-y:auto;padding:20px 24px;min-width:0;}
-  .sk-ov .sk-ov-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,160px));gap:12px;}
+  .sk-ov .sk-ov-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,180px));gap:12px;}
+  @media(max-width:720px){ .sk-ov .sk-ov-metrics{grid-template-columns:repeat(2,minmax(0,180px));} }
+  .sk-callb{font-size:10px;font-weight:600;background:var(--acc-weak);color:var(--acc);border-radius:999px;padding:1px 7px;flex:none;}
+  .sk-rank{display:flex;align-items:center;gap:12px;padding:5px 0;cursor:pointer;}
+  .sk-rank:hover .sk-rank-nm{color:var(--fg);}
+  .sk-rank-nm{width:170px;flex:none;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .sk-rank-bar{flex:1;height:8px;border-radius:999px;background:var(--surface2);overflow:hidden;}
+  .sk-rank-fill{display:block;height:100%;border-radius:999px;background:var(--acc);}
+  .sk-rank-n{flex:none;font-size:11.5px;color:var(--faint);width:62px;text-align:right;}
+  .sk-rec{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12.5px;border-bottom:1px solid var(--border);cursor:pointer;}
+  .sk-rec:last-child{border-bottom:none;} .sk-rec:hover{color:var(--fg);}
   .sk-trow{position:relative;display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:7px;cursor:pointer;font-size:12.5px;color:var(--muted);}
   .sk-trow:hover{background:var(--elev);color:var(--fg);} .sk-trow.on{background:var(--elev);color:var(--fg);font-weight:500;}
   .sk-trow .u-tile-ic svg{width:14px;height:14px;} .sk-trow-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;}
@@ -908,7 +918,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-45";
+var AFV_BUILD="artex-46";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -1233,6 +1243,7 @@ function setLang(l){ LANG=(l==="vi"?"vi":"en"); try{localStorage.setItem("afv-la
 var P={
   sat:'<path d="M5 13a7 7 0 0 1 7 7"/><path d="M5 17a3 3 0 0 1 3 3"/><circle cx="5.5" cy="19.5" r=".6" fill="currentColor"/><path d="M13.3 10.7 8.4 5.8m9.2 2.6-3.5-3.5a1 1 0 0 0-1.4 0l-2.1 2.1a1 1 0 0 0 0 1.4l3.5 3.5a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4ZM15 9l4-4"/>',
   folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   send:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
@@ -1369,7 +1380,7 @@ function md(src){
 /* ---------- state ---------- */
 var S={ conn:"connecting", agents:[], events:[], chat:{}, sess:{}, sel:null, projects:null, boards:{}, rtab:"fleet", models:{}, _mlive:{}, _mfetch:{},
   page:(function(){ try{ return localStorage.getItem("afv-page")||"dashboard"; }catch(e){ return "dashboard"; } })(),
-  missions:{}, mgraphs:{}, mtab:"session", mlane:"main", mlog:{}, library:null, brains:null, mission:"pentest", taskView:"list", taskQ:"", taskFilter:"", skSel:null, skQ:"", skDetail:{},
+  missions:{}, mgraphs:{}, mtab:"session", mlane:"main", mlog:{}, library:null, brains:null, mission:"pentest", taskView:"list", taskQ:"", taskFilter:"", skSel:null, skQ:"", skDetail:{}, skOverview:null, skUsage:{},
   ws:{path:"",data:null}, llm:null, tools:null,
   conv:null, convs:{}, convFilter:"", convCollapsed:{}, convRename:null, draft:null, convSelMode:false, convSel:{}, convShown:100, att:{}, _carryInput:"" };
 var MODELS=[
@@ -2712,6 +2723,17 @@ function loadSkillDetail(id){
   S.skDetail[id]=null;
   api("/api/library/skill/"+encodeURIComponent(id)).then(function(d){ S.skDetail[id]=d||{}; if(S.page==="library"&&S.skSel===id) renderLibrary(); }).catch(function(){ S.skDetail[id]={}; });
 }
+function loadSkillOverview(force){
+  if(S._skOvLoading) return;
+  if(S.skOverview!==null&&!force) return;
+  S._skOvLoading=true;
+  api("/api/skills/overview").then(function(d){ S.skOverview=d||{}; S._skOvLoading=false; if(S.page==="library"&&!S.skSel) renderLibrary(); }).catch(function(){ S.skOverview={}; S._skOvLoading=false; });
+}
+function loadSkillUsage(id){
+  if(S.skUsage[id]!==undefined) return;
+  S.skUsage[id]=null;
+  api("/api/skills/"+encodeURIComponent(id)+"/usage?limit=20").then(function(d){ S.skUsage[id]=(d&&d.calls)||[]; if(S.page==="library"&&S.skSel===id) renderLibrary(); }).catch(function(){ S.skUsage[id]=[]; });
+}
 /* ---------- Skill page — ARTEX System › Skills: file tree + detail + per-file editor ---------- */
 // build a nested tree from the flat files[] (dirs carry a trailing "/")
 function skBuildTree(files){
@@ -2828,18 +2850,49 @@ function openSkillSheet(){
   ov.appendChild(sheet); document.body.appendChild(ov);
   setTimeout(function(){ try{ nameIn.focus(); }catch(e){} },30);
 }
+function fmtTime(ts){ if(!ts) return "—"; var d=new Date(ts); if(isNaN(d.getTime())) return "—"; return d.toLocaleString([],{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}); }
+function skSelectRoot(id){ S.skSel=id; S.skFile=null; S.skCreate=null; S.skOpen[id]=true; loadSkillDetail(id); renderLibrary(); }
+// Skill library overview — ARTEX SkillsOverview: 4 metrics, Call ranking, Recent calls, Unused skills.
 function skillOverview(skills){
-  var called=0; // this app does not track per-skill invocations
   var box=el("div",{class:"sk-ov"});
   if(!skills.length){ box.appendChild(el("div",{class:"u-empty",style:"margin:auto",text:"No skills yet. Click New on the left to start"})); return box; }
-  box.appendChild(el("div",{style:"font-size:14px;font-weight:600",text:"Skill library overview"}));
-  box.appendChild(el("div",{class:"u-card-d",style:"margin:2px 0 14px",text:"Select a skill on the left for details, or review the library here."}));
-  function metric(n,label,hint){ return el("div",{class:"u-card",style:"padding:14px"},el("div",{style:"font-size:24px;font-weight:600",text:String(n)}),el("div",{style:"font-size:12px;color:var(--muted);margin-top:2px",text:label}),hint?el("div",{style:"font-size:11px;color:var(--faint);margin-top:2px",text:hint}):null); }
-  box.appendChild(el("div",{class:"sk-ov-metrics"},
-    metric(skills.length,"Total skills",called+" have been called"),
-    metric(0,"Total calls"),
-    metric(skills.length,"Unused","Never loaded by any Agent"),
-    metric(0,"Unmatched calls","None")));
+  loadSkillOverview();
+  var ov=S.skOverview||{};
+  var missingCalls=ov.missing_calls||0, missing=ov.missing||[];
+  // header (title + optional unmatched-calls badge)
+  var head=el("div",{class:"u-row",style:"align-items:flex-start;gap:10px"},
+    el("div",{style:"flex:1;min-width:0"},
+      el("div",{style:"font-size:14px;font-weight:600",text:"Skill library overview"}),
+      el("div",{class:"u-card-d",style:"margin-top:2px",text:"Select a skill on the left for details and call history, or review overall usage here."})));
+  if(missing.length) head.appendChild(el("button",{class:"u-btn out sm",style:"color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,var(--border));flex:none",onclick:function(){ toast(missing.length+" unmatched skill call(s): "+missing.map(function(m){return m.skill;}).join(", "),"err"); }},icon("alert"),String(missingCalls)+" unmatched calls"));
+  box.appendChild(head);
+  // 4 metric cards
+  function metric(n,label,hint){ return el("div",{class:"u-card",style:"padding:14px"},el("div",{style:"font-size:24px;font-weight:600",text:String(n)}),el("div",{style:"font-size:12px;color:var(--muted);margin-top:2px",text:label}),hint!=null?el("div",{style:"font-size:11px;color:var(--faint);margin-top:2px",text:hint}):null); }
+  box.appendChild(el("div",{class:"sk-ov-metrics",style:"margin-top:14px"},
+    metric(ov.total_skills!=null?ov.total_skills:skills.length,"Total skills",(ov.called_count||0)+" have been called"),
+    metric(ov.total_calls||0,"Total calls"),
+    metric(ov.unused_count!=null?ov.unused_count:skills.length,"Unused",(ov.unused_count||skills.length)>0?"Never loaded by any Agent":"All used"),
+    metric(missingCalls,"Unmatched calls",missing.length>0?(missing.length+" nonexistent skills"):"None")));
+  // Call ranking
+  var rank=ov.ranking||[]; var maxC=rank.reduce(function(m,r){ return Math.max(m,r.calls); },1);
+  var rankSec=el("div",{style:"margin-top:20px"},el("div",{class:"u-label",text:"Call ranking"}));
+  if(!rank.length) rankSec.appendChild(el("div",{class:"u-empty",style:"padding:12px;font-size:12px;margin-top:6px",text:"No skill call records yet."}));
+  else rank.forEach(function(r){ rankSec.appendChild(el("div",{class:"sk-rank",onclick:function(){ skSelectRoot(r.name); }},
+    el("span",{class:"sk-rank-nm u-mono",text:r.name}),
+    el("span",{class:"sk-rank-bar"},el("span",{class:"sk-rank-fill",style:"width:"+Math.max(4,Math.round(r.calls/maxC*100))+"%"})),
+    el("span",{class:"sk-rank-n",text:r.calls+" times"}))); });
+  box.appendChild(rankSec);
+  // Recent calls + Unused skills (two columns)
+  var recent=ov.recent||[], unused=ov.unused||[];
+  var recSec=el("div",{style:"flex:1;min-width:0"},el("div",{class:"u-label",text:"Recent calls"}));
+  if(!recent.length) recSec.appendChild(el("div",{class:"u-empty",style:"padding:12px;font-size:12px;margin-top:6px",text:"No records yet."}));
+  else recent.forEach(function(c){ recSec.appendChild(el("div",{class:"sk-rec",onclick:function(){ skSelectRoot(c.skill); }},
+    el("span",{class:"u-mono",style:"overflow:hidden;text-overflow:ellipsis;white-space:nowrap",text:c.skill}),
+    el("span",{style:"color:var(--faint);font-size:11.5px;flex:none",text:fmtTime(c.ts)}))); });
+  var unSec=el("div",{style:"flex:1;min-width:0"},el("div",{class:"u-label"},"Unused skills",unused.length?el("span",{style:"color:var(--faint);font-weight:400;margin-left:5px",text:"("+unused.length+")"}):null));
+  if(!unused.length) unSec.appendChild(el("div",{class:"u-empty",style:"padding:12px;font-size:12px;margin-top:6px",text:"All skills have been called."}));
+  else { var chips=el("div",{class:"u-row",style:"gap:6px;flex-wrap:wrap;margin-top:6px"}); unused.forEach(function(n){ chips.appendChild(el("button",{class:"u-badge out tiny",style:"cursor:pointer",onclick:function(){ skSelectRoot(n); }},n)); }); unSec.appendChild(chips); }
+  box.appendChild(el("div",{class:"u-row",style:"gap:24px;align-items:flex-start;margin-top:20px"},recSec,unSec));
   return box;
 }
 // detail panel: skill root (S.skFile null) → meta + config; a file selected → editor
@@ -2885,12 +2938,22 @@ function skillDetailView(sel){
     visBox.appendChild(el("label",{class:"ag-chk"},cb,el("span",{class:"u-mono",style:"font-size:12.5px",text:a.key||a.id}),el("span",{class:"u-card-d",style:"margin-left:6px",text:a.name})));
   });
   left.appendChild(visBox);
-  // right: call statistics (this app does not track per-skill invocations → real zeros)
+  // right: call statistics (from the real skill-call log)
   var right=el("div",{style:"flex:1;min-width:0"});
   right.appendChild(el("div",{class:"u-label"},"Call statistics"));
-  function sc(n,l){ return el("div",{class:"u-card",style:"padding:12px;flex:1"},el("div",{style:"font-size:20px;font-weight:600",text:n}),el("div",{style:"font-size:11px;color:var(--muted);margin-top:2px",text:l})); }
-  right.appendChild(el("div",{class:"u-row",style:"gap:8px"},sc("0","Total calls"),sc("0","Tasks reached"),sc("—","Recent calls")));
-  right.appendChild(el("div",{class:"u-empty",style:"padding:12px;font-size:12px;margin-top:8px",text:"No call records yet."}));
+  function sc(n,l){ return el("div",{class:"u-card",style:"padding:12px;flex:1"},el("div",{style:"font-size:20px;font-weight:600",text:String(n)}),el("div",{style:"font-size:11px;color:var(--muted);margin-top:2px",text:l})); }
+  right.appendChild(el("div",{class:"u-row",style:"gap:8px"},sc(d.calls||0,"Total calls"),sc(d.tasks||0,"Tasks reached"),sc(fmtTime(d.last_used),"Recent calls")));
+  if((d.usage_agents||[]).length) right.appendChild(el("div",{class:"u-row",style:"gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center"},el("span",{style:"font-size:12px;color:var(--muted)",text:"Caller:"}),d.usage_agents.map(function(k){ return el("span",{class:"u-badge sec tiny",text:k}); })));
+  loadSkillUsage(sel.id);
+  var usage=S.skUsage[sel.id];
+  if(usage===undefined||usage===null) right.appendChild(el("div",{class:"u-empty",style:"padding:12px;font-size:12px;margin-top:10px",text:"Loading call details…"}));
+  else if(!usage.length) right.appendChild(el("div",{class:"u-empty",style:"padding:12px;font-size:12px;margin-top:10px",text:"No call records yet."}));
+  else { var rl=el("div",{style:"margin-top:12px"},el("div",{class:"u-label",style:"margin-bottom:6px"},"Recent ",el("span",{style:"font-weight:400;color:var(--faint)",text:usage.length+" calls"})));
+    usage.forEach(function(c){ rl.appendChild(el("div",{class:"sk-rec"},
+      el("span",{style:"color:var(--faint);font-size:11.5px;flex:none;width:98px",text:fmtTime(c.ts)}),
+      el("span",{class:"u-badge out tiny",text:c.agent_key||"—"}),
+      el("span",{style:"margin-left:auto;font-size:11.5px;color:var(--muted)",text:c.task_id?("Task #"+c.task_id):(c.session_id?"Chat session":"—")}))); });
+    right.appendChild(rl); }
   cols.appendChild(right); cols.appendChild(left);
   pane2.appendChild(cols);
   return pane2;
@@ -2971,6 +3034,7 @@ function renderLibrary(){
       el("span",{class:"chev"+(open?" open":"")},icon("chevron")),
       el("span",{class:"u-tile-ic fld"},icon("folder")),
       el("span",{class:"sk-trow-nm",style:"font-weight:600",text:s.name}),
+      s.calls>0?el("span",{class:"sk-callb",title:"Called "+s.calls+" times"+(s.last_used?" · Last "+fmtTime(s.last_used):""),text:String(s.calls)}):null,
       el("span",{class:"sk-tacts"},
         el("span",{class:"u-ic xs",title:"New file",onclick:function(ev){ ev.stopPropagation(); S.skCreate={id:s.id,parent:"",kind:"file",name:""}; S.skOpen[s.id]=true; loadSkillDetail(s.id); renderLibrary(); }},icon("plus")),
         el("span",{class:"u-ic xs del",title:"Delete skill",onclick:function(ev){ ev.stopPropagation(); skDeletePath(s.id,null,"skill",s.name); }},icon("trash")))));
