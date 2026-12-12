@@ -1,0 +1,681 @@
+[
+  {
+    "key": "add_company_scope",
+    "description": "Add domains/IPs/CIDRs/ICP registrations/company keywords to a company's asset scope. Domains, networks, and ICP entries claim matching assets automatically; keywords only give agents scope hints.\nCompany names are unique: create if missing, otherwise reuse and merge scope.\nOne scope entry per line, automatically detected as root domain, URL, IP, CIDR, ICP registration, or company keyword.\nAlways provide reason with attribution evidence such as whois, certificate, or ASN.\nGuardrails reject bare TLDs and overly broad networks (IPv4 /16-/32, IPv6 /32-/128 only). Invalid lines are skipped and returned in errors.",
+    "agents": [
+      "mainagent",
+      "planner",
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "add_hint",
+    "description": "Attach a strategic hint from the human/main agent to the exploration graph for the planner's next intent-generation round.\nPrefer one hints batch to reduce round trips. Returned ids match length/order; failures have id=0 and details in errors. For one hint, omit hints and provide top-level text.",
+    "agents": [
+      "mainagent"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "add_intent",
+    "description": "Create exploration directions in the frontier and link them into the exploration graph. Intents are open-ended: describe what to explore/verify/exploit in one summary sentence.\nPrefer batching: submit this round's new directions together in intents. Returned ids match input length/order; failed items have id=0 and details in errors. For one item, omit intents and provide top-level summary.",
+    "agents": [
+      "mainagent",
+      "planner"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "add_task_hint",
+    "description": "Inject a strategic hint into the given task (its planner reads it when generating intents next round).\n★Prefer batching: put multiple hints in the hints array and submit at once (returns an ids array, same length and order as hints, with id=0 for failed items); for a single hint, omit hints and give the top-level text directly.",
+    "agents": [
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "add_task_scope",
+    "description": "Add test scope to THIS task: its authorization boundary and asset coverage denominator.\nKinds: company (all company assets), root_domain (entire domain and subdomains), subdomain (one exact hostname), ip, cidr, icp, keyword.\nHosts encountered by workers are added automatically as exact subdomains. This tool explicitly expands authorized scope to a whole root domain/company or adds a specified subdomain/IP.\nvalue: existing company name/ID for company; domain for root_domain/subdomain; IP/network for ip/cidr; registration number/company keyword for icp/keyword.\nAlways provide an auditable reason. Use entries for multiple scope items.",
+    "agents": [
+      "mainagent",
+      "planner"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "bind_finding_traffic",
+    "description": "Attach verified real HTTP traffic to an already-recorded vulnerability. finding_id uses the standalone vulnerability record ID; do not pass the exploration node ID. References in one batch all succeed or all fail; duplicate references do not overwrite existing notes. Attaching marks existing reports as pending update; do not re-probe or re-create a vulnerability just to attach traffic.",
+    "agents": [
+      "reporter"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "code_refs",
+    "description": "Find where a SYMBOL (function/method/variable/route) is DEFINED and every place it is REFERENCED/called across the source tree (whole-word, recursive grep). Use it to trace data-flow across files (who calls this function, where this value flows) and to prove REACHABILITY of an entry/sink — the core of not missing cross-file bugs. Returns file:line + the line, capped.",
+    "agents": [
+      "planner",
+      "worker",
+      "pentest"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "coverage_seed",
+    "description": "Seed the NO-MISS COVERAGE LEDGER for a black-box engagement from an explicit list of discovered surfaces (endpoints/hosts/services). Call it once recon has enumerated the attack surface; then review_mark each as you test it. prove_goal is BLOCKED until review_coverage shows 0 pending — the engine-enforced guarantee that NO endpoint is skipped. Idempotent (keeps existing review state); call again to add newly-discovered surface.",
+    "agents": [
+      "planner",
+      "worker",
+      "pentest"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "create_custom_tool",
+    "description": "[IMPORTANT] When installing a tool the platform does not have, call this tool to register the installed tool into the platform so the platform can call it! Creates a custom tool (shell/command/script/http). shell=bash environment declaration; needs only key+description+agents, no exec/schema.",
+    "agents": [
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "create_mcp",
+    "description": "Create an MCP server (stdio/http/sse). After creation, its tools must be authorized per agent visibility.",
+    "agents": [
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "create_skill",
+    "description": "Create a new skill (writes SKILL.md, agentskills.io spec). name uses lowercase letters/digits/hyphens.",
+    "agents": [
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "delete_assets_by_host",
+    "description": "Delete assets by exact host: removes the host's domain/subdomain plus the services (service) and endpoints (endpoint) under it.\nThe host is matched exactly (lowercased, whitespace trimmed), not fuzzy/wildcard.\nPassing a root domain (e.g. example.com) also deletes its subdomains and their services/endpoints; passing a subdomain (e.g. a.example.com) or an IP deletes only that host itself and its services/endpoints.\n⚠️ Hard delete, applies to the global asset store (shared across tasks), and cannot be undone.",
+    "agents": [
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "expand_digest",
+    "description": "Expand a cold digest into compact member entries (id/summary/state/confidence), shaped like overview recent_facts/recent_done_intents. Use node_detail(member_id) for full details/evidence.",
+    "agents": [
+      "mainagent",
+      "planner"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "extract_js_endpoints",
+    "description": "Download ONE JavaScript file and extract the endpoints/paths referenced inside it (LinkFinder-style). Use it to list the real endpoints hiding in a site's JS: first find .js URLs (recon_findings kind=url, or recon_assets), then call this per JS file. Returns {js_url, count, endpoints:[...]} (relative + absolute). Resolve relative ones against the site base, then reconstruct + upsert_endpoint_asset each with source=js and from_js=<this js_url>.",
+    "agents": [
+      "endpoint_recon"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "get_finding_retest_context",
+    "description": "Read the vulnerability evidence snapshot, retest status, notes, and current task constraints associated with the current retest conversation. No parameters; can only read the current conversation.",
+    "agents": [
+      "retester"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "get_finding_traffic",
+    "description": "Read the real traffic evidence already bound to a vulnerability, independent of the capture switch. finding_id uses the standalone vulnerability record ID returned in the report_finding JSON (not the exploration node ID on the first line). First omit binding_id to get the list and version; an empty list is normal — for non-HTTP vulnerabilities such as TCP, or when nothing was captured, you can still write the report from text/command evidence, binding is not required. When bindings exist, read the body in segments by binding_id, side (request/response), and offset. When writing the report, pass the version you read as evidence_version to update_finding_report, whose finding_id still uses the exploration node ID.",
+    "agents": [
+      "auto",
+      "reporter"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "get_task_graph",
+    "description": "Read the given task's exploration-graph overview (same as graph_overview: asset counts/frontier/findings/coverage etc.); use task_id to specify the task.",
+    "agents": [
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "get_task_node_detail",
+    "description": "Read the full content of one exploration-graph node in the given task (finding/fact/intent/goal: summary + detail/evidence/PoC). id is the exploration node id (e.g. returned by report_finding, or the id in list_task_findings). Use it to fetch a vulnerability's full evidence before writing its report.",
+    "agents": [
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "get_task_worker_trace",
+    "description": "Look at the execution of one work (intent) in the given task: get_task_worker_trace(task_id, intent_id) shows step summaries; add step_ids=[...] to fetch the full content of those steps (at most 5 at a time; if more are passed, only the first 5 are returned).",
+    "agents": [
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "get_worker_output",
+    "description": "Get an intent/worker's final output from this task or a directly associated task. Inherited results have source_task_id/inherited=true and are read-only. Normal completion returns its summary; stopped/failed work returns the last output before interruption.",
+    "agents": [
+      "mainagent",
+      "planner"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "get_worker_trace",
+    "description": "Inspect an intent/worker's execution trace, unlike get_worker_output which returns only the conclusion. Three modes:\n1. intent_id only: per-step summaries up to 100 characters with step_id; action outline, not full output.\n2. intent_id + q: summaries for steps whose summary or full output matches the keyword; use mode 3 for content.\n3. intent_id + step_ids: full detail for at most 5 steps. Extra IDs are reported in notice/omitted_step_ids.\nLocate step_ids using mode 1/2, then retrieve full output with mode 3. Thinking steps are excluded. Directly associated tasks' historical traces are supported with source_task_id/inherited=true and are read-only.",
+    "agents": [
+      "mainagent",
+      "planner",
+      "worker"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "goal_met",
+    "description": "End the ENTIRE task immediately only when ALL objectives are truly achieved. One objective/flag/vulnerability alone is insufficient; use prove_goal for that goal instead. This is NOT for ending a planning round: no new intents or waiting for workers means simply end the round without calling this tool; zero intents can be normal. Prefer proving goals individually with prove_goal. goal_met bypasses individual proof to close the whole engagement.",
+    "agents": [],
+    "deferred": false
+  },
+  {
+    "key": "graph_overview",
+    "description": "(Exploration graph) Distilled situation: asset counts, sites without endpoints, frontier, findings, and hints from the human/main agent. Incorporate hints when creating intents. Read this first when planning.",
+    "agents": [
+      "mainagent",
+      "planner"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "ingest_bbot",
+    "description": "Ingest a bbot `-json` (JSONL) output file into the asset graph. In-scope events (scope_distance 0) become assets (subdomain/ip/service/url); out-of-scope events become intel facts only. Path must be inside the task working directory. As with any scanner, treat results as leads to confirm.",
+    "agents": [
+      "worker",
+      "pentest"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "ingest_scan_output",
+    "description": "Ingest an EXTERNAL scanner's output FILE into the asset graph + facts WITHOUT reading the raw output. Run the scanner writing to a file, then call this: nmap `-oX out.xml`, nuclei `-jsonl -o out.jsonl`, httpx `-json -o out.jsonl`, ffuf `-of json -o out.json`. Hosts/ports/URLs become assets; each hit becomes a fact tagged 'unverified scanner result' (a LEAD — you MUST still confirm it by hand before report_finding). The path must be inside the task working directory.",
+    "agents": [
+      "worker",
+      "pentest"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "insert_assets",
+    "description": "Register newly discovered assets in a batch; types may be mixed (see type enum).\nRequired fields: root_domain -> domain; ip -> IPv4/IPv6 ip, not a hostname; subdomain -> domain; app -> app_name; HTTP service -> url; non-HTTP service -> service_name + port and at least ip or domain; endpoint -> url + method. See individual field descriptions.\nauth/technologies/params append and merge without overwriting existing values.\nReturns {results:[{index,id,type}], errors:[{index,error}]}",
+    "agents": [
+      "mainagent",
+      "worker",
+      "auto",
+      "pentest"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "kill_work",
+    "description": "Terminate a running intent/worker that has drifted or is no longer useful. It becomes stopped and is not automatically reclaimed. Inspect get_worker_output before deciding.",
+    "agents": [
+      "planner"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "knowledge_lookup",
+    "description": "Look up a stable security taxonomy entry by id or keyword. Sources: attack (MITRE ATT&CK technique), wstg (OWASP Web Security Testing Guide test), cwe (MITRE Common Weakness Enumeration). Use it to choose a test or technique while planning, or to cite an id when reporting a finding or fact. Returns id, name, category, a capped description and the canonical url; truncated=true means the full text is at the url. Read-only.",
+    "agents": [
+      "mainagent",
+      "planner",
+      "worker"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "list_assets",
+    "description": "Search the asset store with DSL or retrieve by id/ids, with pagination. Only assets in this task's and directly associated tasks' test scopes are returned.\nDSL: field=value fuzzy (ILIKE), field==value exact, field!=value exclusion; numeric fields support > >= < <=; bare terms search all text. Combine AND/OR (AND binds tighter), with parentheses for groups. Supply asset type separately, not in DSL.\nWithout id/ids, dsl must be nonempty; unfiltered full-store queries are prohibited.\nFields: domain (root/subdomain/service hostname), root_domain, ip, url, page_title, icp, service_name, app_name, method (GET/POST), service_type (http or other), record_type (A/CNAME), technology (array: = fuzzy, == exact), and integer port/status_code/company_id.\nExamples: status_code>=400 AND technology=shiro; (port==80 OR port==443) AND technology=nginx",
+    "agents": [
+      "mainagent",
+      "planner",
+      "worker",
+      "auto",
+      "pentest"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "list_code_units",
+    "description": "List the COMPLETE inventory of functions/methods in a source-code directory (the SAST extractor enumerates every named function across 18 languages — nothing is missed). Use it as the DENOMINATOR for exhaustive review: every function must be reviewed for every applicable vulnerability class; ⚠ marks functions that already have a source→sink candidate. Pair with code_refs to find entry/route handlers. This guarantees you can prove no function was skipped.",
+    "agents": [
+      "planner",
+      "worker",
+      "pentest"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "list_companies",
+    "description": "List companies in the asset store with their scope and attributed asset counts. Use this to inspect companies and obtain company_id for app association in insert_assets or company filtering in list_assets.Optional search filters company names case-insensitively; empty returns all.",
+    "agents": [
+      "planner",
+      "auto",
+      "pentest"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "list_credentials",
+    "description": "List the test-account credentials the operator stored for THIS task (username + secret + notes). Use them to authenticate to the target when a step needs a logged-in session. Never exfiltrate them, never try them against out-of-scope hosts, and prefer one known-good account to avoid lockouts.",
+    "agents": [
+      "worker"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "list_endpoints",
+    "description": "Enumerate every attacker-reachable ENTRY across the source: HTTP routes with convention routing EXPANDED (Rails resources→7, DRF/Laravel resource→CRUD) and class+method paths COMPOSED (Spring @RequestMapping+@GetMapping, NestJS @Controller, FastAPI/Blueprint prefixes), Next.js file-system routes, PHP front-controllers, PLUS non-HTTP entries (GraphQL resolvers, WebSocket, message-queue consumers, scheduled jobs, CLI commands, serverless handlers). Use it as the ENDPOINT denominator — each entry is a review obligation. Still confirm each in code and watch for fully-dynamic registration the extractor can't resolve.",
+    "agents": [
+      "planner",
+      "worker",
+      "pentest"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "list_facts",
+    "description": "Paginate exploration facts/conclusions from this task and directly associated tasks, newest first (id/summary/state; long summaries are truncated, use node_detail(id) for full text). Optional limit defaults to 20, maximum 100. before uses the previous next_before cursor for older facts; omitted/0 starts at newest. q filters summary keywords. Returns {facts,total,has_more,next_before}; total is filtered count. Inherited entries have source_task_id/inherited=true and are read-only. Use list_findings for vulnerabilities.",
+    "agents": [
+      "mainagent",
+      "planner"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "list_findings",
+    "description": "List confirmed vulnerabilities in this task and directly associated tasks (compact: id/task_id/intent_id/vulnclass/severity/summary/status). Inherited entries have source_task_id/inherited=true and are read-only. Ordinary exploration facts are in list_facts; use node_detail(id) for full details.",
+    "agents": [
+      "mainagent",
+      "planner",
+      "worker",
+      "pentest"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "list_goals",
+    "description": "List this task's goal nodes and open/met states to assess achievement.",
+    "agents": [
+      "planner"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "list_lessons",
+    "description": "Read lessons learned in PRIOR engagements that apply here (global ones + ones scoped to this task's company): recurring vuln patterns, what worked/failed, target quirks. Check these before planning or deep-diving so you reuse hard-won knowledge instead of rediscovering it. A lesson is a prior observation, not proof — still verify it against THIS target before reporting.",
+    "agents": [
+      "planner",
+      "worker"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "list_llm_profiles",
+    "description": "List the available LLM profiles: id, name, model, format, and whether it is the current active profile. Use the id for spawn_task's llm_profile_id parameter to give a subtask a dedicated LLM (e.g. a cheap model for recon, a strong model for exploitation). Does not include API keys.",
+    "agents": [
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "list_task_findings",
+    "description": "Read the given task's confirmed vulnerabilities (incl. flag/PoC; each with id/task_id/intent_id/vulnclass/severity/summary/status); use task_id to specify the task.",
+    "agents": [
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "list_task_worker_traces",
+    "description": "List which works (intents) ran in the given task plus each one's step count, to find which works are worth reviewing (then use get_task_worker_trace).",
+    "agents": [
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "list_tasks",
+    "description": "List all tasks (id/description/goal/status/run duration/parent task/LLM profile). An orchestration agent uses it to see the whole picture, spot tasks stuck too long, and see which LLM each uses. Run duration: running = created→now, terminal = created→last activity (seconds). llm_profile: the profile name the task's planner/worker uses; (active profile) = follows the global active one.",
+    "agents": [
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "list_untested_assets",
+    "description": "Find assets within this task's and directly associated tasks' scopes that are not covered by fact anchors. Associated scope is read-only. Use the result to decide whether more tests are needed; it does not decide for you.\nOptional asset-type filter: root_domain/subdomain/service/app/endpoint/ip.\nPagination starts at page 1; page_size defaults to 10. Returns {assets:[{id,type,label}],total,page,page_size}. Requires task context.",
+    "agents": [
+      "mainagent",
+      "planner"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "mark_endpoint_probe",
+    "description": "Record that you probed a specific vulnerability class against a specific endpoint parameter, and the result, so coverage of which endpoints/params were pentested is tracked. Give asset_id (preferred, from list_assets/insert_assets) or url+method. Use status=tested_safe when you tried it and it was NOT vulnerable (negative coverage), vulnerable when you confirmed an issue (pass finding_id), na when it does not apply. param='' means the probe targets the whole endpoint.",
+    "agents": [
+      "worker"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "node_detail",
+    "description": "Get an exploration node's full content by ID from this task or a directly associated task. Inherited nodes have source_task_id/inherited=true and are read-only. Only pass exploration IDs from list_facts/list_findings/graph_overview. Use list_assets/asset_neighbors for assets.",
+    "agents": [
+      "mainagent",
+      "planner",
+      "worker"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "pause_task",
+    "description": "Pause the given task (stop its planner/worker loops).",
+    "agents": [
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "prove_goal",
+    "description": "Call when a finding/fact proves an objective: link the evidence node to the goal and mark it met.",
+    "agents": [
+      "planner"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "record_capability",
+    "description": "Record an exploitation CAPABILITY in this task's ledger so it is carried forward every planning round (shown in graph_overview) and chained toward higher impact. Use status=held for a capability you have ESTABLISHED and verified (for example \"authenticated session as a standard user\", \"arbitrary file read on web-01\", \"valid API token for the billing service\"); use status=closed to mark a line of attack you have RULED OUT so it is not re-attempted. name is a short stable label (recording the same name again updates it). detail says how it was obtained (or why it is closed); evidence_ref optionally cites the proving finding/fact id or a traffic ref. This never blocks work — it is a memory aid that keeps leverage visible so depth compounds.",
+    "agents": [
+      "mainagent",
+      "planner",
+      "worker"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "record_coverage",
+    "description": "Record what you examined on a surface for one risk class (use the goal's vulnclass as risk_area when it applies), including negative results, so an absent finding is never read as a clean target.",
+    "agents": [
+      "worker"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "record_credential",
+    "description": "Store a credential/token/key found during the engagement into the asset inventory (merged into the host's auth[]). Use for default/leaked creds, API keys, bearer tokens, session cookies, private keys — so every credential is kept in Assets, linked to the host it belongs to. Mask secrets you don't need in plaintext.",
+    "agents": [
+      "endpoint_recon"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "record_fact",
+    "description": "Write exploration facts/conclusions to the exploration graph and link them to the producing intent_id. Record positive results such as fingerprints/enumeration and negative observations such as closed ports, non-injectable parameters, or no login entry found.\nConsolidate one exploration's observations into ONE fact whenever possible. summary is a one-sentence conclusion; detail contains related specifics. For example, record one fact describing the site's stack and response features, with nginx/Vue/status/title/body length in detail, rather than separate facts for each property. One intent normally yields one fact; excessive splitting bloats the graph.\nUse the facts array for genuinely different conclusions in one call. Each may omit intent_id to use the top-level default. Returned ids match input length/order.\nRecord only conclusions actually observed in tool output; never invent them. evidence and confidence prevent unsupported conclusions from polluting the graph:\n  - evidence: ONE concise line containing the command and the one or two strongest output lines. Keep details in detail; do not paste large output again.\n  - confidence: observed (directly seen in output) or inferred (deduced from observations).\n  - Negative conclusions should state actual observations plus a tentative interpretation; the planner decides whether to abandon the direction using the full situation. Always provide evidence. Incomplete methods or weak evidence (one attempt, apparent similarity) require inferred; use observed only when methods are exhausted and the result is directly seen.",
+    "agents": [
+      "mainagent",
+      "worker"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "record_finding_retest_result",
+    "description": "Save the single conclusion for the current retest conversation; the original vulnerability evidence and report stay unchanged. When the conversation ends successfully with the verdict fixed, the system automatically sets the vulnerability status to fixed; other verdicts keep the original status. You must provide the evidence actually checked this time; when you cannot confirm, state the blocking reason.",
+    "agents": [
+      "retester"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "record_lesson",
+    "description": "Record a DURABLE, reusable lesson for future engagements (not a per-target finding — use report_finding for that). Write a generalizable insight: a recurring pattern, a technique that worked or failed here, or a target-family quirk. Scoped to this task's company by default so it surfaces in later tasks on the same company; keep it concise and actionable.",
+    "agents": [
+      "worker"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "replay_endpoint",
+    "description": "Send a reconstructed HTTP request to observe its REAL response (status, content-type, length, title, whether it is auth-gated, redirect). Default method GET; HEAD/OPTIONS also safe. POST/PUT/PATCH/DELETE are sent only when the endpoint_replay_write setting is on. Use SAFE, non-destructive param values. Loopback/link-local/cloud-metadata addresses are refused. Returns a JSON response summary + a short body snippet.",
+    "agents": [
+      "endpoint_recon"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "report_finding",
+    "description": "Record a confirmed vulnerability with verifiable command output/logs in evidence. For a source-review finding ALWAYS supply the STANDARD source→sink: 'source' (file:line — untrusted input) and 'sink' (file:line — dangerous operation), plus 'flow' when it crosses files; this is written into the exploration graph so every finding carries a clear, uniform data-flow. In task context supply the current intent_id. Returned finding_id is the independent finding record ID; finding_node_id is the exploration node ID, retained on the first output line.",
+    "agents": [
+      "mainagent",
+      "planner",
+      "worker",
+      "auto",
+      "pentest"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "review_coverage",
+    "description": "Read the engine-tracked REVIEW COVERAGE: how many functions/endpoints are reviewed vs still pending, with a sample of pending units. The source-review goal may NOT be marked met while pending > 0 — dispatch review intents for the pending units first. This is the hard, auditable guarantee that no function or endpoint was skipped.",
+    "agents": [
+      "planner",
+      "worker",
+      "pentest"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "review_mark",
+    "description": "Mark a function/endpoint as reviewed in the coverage ledger (the classes you checked + the verdict). The 'classes' ACCUMULATE across calls, so you can mark an endpoint incrementally. Two gates must pass before the goal can be met: (1) EVERY unit is marked (0 pending), and (2) every ENDPOINT is checked against EVERY vuln-class FAMILY — access-control, injection, xss, ssrf, auth, logic — so no class is skipped on an endpoint. List each family you checked (record one you judged not applicable as e.g. 'ssrf:na' so it still counts as considered); or mark the whole endpoint 'na' if it is entirely out of scope.",
+    "agents": [
+      "planner",
+      "worker",
+      "pentest"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "review_report",
+    "description": "Produce the consolidated vulnerability-review REPORT for this task: every confirmed finding, de-duplicated and ranked by severity, with its standard source→sink and a severity summary table. Call it at the end of a review to hand the user one professional deliverable (Markdown). Reads the findings already recorded via report_finding — it does not invent new ones.",
+    "agents": [
+      "planner",
+      "worker",
+      "pentest"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "review_seed",
+    "description": "Seed the REVIEW-COVERAGE LEDGER with the complete inventory — every function (SAST, no function missed), every endpoint (route extractor) and every template/config file — so coverage becomes engine-tracked and NO source file is silently skipped. Reuses the Graph-page scan if one exists (instant, no re-run). Call this ONCE at the start of a source-review task; then review_mark each unit as you review it, and the task cannot be completed until review_coverage shows 0 pending. Idempotent (re-running keeps existing review state).",
+    "agents": [
+      "planner",
+      "worker",
+      "pentest"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "sast_add_flow",
+    "description": "Add a CONFIRMED source→sink finding to the SAST GRAPH of the source you are reviewing, so it appears on the Source-Review graph/upload pages alongside the engine's output (not only in the task). Call it right AFTER report_finding for every confirmed source-review vulnerability. 'root' must be the source directory you reviewed (same path as sast_scan/review_seed).",
+    "agents": [
+      "planner",
+      "worker",
+      "pentest"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "sast_scan",
+    "description": "Run the built-in SAST source→sink taint engine over a source-code directory and return a concise list of vulnerability CANDIDATES (category + file:line of the sink + the source + the enclosing function). HIGH RECALL by static data-flow — these are CANDIDATES, not confirmed vulnerabilities: you MUST confirm each by reading the actual code (entry attacker-reachable AND no effective sanitizer on the path) and build a reproducible PoC before calling report_finding. Use it to get breadth over a codebase fast, then verify with precision. Covers 18 languages and classes incl. SQLi/CMDi/XSS/path/LFI/SSRF/XXE/SSTI/deserialization/open-redirect/weak-crypto/buffer-overflow/UAF/double-free/OOB and more. If this source was already scanned on the Graph page this REUSES that result instantly (no re-run). Treat its candidates as a FLOOR, not a ceiling — also hunt business-logic / auth-bypass chains / novel sinks it cannot model.",
+    "agents": [
+      "planner",
+      "worker",
+      "pentest"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "sca_scan",
+    "description": "Review third-party LIBRARY versions for KNOWN CVEs (real SCA via OSV.dev — authoritative, not guessed). Parses package-lock.json/package.json, requirements.txt, go.mod, pom.xml, composer.lock, Gemfile.lock, Cargo.lock and *.csproj, then reports each vulnerable dependency with its CVE/GHSA ids, severity and the FIXED version to upgrade to. Use it so outdated/vulnerable dependencies are never missed; still confirm the vulnerable code path is actually reachable/used before rating impact. Offline-safe (returns the dependency inventory if OSV is unreachable).",
+    "agents": [
+      "planner",
+      "worker",
+      "pentest"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "search_all_worker_traces",
+    "description": "Usually unnecessary because most context is already supplied. Search other workers' execution traces in this task by q to recover observations not saved as facts, such as paths/tokens/errors.Your own intent's steps are excluded because they are already in your context.Returns only matching step summaries (up to 100 characters) with intent_id. Use get_worker_trace(intent_id, step_ids=[...]) for full content.",
+    "agents": [
+      "mainagent",
+      "planner",
+      "worker"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "search_task_worker_traces",
+    "description": "Search the execution of all works in the given task by keyword (returns matching step summaries + intent_id).",
+    "agents": [
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "set_constraints",
+    "description": "Add operating constraints to THIS task: type=allow for permitted operations or deny for prohibited operations.\nConstraints define what may/may not be done (only the target port, no scanning other ports, no production database writes, passive reconnaissance only). They are not objectives or attack steps.\nPrefer one constraints batch. Returned ids match input length/order; failures have id=0 with details in errors. For one item, omit constraints and provide top-level text/type.\nRegister only constraints explicitly stated in the task objective/description. Do not invent them; use deny conservatively if the type is uncertain.",
+    "agents": [
+      "mainagent",
+      "goals"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "set_goals",
+    "description": "Add exploration goals to THIS task. A goal is a final deliverable/verifiable outcome, not an attack step or reconnaissance action.\nPrefer a single batch in goals. Returned ids match its length/order; failures have id=0 with details in errors. For one goal, omit goals and provide top-level text.\nOptional vulnclass identifies a vulnerability class such as SQLi/IDOR; leave empty for business-logic goals. The system marks achievement as met; this tool only adds goals.",
+    "agents": [
+      "mainagent",
+      "goals"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "spawn_task",
+    "description": "Create a subtask and start the exploration engine, returning its task_id. Use it to dispatch one thing (such as a challenge or a goal) as an independent task. parent_ref is optional: set it to the current orchestration's parent task id for a parent-child link.",
+    "agents": [
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "steer_work",
+    "description": "Steer a running intent/worker without interruption or lost progress; the worker receives the correction before its next action. Use for within-intent guidance such as stop X/focus Y. If the entire direction is wrong, use kill_work then create another intent. Inspect get_worker_output first.",
+    "agents": [
+      "mainagent",
+      "planner"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "sync_recon_assets",
+    "description": "Aggregate EVERYTHING the recon workflows found for a target into the shared asset inventory in one deterministic pass: every subdomain, IP, port, live HTTP service, URL/endpoint and param — plus the host/IP of every other finding (cert/dns/secret/…), so no asset is missed. Run this FIRST, before deep-diving. Returns counts by type.",
+    "agents": [
+      "endpoint_recon"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "traffic_blob",
+    "description": "Read the raw body of an oversized request/response in chunks. The part shown as '…[truncated] @blob sha256:<hash>' in traffic_get is stored here; pass that hash to fetch the full content. At most 8KB is returned per call; use offset to keep reading (the result reports the total length). Good for browsing backup files, source-code leaks, large JSON exports and other responses past the inline threshold.",
+    "agents": [
+      "worker"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "traffic_get",
+    "description": "Fetch the raw request/response of one captured exchange by id (truncated if too large). Use together with traffic_search to avoid repeated curl.",
+    "agents": [
+      "worker"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "traffic_search",
+    "description": "Query target traffic captured by the recording proxy (host is required; accepts a bare host, host:port or a full URL, and can be further filtered by a URL substring or body keyword). When a port is given, only that service's traffic is returned, avoiding mixing different ports on the same IP. body_contains runs a full-text search over the captured request/response headers and bodies, supporting arbitrary substrings and CJK text (at least 3 characters). Only a very lightweight index is returned (id/method/url/status/resp_len), without response content; once the result is non-empty you must verify each request/response with traffic_get, then hand the IDs that genuinely support the current vulnerability to bind_finding_traffic. By default only 3 results are returned, at most 10 per page; use page to page through more.",
+    "agents": [
+      "worker"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "update_custom_tool",
+    "description": "Update an existing custom tool (by key).",
+    "agents": [
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "update_finding_report",
+    "description": "Write/update the [detailed report] of a registered vulnerability (full Markdown, overwriting the old content wholesale). Pass finding_id as the id report_finding returned (the number in \"finding recorded: <id>\"). The report should include: vulnerability overview, impact and severity, reproduction steps, evidence/PoC, and remediation advice.",
+    "agents": [
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "update_mcp",
+    "description": "Update an existing MCP server (by id).",
+    "agents": [
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "update_skill_file",
+    "description": "Write/overwrite one file inside a skill (default SKILL.md). Use it to change skill content or add scripts/references.",
+    "agents": [
+      "auto"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "upsert_endpoint_asset",
+    "description": "Write a fully-processed endpoint into the shared asset inventory (idempotent by url+method). Store EVERYTHING you reconstructed/observed: method, params (each with its location), the replayed status/length/content-type, where it came from (source, from_js), and the value appraisal. This is how a domain's endpoints — including those found only in JavaScript — become queryable assets with method/param/status.",
+    "agents": [
+      "endpoint_recon"
+    ],
+    "deferred": false
+  },
+  {
+    "key": "upsert_hypothesis",
+    "description": "Create, update, or close a planner hypothesis. Closed hypotheses must record close_reason; add_intent rejects variants of a closed hypothesis unless both new_evidence and reopen_reason are provided.",
+    "agents": [
+      "planner"
+    ],
+    "deferred": false
+  }
+]

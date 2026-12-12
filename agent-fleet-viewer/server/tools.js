@@ -45,15 +45,33 @@ const MCP = [
   { key: "work_add_hint", desc: "Worker: hand a lead to the planner / other workers." },
 ];
 
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import * as customtools from "./customtools.js";
-export const SYSTEM_KEYS = SYSTEM.map((t) => t.key);
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// The full ARTEX built-in tool catalog (names + verbatim descriptions + default Agent
+// bindings), ported for parity. ARTEX's tools drive its pentest engine (Postgres asset
+// graph / task loop), which this app does not have — these are shown in the Tool page as
+// the ARTEX catalog; the Claude built-ins above are the ones actually executable here.
+function loadArtexTools() {
+  try { const a = JSON.parse(fs.readFileSync(path.join(__dirname, "artex-tools.json"), "utf8")); return Array.isArray(a) ? a : []; }
+  catch { return []; }
+}
+const ARTEX_TOOLS = loadArtexTools();
+
+export const SYSTEM_KEYS = SYSTEM.map((t) => t.key).concat(ARTEX_TOOLS.map((t) => t.key));
 customtools.setSystemKeys(SYSTEM_KEYS);
 
 export function catalog() {
   const ovr = customtools.overrides();
-  const system = SYSTEM.map((t) => {
+  const sysDef = SYSTEM.map((t) => ({ key: t.key, desc: t.desc, agents: [], deferred: false, origin: "builtin" }))
+    .concat(ARTEX_TOOLS.map((t) => ({ key: t.key, desc: t.description || "", agents: Array.isArray(t.agents) ? t.agents : [], deferred: !!t.deferred, origin: "artex" })));
+  const system = sysDef.map((t) => {
     const o = ovr[t.key] || {};
-    return { key: t.key, system: true, kind: "system", desc: o.description != null ? o.description : t.desc, description: o.description != null ? o.description : t.desc, agents: Array.isArray(o.agents) ? o.agents : [], enabled: o.enabled !== false, calls: 0 };
+    const desc = o.description != null ? o.description : t.desc;
+    return { key: t.key, system: true, kind: "system", origin: t.origin, desc, description: desc, agents: Array.isArray(o.agents) ? o.agents : t.agents, enabled: o.enabled !== false, deferred: t.deferred, calls: 0 };
   });
   const mcp = MCP.map((t) => ({ ...t, kind: "mcp", server: "mission", loggedAs: "mcp__mission__" + t.key }));
   const custom = customtools.list().map((t) => ({ ...t, system: false, desc: t.description, calls: 0 }));
