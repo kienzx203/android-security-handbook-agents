@@ -205,7 +205,6 @@
   .app[data-page="workspace"] #pg-workspace{display:block;overflow:auto;}
   .app[data-page="library"] #pg-library{display:block;overflow:auto;}
   .app[data-page="agent"] #pg-agent{display:block;overflow:auto;}
-  .app[data-page="brains"] #pg-brains{display:block;overflow:auto;}
   .app[data-page="llm"] #pg-llm{display:block;overflow:auto;}
   .app[data-page="tool"] #pg-tool{display:block;overflow:auto;}
   .app[data-page="settings"] #pg-settings{display:block;overflow:auto;}
@@ -884,7 +883,6 @@
       <div class="page-view page-workspace" id="pg-workspace"><div id="workspace-page"></div></div>
       <div class="page-view page-library" id="pg-library"><div id="library-page"></div></div>
       <div class="page-view page-agent" id="pg-agent"><div id="agent-page"></div></div>
-      <div class="page-view page-brains" id="pg-brains"><div id="brains-page"></div></div>
       <div class="page-view page-llm" id="pg-llm"><div id="llm-page"></div></div>
       <div class="page-view page-tool" id="pg-tool"><div id="tool-page"></div></div>
       <div class="page-view page-settings" id="pg-settings"><div id="settings"></div></div>
@@ -894,7 +892,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-29";
+var AFV_BUILD="artex-30";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -1410,7 +1408,6 @@ var NAV=[
   {group:"nav.g.system", items:[
     {id:"llm",       icon:"brain",     title:"nav.llm"},
     {id:"agent",     icon:"bot",       title:"nav.agent"},
-    {id:"brains",    icon:"brain",     title:"nav.brains"},
     {id:"library",   icon:"sparkles",  title:"nav.skill"},
     {id:"tool",      icon:"wrench",    title:"nav.tool"},
     {id:"settings",  icon:"gear",      title:"nav.settings"}
@@ -2469,7 +2466,6 @@ function renderAll(){
     else if(S.page==="workspace") renderWorkspace();
     else if(S.page==="library") renderLibrary();
     else if(S.page==="agent") renderAgents();
-    else if(S.page==="brains") renderBrains();
     else if(S.page==="llm") renderLLM();
     else if(S.page==="tool") renderTool();
     else if(S.page==="settings") renderSettings();
@@ -2772,17 +2768,14 @@ function uCountChips(mcp,skill,tool){
 }
 function roleCard(r){
   var skillN=S.library?((S.library.skills||[]).length):0;
-  var ov=brainOverridden(S.mission||"pentest",r.role);
-  return el("button",{class:"u-tile",onclick:function(){ setPage("brains"); }},
+  return el("div",{class:"u-tile nohov"},
     el("div",{class:"u-tile-h"},
       el("span",{class:"u-tile-ic"},icon(r.icon)),
       el("span",{class:"u-tile-nm",text:t(r.nameKey)}),
       el("span",{class:"u-key",text:r.key}),
       el("span",{class:"u-badge sec tiny",text:t("ag.builtin")})),
     el("div",{class:"u-desc",text:t(r.descKey)}),
-    uCountChips(1,skillN,"all"),
-    el("div",{class:"u-row u-mta-top",style:"gap:5px;font-size:11px;color:var(--muted);padding-top:1px"},
-      el("span",{class:"u-tile-ic"},icon("brain")),el("span",{text:ov?t("ag.brain.custom"):t("ag.brain.default")})));
+    uCountChips(1,skillN,"all"));
 }
 function openAgentDetail(a){
   var ov=el("div",{class:"u-ov",onclick:function(e){ if(e.target===ov) close(); }});
@@ -2836,34 +2829,6 @@ function renderAgents(){
     el("div",{class:"u-card-c"},grid)));
 }
 
-/* ---------- Mission Brains (editable system prompts per mission/role) ---------- */
-function loadBrains(){ return api("/api/brains").then(function(d){ S.brains=d||{missions:[],roles:[],brains:[]}; if(S.page==="brains") renderBrains(); if(S.page==="agent") renderAgents(); }).catch(function(){}); }
-function brainOf(mission,role){ if(!S.brains) return null; for(var i=0;i<(S.brains.brains||[]).length;i++){ var b=S.brains.brains[i]; if(b.mission===mission&&b.role===role) return b; } return null; }
-function brainOverridden(mission,role){ var b=brainOf(mission,role); return !!(b&&b.overridden); }
-function renderBrains(){
-  var root=document.getElementById("brains-page"); if(!root) return; clr(root); root.className="u-page";
-  root.appendChild(el("div",{class:"u-head"},el("div",{},el("div",{class:"u-h1"},t("nav.brains")),el("div",{class:"u-sub",text:t("br.sub")}))));
-  if(!S.brains){ loadBrains(); root.appendChild(el("div",{class:"u-empty",text:t("lib.loading")})); return; }
-  var missions=S.brains.missions||[], roles=S.brains.roles||[];
-  missions.forEach(function(m){
-    var grid=el("div",{class:"br-grid2"});
-    roles.forEach(function(r){
-      var b=brainOf(m.key,r.key)||{override:"",default:"",effective:"",overridden:false};
-      var ta=el("textarea",{class:"u-ta u-mono",style:"min-height:128px;font-size:12px",placeholder:(r.label+" system prompt for "+m.label+" ("+t("br.ph.empty")+")…")}); ta.value=b.override||"";
-      var slbl=el("span",{text:t("br.save")});
-      var save=el("button",{class:"u-btn out sm",onclick:function(){
-        save.disabled=true; slbl.textContent=t("br.saving");
-        api("/api/brains/"+encodeURIComponent(m.key)+"/"+encodeURIComponent(r.key),{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({body:ta.value})}).then(function(rr){ save.disabled=false; slbl.textContent=t("br.save"); if(rr&&rr.error){ toast(rr.error,"err"); return; } toast(t("br.saved")+" "+m.key+"/"+r.key,"ok"); loadBrains(); }).catch(function(){ save.disabled=false; slbl.textContent=t("br.save"); toast("request failed","err"); });
-      }},icon("download"),slbl);
-      grid.appendChild(el("div",{class:"u-field"},
-        el("div",{class:"u-row",style:"justify-content:space-between"},el("label",{class:"u-label",style:"text-transform:capitalize",text:r.label}),save),
-        ta));
-    });
-    root.appendChild(el("div",{class:"u-card"},
-      el("div",{class:"u-card-h"},el("div",{class:"u-card-t"},el("span",{text:m.label}),el("span",{class:"u-key",style:"margin-left:7px",text:"("+m.key+")"}))),
-      el("div",{class:"u-card-c"},grid)));
-  });
-}
 /* ---------- Workspace helpers ---------- */
 function fmtBytes(n){ n=Number(n)||0; if(n<1024) return n+" B"; if(n<1048576) return (n/1024).toFixed(1)+" KB"; return (n/1048576).toFixed(1)+" MB"; }
 
@@ -3013,58 +2978,32 @@ function llmProfileCard(p){
              :el("button",{class:"u-btn out sm",style:"flex:1",onclick:function(ev){ ev.stopPropagation(); llmActivate(p.value); toast(t("llm.activated",p.name),"ok"); }},t("llm.setactive"))));
   return card;
 }
-function retryPanel(spec){
-  var cnt=el("input",{class:"u-in u-mono",type:"number",placeholder:"Default "+spec.dc,style:"height:30px"});
-  var intv=el("input",{class:"u-in u-mono",type:"number",placeholder:"Default backoff",style:"height:30px"});
-  return el("div",{class:"retry-panel"},
-    el("div",{class:"rp-t",text:spec.t}),
-    el("div",{class:"rp-w",text:spec.w}),
-    el("div",{class:"rp-d",text:spec.d}),
-    el("div",{class:"rp-row"},
-      el("div",{class:"u-field"},el("div",{class:"u-label",text:t("llm.retry.count")}),cnt),
-      el("div",{class:"u-field"},el("div",{class:"u-label",text:t("llm.retry.interval")}),intv)),
-    el("div",{class:"rp-off",text:spec.off}));
-}
-function renderRetryTab(root){
-  root.appendChild(el("div",{class:"retry-intro",text:t("llm.retry.intro")}));
-  var specs=[
-    {t:"Connection retries",w:"SDK · Before HTTP 200",dc:3,d:"Connection failures or no HTTP 200 yet (reset, timeout, DNS, 408/429/5xx). Resends the same request unchanged.",off:"Blank = default; -1 = no retries, propagate failures immediately."},
-    {t:"Empty-response retries",w:"SDK · OpenAI format only",dc:2,d:"HTTP 200 with a normal stop but no content blocks at all. Resends the entire prompt, so keep the count low.",off:"Blank = default; -1 = return empty responses unchanged."},
-    {t:"Same-provider safe-window retries",w:"Application · Before output delivery",dc:2,d:"Failures after the stream is established but before any token is delivered. Replays the same request on the same profile.",off:"Blank = default; -1 = pass failures to the outer intent rerun layer."},
-    {t:"Rotation circuit breaker",w:"Application · One global process-level state",dc:3,d:"Transient failures trip the circuit after consecutive failures reach the threshold; deterministic failures trip immediately.",off:"Blank = default; -1 = never trip on transient failures."},
-    {t:"Intent reruns",w:"Application · One global process-level state",dc:2,d:"When earlier layers cannot recover, the whole intent restarts from the beginning (outermost layer, multiplies inner attempts).",off:"Blank = default; -1 = no reruns; mark the intent blocked immediately."}
-  ];
-  var grid=el("div",{class:"retry-grid"}); specs.forEach(function(s){ grid.appendChild(retryPanel(s)); }); root.appendChild(grid);
-  root.appendChild(el("div",{class:"u-row",style:"gap:8px;margin-top:12px"},
-    el("button",{class:"u-btn",onclick:function(){ toast(t("llm.retry.saved"),"ok"); }},icon("download"),t("llm.retry.save")),
-    el("button",{class:"u-btn out",onclick:function(){ renderLLM(); }},icon("refresh"),t("llm.retry.restore"))));
-}
-function openLlmRotation(){
-  var ov=el("div",{class:"u-ov",onclick:function(e){ if(e.target===ov) close(); }});
-  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
-  var sw=el("input",{type:"checkbox",disabled:"1"});
-  var sheet=el("div",{class:"u-sheet w45"},
-    el("div",{class:"u-sheet-h"},
-      el("div",{class:"u-row",style:"gap:8px"},el("span",{class:"u-tile-ic"},icon("bolt")),el("span",{class:"u-card-t",text:t("llm.rot.title")})),
-      el("div",{class:"u-card-d",style:"margin-top:3px",text:t("llm.rot.desc")}),
-      el("button",{class:"u-ic u-sheet-x",onclick:close},icon("x"))),
-    el("div",{class:"u-sheet-b"},
-      el("label",{class:"u-row",style:"gap:9px;align-items:center"},sw,el("span",{class:"u-label",text:t("llm.rot.enable")})),
-      el("div",{class:"llm-sheet-note",style:"margin-top:12px",text:t("llm.rot.note")})));
-  ov.appendChild(sheet); document.body.appendChild(ov);
-}
 function openClaudeSub(){
   var ov=el("div",{class:"u-ov",onclick:function(e){ if(e.target===ov) close(); }});
   function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
   var ids=["claude-opus-4-8","claude-opus-5-5","claude-sonnet-5-5","claude-haiku-5-5","claude-fable-5-1","claude-sonnet-4-5","claude-haiku-4-5"];
+  var cfg=(S.llm&&S.llm.config)||{}, models=S.llm&&S.llm.models;
+  var pm=llmModelSelect(cfg.plannerModel,models), wm=llmModelSelect(cfg.workerModel,models), cm=llmModelSelect(cfg.chatModel,models);
+  var ef=el("select",{class:"u-sel"}); EFFORTS.forEach(function(o){ var op=el("option",{value:o.value}); op.textContent=optLabel(o); ef.appendChild(op); }); ef.value=cfg.effort||"";
+  function field(lbl,sub,node){ return el("div",{class:"u-field"},el("div",{},el("div",{class:"u-label",text:lbl}),el("div",{class:"u-card-d",style:"margin-top:1px",text:sub})),node); }
+  var save=el("button",{class:"u-btn",onclick:function(){
+    save.disabled=true;
+    api("/api/llm",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({plannerModel:pm.value,workerModel:wm.value,chatModel:cm.value,effort:ef.value})}).then(function(r){ save.disabled=false; if(r&&r.error){toast(r.error,"err");return;} S.llm.config=r; toast(t("llm.saved"),"ok"); if(S.page==="llm") renderLLM(); }).catch(function(){ save.disabled=false; toast("save failed","err"); });
+  }},icon("download"),t("llm.save"));
   var sheet=el("div",{class:"u-sheet w45"},
     el("div",{class:"u-sheet-h"},
       el("div",{class:"u-row",style:"gap:8px"},el("span",{class:"u-tile-ic"},icon("sparkles")),el("span",{class:"u-card-t",text:t("llm.sub.title")})),
       el("div",{class:"u-card-d",style:"margin-top:3px",text:t("llm.sub.desc")}),
       el("button",{class:"u-ic u-sheet-x",onclick:close},icon("x"))),
-    el("div",{class:"u-sheet-b"},
+    el("div",{class:"u-sheet-b",style:"display:grid;gap:12px"},
       el("div",{class:"u-row",style:"flex-wrap:wrap;gap:6px"},ids.map(function(m){ return el("span",{class:"u-badge out tiny u-mono",text:m}); })),
-      (S.llm&&S.llm.claudeBin)?el("div",{class:"llm-sheet-note",style:"margin-top:14px",text:S.llm.claudeBin}):null));
+      (S.llm&&S.llm.claudeBin)?el("div",{class:"llm-sheet-note",text:S.llm.claudeBin}):null,
+      el("div",{class:"u-sectitle",style:"margin-top:4px"},icon("brain"),el("span",{text:t("llm.roles")})),
+      field(t("llm.planner"),t("llm.planner.s"),pm),
+      field(t("llm.worker"),t("llm.worker.s"),wm),
+      field(t("llm.chat"),t("llm.chat.s"),cm),
+      field(t("llm.effort"),t("llm.effort.s"),ef),
+      el("div",{style:"display:flex;justify-content:flex-end"},save)));
   ov.appendChild(sheet); document.body.appendChild(ov);
 }
 function openLlmProfileSheet(p){
@@ -3100,39 +3039,14 @@ function openLlmProfileSheet(p){
 }
 function renderLLM(){
   var root=document.getElementById("llm-page"); if(!root) return; clr(root); root.className="u-page";
-  if(!S.llmTab) S.llmTab="profiles";
   var act=el("div",{class:"u-head-act"},
-    el("button",{class:"u-btn out sm",onclick:openLlmRotation},icon("bolt"),t("llm.btn.rotation")),
     el("button",{class:"u-btn out sm",onclick:openClaudeSub},icon("sparkles"),t("llm.btn.claudesub")),
     el("button",{class:"u-btn sm",onclick:function(){ openLlmProfileSheet(null); }},icon("plus"),t("llm.btn.new")));
   root.appendChild(el("div",{class:"u-head"},el("div",{},el("div",{class:"u-h1"},"LLM"),el("div",{class:"u-sub",text:t("llm.sub")})),act));
   if(!S.llm){ loadLLM(); root.appendChild(el("div",{class:"u-empty",text:t("lib.loading")})); return; }
-  var tabs=el("div",{class:"u-tabs"});
-  [["profiles",t("llm.tab.models")],["retry",t("llm.tab.retry")]].forEach(function(tt){
-    tabs.appendChild(el("button",{class:"u-tab"+(S.llmTab===tt[0]?" on":""),onclick:function(){ S.llmTab=tt[0]; renderLLM(); }},el("span",{text:tt[1]})));
-  });
-  root.appendChild(tabs);
-  if(S.llmTab==="retry"){ renderRetryTab(root); return; }
   var profs=llmProfiles();
   var grid=profs.length?el("div",{class:"u-grid"},profs.map(llmProfileCard)):el("div",{class:"u-empty",text:t("llm.empty.profiles")});
   root.appendChild(grid);
-  /* real per-role bindings (app-specific, functional) */
-  var cfg=S.llm.config||{}, models=S.llm.models;
-  var pm=llmModelSelect(cfg.plannerModel,models), wm=llmModelSelect(cfg.workerModel,models), cm=llmModelSelect(cfg.chatModel,models);
-  var ef=el("select",{class:"u-sel"}); EFFORTS.forEach(function(o){ var op=el("option",{value:o.value}); op.textContent=optLabel(o); ef.appendChild(op); }); ef.value=cfg.effort||"";
-  function field(lbl,sub,node){ return el("div",{class:"u-field"},el("div",{},el("div",{class:"u-label",text:lbl}),el("div",{class:"u-card-d",style:"margin-top:1px",text:sub})),node); }
-  var save=el("button",{class:"u-btn",onclick:function(){
-    save.disabled=true;
-    api("/api/llm",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({plannerModel:pm.value,workerModel:wm.value,chatModel:cm.value,effort:ef.value})}).then(function(r){ save.disabled=false; if(r&&r.error){toast(r.error,"err");return;} S.llm.config=r; toast(t("llm.saved"),"ok"); renderLLM(); }).catch(function(){ save.disabled=false; toast("save failed","err"); });
-  }},icon("download"),t("llm.save"));
-  root.appendChild(el("div",{class:"u-card",style:"margin-top:14px"},
-    el("div",{class:"u-card-h"},el("div",{class:"u-card-t",text:t("llm.roles")}),el("div",{class:"u-card-d",text:t("llm.note")+(S.llm.claudeBin?(" · "+S.llm.claudeBin):"")})),
-    el("div",{class:"u-card-c",style:"display:grid;gap:14px"},
-      field(t("llm.planner"),t("llm.planner.s"),pm),
-      field(t("llm.worker"),t("llm.worker.s"),wm),
-      field(t("llm.chat"),t("llm.chat.s"),cm),
-      field(t("llm.effort"),t("llm.effort.s"),ef),
-      el("div",{},save))));
 }
 
 /* ---------- Tool catalog (System built-ins + MCP mission tools) ---------- */
@@ -3251,22 +3165,15 @@ function renderSettings(){
     el("div",{class:"u-card-c",style:"display:flex;flex-direction:column;gap:8px"},
       el("div",{class:"u-row",style:"justify-content:space-between"},el("span",{class:"u-card-d",text:t("set.build")}),el("b",{class:"u-mono",style:"font-size:13px",text:AFV_BUILD})),
       el("div",{class:"u-row",style:"justify-content:space-between"},el("span",{class:"u-card-d",text:"K1nzr3c0n · agent-fleet-viewer"}),el("b",{class:"u-mono",style:"font-size:13px",text:"vanilla · 0 deps"})))));
-  /* ARTEX pentest-ops reference shells */
-  grid.appendChild(setRefCard("download","Binary self-update","Compares the running version with the latest release and updates in place.",el("div",{class:"u-row",style:"gap:8px"},el("button",{class:"u-btn out sm",disabled:"1"},"Check for updates"),el("button",{class:"u-btn sm",disabled:"1"},"Up to date"))));
-  grid.appendChild(setRefCard("bolt","Traffic capture","Capture requests/responses through the built-in intercepting proxy for agent tools.",setToggle("Traffic capture enabled",false)));
-  grid.appendChild(setRefCard("bolt","Target / global proxy (Burp)","Route all platform and agent traffic through an upstream proxy such as Burp.",el("div",{class:"u-row",style:"flex-direction:column;gap:9px;align-items:stretch"},setToggle("Route all traffic through this proxy",false),setInput("Proxy address","http://127.0.0.1:8080"),el("div",{class:"u-row",style:"gap:8px"},el("button",{class:"u-btn out sm",disabled:"1"},"Test"),el("button",{class:"u-btn sm",disabled:"1"},t("set.save"))))));
-  grid.appendChild(setRefCard("bolt","Noise governor","How loud active checks are against a target. Paces scanners and request concurrency.",setSel("Profile",["quiet — low & slow","balanced — default moderate pacing","aggressive — fast, authorized window"])));
-  grid.appendChild(setRefCard("shield","Operational constraints injection","Inject safety/scope constraints into planner and worker system prompts.",el("div",{class:"u-row",style:"flex-direction:column;gap:9px;align-items:stretch"},setToggle("Inject into Planner",true),setToggle("Inject into Worker",true))));
+  /* ARTEX pentest-ops reference shells — only the cards the user keeps */
   grid.appendChild(setRefCard("search","Web search","Enable web_search for agents and pick a search backend.",el("div",{class:"u-row",style:"flex-direction:column;gap:9px;align-items:stretch"},setToggle("Web search enabled",false),setSel("Backend",["ddgs (DuckDuckGo)","brave-free","tavily","deepseek"]))));
   grid.appendChild(setRefCard("wrench","Python interpreter","Path to the Python interpreter used by script tools.",el("div",{class:"u-row",style:"flex-direction:column;gap:9px;align-items:stretch"},setInput("Interpreter path","/usr/bin/python3"),el("div",{class:"u-row",style:"gap:8px"},el("button",{class:"u-btn out sm",disabled:"1"},"Detect"),el("button",{class:"u-btn sm",disabled:"1"},t("set.save"))))));
   grid.appendChild(setRefCard("cpu","Worker pool size","How many worker agents run concurrently per mission.",setNum("Workers","3")));
-  grid.appendChild(setRefCard("bolt","Max concurrent LLM","Global cap on concurrent model calls (0 = unlimited).",setNum("Max concurrent","0")));
-  grid.appendChild(setRefCard("msg","Chat send mode","Keyboard behavior for sending a chat message.",setSel("Send with",["Enter to send","Cmd/Ctrl + Enter to send"])));
   root.appendChild(grid);
 }
 
 /* ---------- boot ---------- */
-renderAll(); loadProjects(); loadLibrary(); loadBrains(); connect();
+renderAll(); loadProjects(); loadLibrary(); connect();
 setInterval(function(){ if(S.agents.length) renderRight(); },5000); // refresh "age" labels
 </script>
 </body>
