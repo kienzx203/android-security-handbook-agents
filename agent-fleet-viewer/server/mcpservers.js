@@ -10,9 +10,21 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import * as projects from "./projects.js";
 
-const CLAUDE_JSON = path.join(os.homedir(), ".claude.json");
+// Which Claude config this app syncs with. Resolution order:
+//   1. env AFV_CLAUDE_JSON (highest), 2. data/mcp-config.json → claudeJsonPath
+//   (persistent, gitignored — survives restarts with no env, shell-independent),
+//   3. ~/.claude.json. Lets this WSL app manage the NATIVE WINDOWS Claude,
+//   e.g. claudeJsonPath = "/mnt/c/Users/<you>/.claude.json".
+const CFG_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "data", "mcp-config.json");
+function resolveClaudeJson() {
+  if (process.env.AFV_CLAUDE_JSON) return path.resolve(process.env.AFV_CLAUDE_JSON);
+  try { const c = JSON.parse(fs.readFileSync(CFG_FILE, "utf8")); if (c && c.claudeJsonPath) return path.resolve(String(c.claudeJsonPath)); } catch {}
+  return path.join(os.homedir(), ".claude.json");
+}
+const CLAUDE_JSON = resolveClaudeJson();
 const BACKUP = CLAUDE_JSON + ".afv-backup"; // one-time pre-AFV snapshot, never overwritten
 const TRANSPORTS = new Set(["stdio", "http", "sse"]);
 const NAME_RE = /^[a-zA-Z][a-zA-Z0-9_-]*$/;

@@ -22,6 +22,7 @@ import * as llm from "./llm.js";
 import * as toolcat from "./tools.js";
 import * as customtools from "./customtools.js";
 import * as mcpservers from "./mcpservers.js";
+import * as mobsf from "./mobsf.js";
 import * as conversations from "./conversations.js";
 import * as agentcfg from "./agentcfg.js";
 import * as tasktemplates from "./tasktemplates.js";
@@ -149,6 +150,12 @@ app.post("/api/mcp/servers", wrap((req) => mcpservers.add(req.body || {})));
 app.put("/api/mcp/servers/:name", wrap((req) => mcpservers.update(req.params.name, req.body || {})));
 app.delete("/api/mcp/servers/:name", wrap((req) => mcpservers.remove(req.params.name)));
 app.post("/api/mcp/servers/:name/test", wrap((req) => mcpservers.test(req.params.name)));
+
+// MobSF Docker runner (powers the "MobSF scanner" panel on the MCP page)
+app.get("/api/mobsf/status", wrap(() => mobsf.status()));
+app.post("/api/mobsf/start", wrap(() => mobsf.start()));
+app.post("/api/mobsf/stop", wrap(() => mobsf.stop()));
+app.get("/api/mobsf/logs", wrap(() => mobsf.logs(160)));
 
 // task templates (named presets that pre-fill the New-task form)
 app.get("/api/task-templates", wrap(() => tasktemplates.list()));

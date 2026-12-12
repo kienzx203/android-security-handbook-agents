@@ -944,7 +944,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="0xDR0ID-64";
+var AFV_BUILD="0xDR0ID-65";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -3842,6 +3842,32 @@ function openCustomToolSheet(tool){
   if(isNew) setTimeout(function(){ try{ keyIn.focus(); }catch(e){} },30);
 }
 /* ---------- MCP servers — synced with Claude Code (user/project/local scope) ---------- */
+function loadMobsf(){ return api("/api/mobsf/status").then(function(d){ S.mobsf=(d&&!d.error)?d:{docker:false,running:false}; var p=document.getElementById("mobsf-panel"); if(p) mobsfFill(p); }).catch(function(){ S.mobsf={docker:false,running:false}; var p=document.getElementById("mobsf-panel"); if(p) mobsfFill(p); }); }
+function mobsfPanel(){ var w=el("div",{class:"u-tile nohov",id:"mobsf-panel"}); mobsfFill(w); return w; }
+function mobsfFill(w){
+  clr(w); var m=S.mobsf; var badge;
+  if(m===undefined) badge=el("span",{class:"u-badge out tiny",text:"…"});
+  else if(!m.docker) badge=el("span",{class:"u-badge out tiny",style:"color:#ef4444",text:"no docker"});
+  else if(m.running) badge=el("span",{class:"u-badge pri tiny",text:"running"});
+  else badge=el("span",{class:"u-badge out tiny",text:"stopped"});
+  w.appendChild(el("div",{class:"u-tile-h"},el("span",{class:"u-tile-ic"},icon("shield")),el("span",{class:"u-tile-nm",text:"MobSF scanner (Docker)"}),badge));
+  w.appendChild(el("div",{class:"u-mono",style:"font-size:11.5px;color:var(--muted);word-break:break-all;line-height:1.5",text:"docker run -d --rm --name afv-mobsf -p 8000:8000 opensecurity/mobile-security-framework-mobsf"}));
+  if(m&&m.docker) w.appendChild(el("div",{class:"u-sub2",text: m.running ? ("● "+(m.status||"up")+" · "+(m.url||"http://localhost:8000")) : (m.imagePresent?"Image sẵn sàng — bấm Start để chạy.":"Image chưa tải — lần đầu Start sẽ tải (~vài phút).") }));
+  else if(m&&!m.docker) w.appendChild(el("div",{class:"u-sub2",text:"Docker không thấy trên PATH (cần Docker Desktop bật WSL integration)."}));
+  var running=!!(m&&m.running), nodk=!!(m&&!m.docker);
+  var acts=el("div",{class:"u-row",style:"gap:6px;margin-top:6px;flex-wrap:wrap"});
+  acts.appendChild(el("button",{class:"u-btn sm"+(running?" ghost":""),disabled:nodk?"":null,onclick:mobsfStart},icon(running?"refresh":"play"),running?"Restart":"Start MobSF"));
+  if(running) acts.appendChild(el("button",{class:"u-btn dstr sm",onclick:mobsfStop},icon("stop"),"Stop"));
+  acts.appendChild(el("button",{class:"u-btn ghost sm",disabled:nodk?"":null,onclick:mobsfRefresh},icon("activity"),"Refresh"));
+  if(running) acts.appendChild(el("button",{class:"u-btn out sm",onclick:mobsfKey},icon("clipboard"),"Lấy API key"));
+  w.appendChild(acts);
+  w.appendChild(el("div",{class:"u-sub2",id:"mobsf-msg",style:"margin-top:4px;word-break:break-all"}));
+}
+function mobsfMsg(t){ var b=document.getElementById("mobsf-msg"); if(b) b.textContent=t||""; return b; }
+function mobsfRefresh(){ mobsfMsg("Checking…"); loadMobsf(); }
+function mobsfStart(){ mobsfMsg("Starting…"); api("/api/mobsf/start",{method:"POST"}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); mobsfMsg(r.error); return; } toast(r.detail||"MobSF starting","ok"); mobsfMsg(r.detail||""); setTimeout(loadMobsf,1800); }).catch(function(){ toast("start failed","err"); mobsfMsg("start failed"); }); }
+function mobsfStop(){ mobsfMsg("Stopping…"); api("/api/mobsf/stop",{method:"POST"}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); mobsfMsg(r.error); return; } toast(r.detail||"stopped","ok"); loadMobsf(); }).catch(function(){ toast("stop failed","err"); mobsfMsg("stop failed"); }); }
+function mobsfKey(){ mobsfMsg("Đọc log…"); api("/api/mobsf/logs").then(function(r){ if(r&&r.error){ mobsfMsg(r.error); return; } var b=mobsfMsg(""); if(!b) return; if(r.apiKey){ b.appendChild(el("span",{text:"API key: "})); b.appendChild(el("b",{class:"u-mono",text:r.apiKey})); b.appendChild(el("span",{class:"u-sub2",text:"  → dán vào env MOBSF_API_KEY của server mobsf."})); toast("API key: "+r.apiKey,"ok"); } else { b.textContent="Chưa thấy API key trong log (MobSF có thể chưa boot xong) — thử lại sau."; } }).catch(function(){ mobsfMsg("đọc log thất bại"); }); }
 function loadMcp(){ return api("/api/mcp/servers").then(function(d){ S.mcp=(d&&d.servers)||[]; if(S.page==="mcp") renderMcp(); }).catch(function(){ S.mcp=[]; if(S.page==="mcp") renderMcp(); }); }
 function mcpScopeBadge(s){
   if(s.scope==="user") return el("span",{class:"u-badge pri tiny",text:"user"});
@@ -3856,6 +3882,8 @@ function renderMcp(){
   var body=el("div",{style:"padding:16px 18px;display:flex;flex-direction:column;gap:14px"});
   body.appendChild(el("div",{class:"mcp-note"},icon("activity"),
     el("span",{},"Read from Claude Code (user · project · local scope) and loaded by the live chat session. New servers are written to user scope ",el("b",{class:"u-mono",text:"~/.claude.json"}),", so the ",el("b",{class:"u-mono",text:"claude"})," CLI stays in sync.")));
+  body.appendChild(mobsfPanel());
+  if(S.mobsf===undefined) loadMobsf();
   var top=el("div",{class:"u-row",style:"justify-content:space-between;align-items:center"},
     el("div",{class:"u-sub2",text:(S.mcp?S.mcp.length:0)+" server"+((S.mcp&&S.mcp.length===1)?"":"s")}),
     el("button",{class:"u-btn sm",onclick:function(){ openMcpSheet(null); }},icon("plus"),"Add server"));
