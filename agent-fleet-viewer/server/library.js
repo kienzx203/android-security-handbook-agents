@@ -111,6 +111,18 @@ export function agentBody(id) {
     return raw.replace(/^---\s*\n[\s\S]*?\n---\s*\n?/, "").trim();
   } catch { return ""; }
 }
+// Replace the agent's instruction body, preserving its YAML frontmatter. Used by the
+// Agent prompt editor (Save as new version / Restore defaults).
+export function setAgentBody(id, body) {
+  const file = path.join(AGENTS, safeId(id) + ".md");
+  if (!fs.existsSync(file)) throw new Error("not found");
+  const raw = fs.readFileSync(file, "utf8");
+  const m = /^(---\s*\n[\s\S]*?\n---\s*\n?)/.exec(raw);
+  const fm = m ? m[1] : "";
+  const nb = String(body == null ? "" : body);
+  fs.writeFileSync(file, (fm ? (fm.endsWith("\n") ? fm : fm + "\n") : "") + nb + (nb.endsWith("\n") ? "" : "\n"));
+  return { ok: true };
+}
 // Full detail for one skill: frontmatter + SKILL.md body + the skill folder's file list.
 export function skillDetail(id) {
   const dir = path.join(SKILLS, safeId(id));

@@ -21,6 +21,7 @@ import * as workspace from "./workspace.js";
 import * as llm from "./llm.js";
 import * as toolcat from "./tools.js";
 import * as conversations from "./conversations.js";
+import * as agentcfg from "./agentcfg.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.AFV_PORT ? Number(process.env.AFV_PORT) : 4317;
@@ -66,7 +67,20 @@ app.get("/api/library/agent/:id", wrap((req) => library.agentDetail(req.params.i
 app.post("/api/library/skill", wrap((req) => { const r = library.addSkill(req.body || {}); syncLibraryToAll(); return r; }));
 app.post("/api/library/agent", wrap((req) => { const r = library.addAgent(req.body || {}); syncLibraryToAll(); return r; }));
 app.delete("/api/library/skill/:id", wrap((req) => { const r = library.removeSkill(req.params.id); syncLibraryToAll(); return r; }));
-app.delete("/api/library/agent/:id", wrap((req) => { const r = library.removeAgent(req.params.id); syncLibraryToAll(); return r; }));
+app.delete("/api/library/agent/:id", wrap((req) => { const r = library.removeAgent(req.params.id); agentcfg.remove(req.params.id); syncLibraryToAll(); return r; }));
+
+// ---- Agent detail drawer (config / prompt versions / mission brains / wrap-up / visibility) ----
+app.get("/api/agents/:key", wrap((req) => agentcfg.getDetail(req.params.key)));
+app.put("/api/agents/:key/config", wrap((req) => agentcfg.saveConfig(req.params.key, req.body || {})));
+app.put("/api/agents/:key/prompt", wrap((req) => { const r = agentcfg.savePrompt(req.params.key, req.body?.template, req.body?.note); syncLibraryToAll(); return r; }));
+app.post("/api/agents/:key/prompt/reset", wrap((req) => { const r = agentcfg.resetPrompt(req.params.key); syncLibraryToAll(); return r; }));
+app.post("/api/agents/:key/prompt/preview", wrap((req) => agentcfg.preview(req.params.key, req.body?.template)));
+app.put("/api/mission-prompts/:mission/:agent", wrap((req) => agentcfg.saveMissionPrompt(req.params.agent, req.params.mission, req.body?.body)));
+app.put("/api/agents/:key/wrapup", wrap((req) => agentcfg.saveWrapup(req.params.key, req.body || {})));
+app.post("/api/agents/:key/wrapup/reset", wrap((req) => agentcfg.resetWrapup(req.params.key)));
+app.put("/api/agents/:key/wrapup/task-timeout", wrap((req) => agentcfg.saveTaskTimeoutWrapup(req.params.key, req.body || {})));
+app.post("/api/agents/:key/wrapup/task-timeout/reset", wrap((req) => agentcfg.resetTaskTimeoutWrapup(req.params.key)));
+app.put("/api/agents/:key/visibility", wrap((req) => agentcfg.saveVisibility(req.params.key, req.body || {})));
 app.get("/api/library/sources", wrap(() => library.scanSources()));
 app.post("/api/library/import", wrap((req) => { const r = library.importItems(req.body || {}); syncLibraryToAll(); return r; }));
 

@@ -12,6 +12,7 @@ import * as llm from "./llm.js";
 import * as conversations from "./conversations.js";
 import * as projects from "./projects.js";
 import * as library from "./library.js";
+import * as agentcfg from "./agentcfg.js";
 
 // In-process MCP "mission" server — the shared blackboard tools. Bound to one project path so
 // every agent/subagent in that session coordinates through the same board.
@@ -85,12 +86,13 @@ if (CLAUDE_BIN) console.log("chat: using claude executable", CLAUDE_BIN);
 export function claudeBin() { return CLAUDE_BIN || ""; }
 
 class ChatSession {
-  constructor(convId, cwd, { model = null, effort = null, appendPrompt = "" } = {}) {
+  constructor(convId, cwd, { model = null, effort = null, appendPrompt = "", webSearch = false } = {}) {
     this.convId = convId;
     this.cwd = cwd;
     this.model = model || null; // pinned model (null = account default)
     this.effort = effort || null; // reasoning effort (null = model default)
     this.appendPrompt = appendPrompt || ""; // the bound agent's instructions, if any
+    this.webSearch = !!webSearch; // bound agent's Web search toggle → allow the WebSearch tool
     this.queue = [];
     this.waiters = [];
     this.closed = false;
@@ -128,7 +130,7 @@ class ChatSession {
           includePartialMessages: true,
           settingSources: ["user", "project", "local"],
           mcpServers: { mission: missionServer(this.cwd) },
-          allowedTools: ["mcp__mission"],
+          allowedTools: ["mcp__mission"].concat(this.webSearch ? ["WebSearch"] : []),
           ...(this.appendPrompt ? { appendSystemPrompt: this.appendPrompt } : {}),
           ...(this.model ? { model: this.model } : {}),
           ...(this.effort ? { effort: this.effort } : {}),
@@ -252,9 +254,22 @@ export function send(convId, text, attachments) {
   let s = sessions.get(convId);
   if (!s) {
     const lc = llm.getConfig();
+    // Priority (ARTEX): Agent LLM-profile binding > task/session selection > global active.
+    let model = conv.model || lc.chatModel || null;
+    let effort = conv.effort || lc.effort || null;
+    let webSearch = false;
+    if (conv.agent) {
+      try {
+        const acfg = agentcfg.getConfig(conv.agent);
+        webSearch = !!acfg.webSearch;
+        if (acfg.llmProfileId) {
+          const prof = (llm.getState().profiles || []).find((p) => p.id === acfg.llmProfileId);
+          if (prof) { if (prof.model) model = prof.model; if (prof.effort) effort = prof.effort; }
+        }
+      } catch {}
+    }
     s = new ChatSession(convId, cwdOf(conv), {
-      model: conv.model || lc.chatModel || null,
-      effort: conv.effort || lc.effort || null,
+      model, effort, webSearch,
       appendPrompt: conv.agent ? library.agentBody(conv.agent) : "",
     });
     sessions.set(convId, s);

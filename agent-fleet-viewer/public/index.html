@@ -784,6 +784,12 @@
   .u-tab{height:26px;display:inline-flex;align-items:center;gap:6px;padding:0 11px;border-radius:7px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border:none;background:transparent;font-family:inherit;white-space:nowrap;}
   .u-tab.on{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.07);}
   .u-tab .u-badge.tiny{margin-left:2px;}
+  .ag-ver-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px;}
+  .ag-ver-row:last-child{border-bottom:none;}
+  .ag-chk{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:6px;cursor:pointer;font-size:12px;}
+  .ag-chk:hover{background:var(--elev);}
+  button.u-chip{border:1px solid var(--border);font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;}
+  textarea.u-ta{height:auto;padding:8px 10px;line-height:1.5;}
   .u-tablewrap{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface);}
   .u-tablescroll{overflow:auto;}
   .u-table{width:100%;border-collapse:collapse;font-size:13px;}
@@ -892,7 +898,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-34";
+var AFV_BUILD="artex-35";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -2779,22 +2785,212 @@ function roleCard(r){
     el("div",{class:"u-desc",text:t(r.descKey)}),
     uCountChips(1,skillN,"all"));
 }
+function agVerTs(ts){ try{ var d=new Date(ts); var p=function(n){return String(n).padStart(2,"0");}; var h=d.getHours(),ap=h<12?"AM":"PM",h12=h%12||12; return p(d.getMonth()+1)+"/"+p(d.getDate())+", "+p(h12)+":"+p(d.getMinutes())+" "+ap; }catch(e){ return ""; } }
 function openAgentDetail(a){
   var ov=el("div",{class:"u-ov",onclick:function(e){ if(e.target===ov) close(); }});
   function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
-  var body=el("div",{class:"u-sheet-b"},el("div",{class:"u-empty",text:t("lib.loading")}));
+  var key=a.id;
+  var D=null;
+  var st={ tab:(a&&a._tab)||"prompt", variant:"default" };
+  var bodyWrap=el("div",{class:"u-sheet-b",style:"display:flex;flex-direction:column;gap:12px"});
   var sheet=el("div",{class:"u-sheet w45"},
     el("div",{class:"u-sheet-h"},
-      el("div",{class:"u-row",style:"gap:8px"},el("span",{class:"u-tile-ic"},icon(a.icon||"bot")),el("span",{class:"u-card-t",text:a.name}),el("span",{class:"u-key",text:a.id}),el("span",{class:a.builtin?"u-badge sec tiny":"u-badge out tiny",text:a.builtin?t("ag.builtin"):t("ag.custom")})),
+      el("div",{class:"u-row",style:"gap:8px"},el("span",{class:"u-tile-ic"},icon(a.icon||"bot")),el("span",{class:"u-card-t",text:a.name}),el("span",{class:"u-key",text:key}),el("span",{class:a.builtin?"u-badge sec tiny":"u-badge out tiny",text:a.builtin?t("ag.builtin"):t("ag.custom")})),
       a.description?el("div",{class:"u-card-d",style:"margin-top:3px",text:a.description}):null,
       el("button",{class:"u-ic u-sheet-x",onclick:close},icon("x"))),
-    body);
+    bodyWrap);
   ov.appendChild(sheet); document.body.appendChild(ov);
-  api("/api/library/agent/"+encodeURIComponent(a.id)).then(function(d){ clr(body);
-    if(a.tools) body.appendChild(el("div",{class:"u-field"},el("div",{class:"u-label",text:t("ag.tools")}),el("div",{class:"u-key u-mono",style:"word-break:break-word",text:a.tools})));
-    if(a.bindings) body.appendChild(el("div",{class:"u-field"},el("div",{class:"u-label",text:t("ag.bindings")}),el("div",{class:"u-key u-mono",style:"word-break:break-word",text:a.bindings})));
-    body.appendChild(el("div",{class:"u-field"},el("div",{class:"u-label",text:t("ag.prompt")}),el("pre",{class:"sk-pre",text:(d&&d.body)||"—"})));
-  }).catch(function(){ clr(body); body.appendChild(el("div",{class:"u-empty",text:t("lib.import.fail")})); });
+  bodyWrap.appendChild(el("div",{class:"u-empty",text:t("lib.loading")}));
+  api("/api/agents/"+encodeURIComponent(key)).then(function(d){
+    if(!d||d.error||!d.agent){ clr(bodyWrap); bodyWrap.appendChild(el("div",{class:"u-empty",text:(d&&d.error)||t("lib.import.fail")})); return; }
+    D=d; render();
+  }).catch(function(){ clr(bodyWrap); bodyWrap.appendChild(el("div",{class:"u-empty",text:t("lib.import.fail")})); });
+
+  function jput(url,obj){ return api(url,{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(obj)}); }
+  function jpost(url,obj){ return api(url,{method:"POST",headers:{"content-type":"application/json"},body:obj?JSON.stringify(obj):undefined}); }
+  function reload(cb){ api("/api/agents/"+encodeURIComponent(key)).then(function(d){ if(d&&!d.error&&d.agent) D=d; if(cb) cb(); }); }
+
+  function render(){
+    clr(bodyWrap);
+    var tabs=[["prompt","Configuration and prompts"],["wrapup","Wrap-up prompts"],["mcp","MCP"],["skill","Skill"],["tools","Tools"]];
+    var bar=el("div",{class:"u-tabs",style:"flex-wrap:wrap"});
+    tabs.forEach(function(tt){ bar.appendChild(el("button",{class:"u-tab"+(st.tab===tt[0]?" on":""),onclick:function(){ st.tab=tt[0]; render(); }},tt[1])); });
+    bodyWrap.appendChild(bar);
+    if(st.tab==="prompt") configTab();
+    else if(st.tab==="wrapup") wrapupTab();
+    else if(st.tab==="mcp") visTab("mcp");
+    else if(st.tab==="skill") visTab("skill");
+    else if(st.tab==="tools") toolsTab();
+  }
+
+  function switchRow(label,help,on){
+    var inp=el("input",{type:"checkbox"}); if(on) inp.checked=true;
+    var w=el("div",{},el("label",{class:"u-row",style:"gap:9px;align-items:center;cursor:pointer"},inp,el("span",{class:"u-label",text:label})), help?el("div",{class:"u-card-d",style:"margin-top:2px",text:help}):null);
+    return { el:w, on:function(){ return !!inp.checked; } };
+  }
+
+  function configTab(){
+    var ag=D.agent;
+    var showConfig=(key!=="mainagent"&&key!=="goals"), showWeb=(key!=="goals"), showShell=(key!=="goals");
+    var card=el("div",{class:"u-card",style:"padding:12px;display:grid;gap:12px"});
+    // A) Default model (LLM profile)
+    var prof=el("select",{class:"u-sel"});
+    var oF=el("option",{value:""}); oF.textContent="Follow task / global active profile"; prof.appendChild(oF);
+    (D.llm_profiles||[]).forEach(function(p){ var o=el("option",{value:p.id}); o.textContent=p.name+"("+p.model+")"+(p.is_default?" · Default":""); prof.appendChild(o); });
+    prof.value=ag.llm_profile_id||"";
+    card.appendChild(el("div",{class:"u-field"},el("div",{class:"u-label",text:"Default model (LLM profile)"}),prof,el("div",{class:"u-card-d",style:"margin-top:3px",text:"Bind a fixed LLM profile to this Agent (save to apply). Priority: Agent binding > task/session selection > global active profile."})));
+    var maxIn,runIn;
+    if(showConfig){
+      maxIn=el("input",{class:"u-in u-mono",type:"number",style:"width:100%"}); maxIn.value=ag.max_turns||0;
+      runIn=el("input",{class:"u-in u-mono",type:"number",style:"width:100%"}); runIn.value=(ag.run_seconds==null?1200:ag.run_seconds);
+      card.appendChild(el("div",{class:"sheet-row"},
+        el("div",{class:"sheet-f"},el("div",{class:"u-label",text:"Maximum loop count (0 = unlimited)"}),maxIn),
+        el("div",{class:"sheet-f"},el("div",{class:"u-label",text:"Runtime (seconds, 0 = unlimited)"}),runIn)));
+    }
+    var saveCfg=el("button",{class:"u-btn out sm",onclick:function(){
+      var patch={ llm_profile_id: prof.value||null };
+      if(showConfig){ patch.max_turns=Number(maxIn.value)||0; patch.run_seconds=Number(runIn.value)||0; }
+      if(showWeb) patch.web_search=webTog.on();
+      if(showShell) patch.interactive_shell=shellTog.on();
+      saveCfg.disabled=true;
+      jput("/api/agents/"+encodeURIComponent(key)+"/config",patch).then(function(r){ saveCfg.disabled=false; if(r&&r.error){toast(r.error,"err");return;} toast("Configuration saved","ok"); reload(); }).catch(function(){ saveCfg.disabled=false; toast("save failed","err"); });
+    }},icon("download"),"Save configuration");
+    card.appendChild(el("div",{},saveCfg));
+    var webTog,shellTog;
+    if(showWeb){ webTog=switchRow("Web search","Enable for this Agent and save above to use web_search for web searches (this app maps it to the WebSearch tool).",ag.web_search); card.appendChild(webTog.el); }
+    if(showShell){ shellTog=switchRow("Interactive shell","Enable and save above to use persistent PTY tools (shell_open/send/read/close/list) with interactive programs such as msfconsole, ssh, and REPLs.",ag.interactive_shell); card.appendChild(shellTog.el); }
+    card.appendChild(el("div",{class:"llm-sheet-note",text:"In this app only the LLM-profile binding and Web search take effect on chats bound to this Agent. Maximum loop count, Runtime and Interactive shell are stored for ARTEX parity but have no runtime effect here (no worker-loop engine / PTY)."}));
+    bodyWrap.appendChild(card);
+    // prompt textarea
+    var ta=el("textarea",{class:"u-ta u-mono",style:"min-height:300px;font-size:12px;resize:vertical"}); ta.value=D.prompt||"";
+    // Variables
+    var vrow=el("div",{class:"u-row",style:"flex-wrap:wrap;gap:6px"});
+    (D.variables||[]).forEach(function(v){ vrow.appendChild(el("button",{class:"u-chip",title:(v.description||"")+" — Example: "+(v.example||""),onclick:function(){ ta.value+="{{."+v.name+"}}"; try{ta.focus();}catch(e){} }},"{{."+v.name+"}}",el("span",{class:"u-badge out tiny",text:v.source}))); });
+    bodyWrap.appendChild(el("div",{class:"u-field"},el("div",{class:"u-label",text:"Variables (click to insert placeholders; replaced with runtime data when rendered)"}),(D.variables&&D.variables.length)?vrow:el("div",{class:"u-card-d",text:"(no variables)"})));
+    // mission-variant tabs (mission agents only)
+    if(D.mission_agent){
+      var vt=el("div",{class:"u-tabs",style:"flex-wrap:wrap"});
+      [["default","Default"],["redteam","Red Team"],["review-source","Source Review"],["design-review","Design Review"],["pentest","Pentest"]].forEach(function(vv){
+        vt.appendChild(el("button",{class:"u-tab"+(st.variant===vv[0]?" on":""),onclick:function(){ st.variant=vv[0]; ta.value=(vv[0]==="default")?(D.prompt||""):((D.mission_prompts&&D.mission_prompts[vv[0]])||""); vhelp.textContent=vtext(); }},vv[1]));
+      });
+      bodyWrap.appendChild(vt);
+      function vtext(){ return st.variant==="default" ? 'Default brain — used when a mission has no brain of its own (an empty Bug Bounty / Red Team falls back to this).' : ('Brain for the "'+st.variant+'" mission. Empty + Reset = inherit Default. (This app uses the Default brain for chats; mission brains are stored for parity.)'); }
+      var vhelp=el("div",{class:"u-card-d",text:vtext()}); bodyWrap.appendChild(vhelp);
+    }
+    bodyWrap.appendChild(el("div",{class:"u-field"},el("div",{class:"u-label",text:t("ag.prompt")}),el("div",{class:"u-card-d",style:"margin-bottom:3px",text:"Leave blank to use the built-in default prompt."}),ta));
+    // footer
+    bodyWrap.appendChild(el("div",{class:"u-row",style:"gap:8px;flex-wrap:wrap"},
+      el("button",{class:"u-btn out sm",onclick:function(){ doPreview(ta.value); }},icon("search"),"Preview rendering"),
+      el("button",{class:"u-btn sm",onclick:function(){ doSave(ta.value); }},icon("download"),"Save as new version"),
+      el("button",{class:"u-btn out sm",onclick:function(){ doRestore(ta); }},icon("refresh"),"Restore defaults")));
+    // version history
+    var vh=el("div",{class:"u-field"},el("div",{class:"u-label",text:"Version history"}));
+    var list=D.versions||[];
+    if(!list.length) vh.appendChild(el("div",{class:"u-card-d",text:"(no saved versions; using built-in default)"}));
+    else list.forEach(function(v,i){ vh.appendChild(el("div",{class:"ag-ver-row"},
+      el("span",{class:"u-key u-mono",text:"v"+v.version}),
+      i===0?el("span",{class:"u-badge sec tiny",text:"Current"}):null,
+      el("span",{class:"u-desc one",style:"flex:1",text:v.note||"(no note)"}),
+      el("span",{class:"u-card-d",text:agVerTs(v.ts)}),
+      el("button",{class:"u-ic sm",title:"Load into editor",onclick:function(){ ta.value=v.template_text||""; toast("Loaded v"+v.version+" into editor","ok"); }},icon("history")))); });
+    if(st.variant==="default") bodyWrap.appendChild(vh);
+
+    function doSave(val){
+      if(D.mission_agent&&st.variant!=="default"){
+        jput("/api/mission-prompts/"+encodeURIComponent(st.variant)+"/"+encodeURIComponent(key),{body:val}).then(function(r){ if(r&&r.error){toast(r.error,"err");return;} if(!D.mission_prompts) D.mission_prompts={}; D.mission_prompts[st.variant]=val; toast('Saved "'+st.variant+'" brain',"ok"); }).catch(function(){ toast("save failed","err"); });
+        return;
+      }
+      jput("/api/agents/"+encodeURIComponent(key)+"/prompt",{template:val,note:""}).then(function(r){ if(r&&r.error){toast(r.error,"err");return;} D.prompt=val; toast("Saved v"+r.version,"ok"); reload(render); }).catch(function(){ toast("save failed","err"); });
+    }
+    function doRestore(ta){
+      if(D.mission_agent&&st.variant!=="default"){
+        jput("/api/mission-prompts/"+encodeURIComponent(st.variant)+"/"+encodeURIComponent(key),{body:""}).then(function(r){ if(r&&r.error){toast(r.error,"err");return;} if(D.mission_prompts) D.mission_prompts[st.variant]=""; ta.value=""; toast('Cleared "'+st.variant+'" brain (inherits Default)',"ok"); }).catch(function(){ toast("failed","err"); });
+        return;
+      }
+      confirmDialog({title:"Restore defaults",body:"Restore this Agent's prompt to the built-in default? This appends a new current version.",confirmLabel:"Restore defaults",cancelLabel:t("dlg.cancel"),danger:true}).then(function(ok){ if(!ok) return;
+        jpost("/api/agents/"+encodeURIComponent(key)+"/prompt/reset").then(function(r){ if(r&&r.error){toast(r.error,"err");return;} toast("Restored built-in default","ok"); reload(render); }).catch(function(){ toast("failed","err"); });
+      });
+    }
+    function doPreview(val){
+      jpost("/api/agents/"+encodeURIComponent(key)+"/prompt/preview",{template:val}).then(function(r){ openPreview(r||{}); }).catch(function(){ toast("preview failed","err"); });
+    }
+  }
+
+  function openPreview(r){
+    var ov2=el("div",{class:"u-ov",onclick:function(e){ if(e.target===ov2) c2(); }});
+    function c2(){ if(ov2.parentNode) ov2.parentNode.removeChild(ov2); }
+    var inner=(r.error)?el("div",{class:"u-empty",text:r.error}):el("pre",{class:"sk-pre",style:"white-space:pre-wrap",text:r.rendered||"—"});
+    ov2.appendChild(el("div",{class:"u-sheet w45"},
+      el("div",{class:"u-sheet-h"},el("span",{class:"u-card-t",text:"Rendered preview"}),el("div",{class:"u-card-d",style:"margin-top:3px",text:"All {{.Var}} were replaced with example values."}),el("button",{class:"u-ic u-sheet-x",onclick:c2},icon("x"))),
+      el("div",{class:"u-sheet-b"},inner)));
+    document.body.appendChild(ov2);
+  }
+
+  function wrapupTab(){
+    bodyWrap.appendChild(el("div",{class:"u-card-d",text:"When this Agent stops due to timeout or step-budget exhaustion, the system injects this wrap-up prompt for a final round: first persist identified-but-unrecorded content, then give a short summary. Blank uses the built-in default."}));
+    bodyWrap.appendChild(el("div",{class:"llm-sheet-note",text:"Stored for ARTEX parity. This app has no wrap-up phase, so these have no runtime effect."}));
+    var body=el("textarea",{class:"u-ta u-mono",style:"min-height:120px;resize:vertical"}); body.value=D.wrapup_prompt||"";
+    var rounds=el("input",{class:"u-in u-mono",type:"number",style:"width:100%"}); rounds.value=D.wrapup_max_turns||0;
+    bodyWrap.appendChild(el("div",{class:"u-field"},el("div",{class:"u-label",text:"Wrap-up prompt body"}),body));
+    bodyWrap.appendChild(el("div",{class:"sheet-row"},el("div",{class:"sheet-f"},el("div",{class:"u-label",text:"Wrap-up rounds (0 = built-in default "+(D.wrapup_max_turns_default||10)+" rounds)"}),rounds)));
+    bodyWrap.appendChild(el("div",{class:"u-row",style:"gap:8px"},
+      el("button",{class:"u-btn sm",onclick:function(){ jput("/api/agents/"+encodeURIComponent(key)+"/wrapup",{prompt:body.value,max_turns:Number(rounds.value)||0}).then(function(r){ if(r&&r.error){toast(r.error,"err");return;} toast("Saved","ok"); reload(); }); }},icon("download"),"Save"),
+      el("button",{class:"u-btn out sm",onclick:function(){ jpost("/api/agents/"+encodeURIComponent(key)+"/wrapup/reset").then(function(r){ if(r&&r.error){toast(r.error,"err");return;} body.value=""; rounds.value=0; toast("Restored defaults","ok"); reload(); }); }},icon("refresh"),"Restore defaults")));
+    bodyWrap.appendChild(el("div",{class:"u-field"},el("div",{class:"u-label",text:"Built-in default (read-only reference)"}),el("pre",{class:"sk-pre",text:D.wrapup_default||""})));
+    if(D.task_timeout_wrapup_supported){
+      bodyWrap.appendChild(el("div",{class:"u-sectitle",style:"margin-top:8px"},el("span",{text:"Task timeout wrap-up (a separate mechanism)"})));
+      bodyWrap.appendChild(el("div",{class:"u-card-d",text:"Injected when the entire task reaches its timeout and is about to end. Blank uses the built-in default."}));
+      var tbody=el("textarea",{class:"u-ta u-mono",style:"min-height:100px;resize:vertical"}); tbody.value=D.task_timeout_wrapup_prompt||"";
+      var trounds=el("input",{class:"u-in u-mono",type:"number",style:"width:100%"}); trounds.value=D.task_timeout_wrapup_max_turns||0;
+      bodyWrap.appendChild(el("div",{class:"u-field"},el("div",{class:"u-label",text:"Task timeout wrap-up prompt body"}),tbody));
+      bodyWrap.appendChild(el("div",{class:"sheet-row"},el("div",{class:"sheet-f"},el("div",{class:"u-label",text:"Wrap-up rounds (0 = built-in default "+(D.task_timeout_wrapup_max_turns_default||10)+" rounds)"}),trounds)));
+      bodyWrap.appendChild(el("div",{class:"u-row",style:"gap:8px"},
+        el("button",{class:"u-btn sm",onclick:function(){ jput("/api/agents/"+encodeURIComponent(key)+"/wrapup/task-timeout",{prompt:tbody.value,max_turns:Number(trounds.value)||0}).then(function(r){ if(r&&r.error){toast(r.error,"err");return;} toast("Saved","ok"); reload(); }); }},icon("download"),"Save"),
+        el("button",{class:"u-btn out sm",onclick:function(){ jpost("/api/agents/"+encodeURIComponent(key)+"/wrapup/task-timeout/reset").then(function(r){ if(r&&r.error){toast(r.error,"err");return;} tbody.value=""; trounds.value=0; toast("Restored defaults","ok"); reload(); }); }},icon("refresh"),"Restore defaults")));
+    }
+  }
+
+  function saveVis(partial){ jput("/api/agents/"+encodeURIComponent(key)+"/visibility",partial).then(function(r){ if(r&&r.error) toast(r.error,"err"); }).catch(function(){}); }
+
+  function visTab(kind){
+    var help=kind==="mcp"?"Select MCP servers visible to this Agent.":"Select skills visible to this Agent.";
+    bodyWrap.appendChild(el("div",{class:"u-card-d",text:help}));
+    bodyWrap.appendChild(el("div",{class:"llm-sheet-note",text:"Stored for ARTEX parity; this app applies all skills/MCP globally, so per-Agent visibility has no runtime effect here."}));
+    var cur=(D.visibility&&D.visibility[kind])?D.visibility[kind].slice():[];
+    var wrap=el("div",{style:"display:grid;gap:2px;max-height:48vh;overflow:auto"});
+    if(kind==="mcp"){
+      var servers={}; ((S.tools&&S.tools.mcp)||[]).forEach(function(tl){ servers[tl.server||"mission"]=true; });
+      var names=Object.keys(servers); if(!names.length) names=["mission"];
+      names.forEach(function(sv){ wrap.appendChild(chkRow("mcp",sv,sv,cur.indexOf(sv)>=0,"")); });
+      if(!names.length) wrap.appendChild(el("div",{class:"u-card-d",text:"(no MCP servers)"}));
+    } else {
+      if(!S.library) loadLibrary();
+      var skills=(S.library&&S.library.skills)||[];
+      if(!skills.length) wrap.appendChild(el("div",{class:"u-card-d",text:"(no skills)"}));
+      skills.forEach(function(sk){ var v=sk.name||sk.id; wrap.appendChild(chkRow("skill",v,v,cur.indexOf(v)>=0,sk.description||"")); });
+    }
+    bodyWrap.appendChild(wrap);
+    function chkRow(k,val,label,checked,desc){
+      var inp=el("input",{type:"checkbox"}); if(checked) inp.checked=true;
+      inp.addEventListener("change",function(){ var i=cur.indexOf(val); if(inp.checked&&i<0) cur.push(val); else if(!inp.checked&&i>=0) cur.splice(i,1); if(D.visibility) D.visibility[k]=cur.slice(); var p={}; p[k]=cur.slice(); saveVis(p); });
+      return el("label",{class:"ag-chk"},inp,el("span",{class:"u-mono",text:label}),desc?el("span",{class:"u-card-d one",style:"flex:1",text:desc}):null);
+    }
+  }
+
+  function toolsTab(){
+    bodyWrap.appendChild(el("div",{class:"u-card-d",text:"Select built-in tools bound to this Agent."}));
+    bodyWrap.appendChild(el("div",{class:"llm-sheet-note",text:"Stored for ARTEX parity; tool access in this app is global, so per-Agent tool binding has no runtime effect here."}));
+    var cur=(D.visibility&&D.visibility.tools)?D.visibility.tools.slice():[];
+    var wrap=el("div",{style:"display:grid;gap:2px;max-height:48vh;overflow:auto"});
+    var tools=(S.tools&&S.tools.system)||[];
+    if(!tools.length) wrap.appendChild(el("div",{class:"u-card-d",text:"(no tools)"}));
+    tools.forEach(function(tl){
+      var inp=el("input",{type:"checkbox"}); if(cur.indexOf(tl.key)>=0) inp.checked=true;
+      inp.addEventListener("change",function(){ var i=cur.indexOf(tl.key); if(inp.checked&&i<0) cur.push(tl.key); else if(!inp.checked&&i>=0) cur.splice(i,1); if(D.visibility) D.visibility.tools=cur.slice(); saveVis({tools:cur.slice()}); });
+      wrap.appendChild(el("label",{class:"ag-chk"},inp,el("span",{class:"u-mono",text:tl.key}),(tl.enabled===false)?el("span",{class:"u-badge out tiny",style:"color:var(--err)",text:t("tool.badge.disabled")}):null,tl.desc?el("span",{class:"u-card-d one",style:"flex:1",text:tl.desc}):null));
+    });
+    bodyWrap.appendChild(wrap);
+  }
 }
 function libAgentCard(a){
   var skillN=S.library?((S.library.skills||[]).length):0;
