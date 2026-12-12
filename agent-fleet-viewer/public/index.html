@@ -892,7 +892,7 @@
     <div class="sb-head">
       <a class="sb-brand" id="sb-brand" href="#" onclick="return false">
         <span class="sb-logo" id="sb-logo"></span>
-        <span class="sb-name">ARE</span>
+        <span class="sb-name">0xDR0ID</span>
       </a>
     </div>
     <nav class="sb-nav" id="sb-nav"></nav>
@@ -910,7 +910,7 @@
       <button class="tb-trig" id="sb-trig" title="Toggle sidebar"><span class="ic" id="ic-trig"></span></button>
       <span class="grow"></span>
       <span class="tb-conn" id="st-conn" title="connection"><span class="ic" id="ic-conn"></span></span>
-      <span class="tb-ver" id="tb-ver">Version · ARE-60</span>
+      <span class="tb-ver" id="tb-ver">Version · 0xDR0ID-61</span>
       <button class="tb-ic" id="btn-theme" title="Theme"><span class="ic" id="ic-theme"></span></button>
       <button class="tb-ic" id="btn-reset" title="Reset"><span class="ic" id="ic-reset"></span></button>
       <span class="tb-account" id="tb-account" title="Operator"><span class="nu-av sm">OP</span></span>
@@ -935,7 +935,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="ARE-60";
+var AFV_BUILD="0xDR0ID-61";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -1416,7 +1416,7 @@ function optDesc(o){ return o.dk?t(o.dk):(o.desc||""); }
 var ws=null;
 
 /* ---------- static icons ---------- */
-document.getElementById("sb-logo").innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="16" fill="var(--primary)"/><text x="32" y="32" text-anchor="middle" dominant-baseline="central" font-family="Geist,system-ui,-apple-system,sans-serif" font-size="36" font-weight="800" fill="var(--primary-fg)">A</text></svg>';
+document.getElementById("sb-logo").innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="16" fill="var(--primary)"/><text x="32" y="32" text-anchor="middle" dominant-baseline="central" font-family="Geist,system-ui,-apple-system,sans-serif" font-size="26" font-weight="800" letter-spacing="-1" fill="var(--primary-fg)">0x</text></svg>';
 (function(){ var set=function(id,name){ var e=document.getElementById(id); if(e) e.innerHTML=svg(name); };
   set("ic-reset","refresh"); set("ic-trig","panel"); set("ic-more","ellipsis");
 })();
@@ -1484,7 +1484,7 @@ function renderNav(){
 function setPage(id){
   S.page=id; try{ localStorage.setItem("afv-page",id); }catch(e){}
   document.getElementById("app").dataset.page=id;
-  try{ document.title=navTitle(id)+" · ARE"; }catch(e){}
+  try{ document.title=navTitle(id)+" · 0xDR0ID"; }catch(e){}
   renderNav(); renderAll();
 }
 /* sidebar collapse + topbar trigger */
@@ -1498,7 +1498,7 @@ document.getElementById("sb-trig").addEventListener("click",toggleSidebar);
 /* coerce a stored/unknown page (e.g. a removed one like "brains") to a valid nav id */
 (function(){ var ok=false; for(var i=0;i<NAV.length;i++) for(var j=0;j<NAV[i].items.length;j++) if(NAV[i].items[j].id===S.page) ok=true; if(!ok){ S.page="dashboard"; try{ localStorage.setItem("afv-page","dashboard"); }catch(e){} } })();
 document.getElementById("app").dataset.page=S.page;
-try{ document.title=navTitle(S.page)+" · ARE"; }catch(e){}
+try{ document.title=navTitle(S.page)+" · 0xDR0ID"; }catch(e){}
 renderNav();
 renderLlmLimit();
 applyLangStatic();
@@ -3883,7 +3883,7 @@ function renderSettings(){
     el("div",{class:"u-card-h"},setCardT("history",t("set.about"))),
     el("div",{class:"u-card-c",style:"display:flex;flex-direction:column;gap:8px"},
       el("div",{class:"u-row",style:"justify-content:space-between"},el("span",{class:"u-card-d",text:t("set.build")}),el("b",{class:"u-mono",style:"font-size:13px",text:AFV_BUILD})),
-      el("div",{class:"u-row",style:"justify-content:space-between"},el("span",{class:"u-card-d",text:"ARE · agent-fleet-viewer"}),el("b",{class:"u-mono",style:"font-size:13px",text:"vanilla · 0 deps"})))));
+      el("div",{class:"u-row",style:"justify-content:space-between"},el("span",{class:"u-card-d",text:"0xDR0ID · agent-fleet-viewer"}),el("b",{class:"u-mono",style:"font-size:13px",text:"vanilla · 0 deps"})))));
   root.appendChild(grid);
 }
 
