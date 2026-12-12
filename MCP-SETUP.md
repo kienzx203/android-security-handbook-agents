@@ -65,6 +65,8 @@ Cần `apktool`, `aapt2`, `apksigner`, `adb` trên PATH:
 
 Config đã trỏ: `node  C:\Users\<you>\mcp-servers\apk-studio-mcp\index.js`.
 
+> `apksigner`/`aapt2`/`adb` lấy từ Android Studio SDK → **[ANDROID-SETUP.md](./ANDROID-SETUP.md)**.
+
 ## 4. `android` — điều khiển thiết bị (adb UI)
 
 ```powershell
@@ -73,6 +75,8 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 adb devices                   # bật USB debugging trên máy/emulator, chấp nhận prompt
 ```
 `uvx` (Bước 0) tự kéo `android-pilot`. Config: `uvx android-pilot`.
+
+> 📱 Chưa có `adb`/máy ảo? Cài Android Studio + SDK + AVD đầy đủ: **[ANDROID-SETUP.md](./ANDROID-SETUP.md)**.
 
 ## 5. `ghidra` — native `.so` decompiler
 

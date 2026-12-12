@@ -127,6 +127,6 @@ rm -rf ~/.claude/skills/ash-* ~/.claude/agents/ash-*-expert.md
 ```
 
 ## 5. Tài liệu
-[MCP-SETUP.md](./MCP-SETUP.md) (cài nền 6 MCP server) · [ROUTING.md](./ROUTING.md) (định tuyến 81 chương) · [README_AI.md](./README_AI.md) (bootstrap AI) · [agent-fleet-viewer/README.md](./agent-fleet-viewer/README.md) (app) · [RESOURCES.md](./RESOURCES.md) · [ATTRIBUTION.md](./ATTRIBUTION.md)
+[MCP-SETUP.md](./MCP-SETUP.md) (cài nền 6 MCP server) · [ANDROID-SETUP.md](./ANDROID-SETUP.md) (Android Studio + adb + máy ảo) · [ROUTING.md](./ROUTING.md) (định tuyến 81 chương) · [README_AI.md](./README_AI.md) (bootstrap AI) · [agent-fleet-viewer/README.md](./agent-fleet-viewer/README.md) (app) · [RESOURCES.md](./RESOURCES.md) · [ATTRIBUTION.md](./ATTRIBUTION.md)
 
 > ℹ️ `data/` trong app là **local, gitignore** (LLM key/profile, library, `mcp-config.json`, `mobsf.json`, workspaces) — không lên git.
