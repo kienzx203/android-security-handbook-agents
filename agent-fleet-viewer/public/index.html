@@ -892,7 +892,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-31";
+var AFV_BUILD="artex-32";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -1450,6 +1450,8 @@ document.getElementById("sb-trig").addEventListener("click",toggleSidebar);
 (function(){ var sel=document.getElementById("sb-lang"); if(sel){ sel.value=LANG; sel.addEventListener("change",function(){ setLang(sel.value); }); } })();
 
 /* init shell */
+/* coerce a stored/unknown page (e.g. a removed one like "brains") to a valid nav id */
+(function(){ var ok=false; for(var i=0;i<NAV.length;i++) for(var j=0;j<NAV[i].items.length;j++) if(NAV[i].items[j].id===S.page) ok=true; if(!ok){ S.page="dashboard"; try{ localStorage.setItem("afv-page","dashboard"); }catch(e){} } })();
 document.getElementById("app").dataset.page=S.page;
 try{ document.title=navTitle(S.page)+" · K1nzr3c0n"; }catch(e){}
 renderNav();
