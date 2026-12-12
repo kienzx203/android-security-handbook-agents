@@ -91,7 +91,7 @@
   .sb-brand:hover{background:var(--elev);}
   .sb-logo{width:30px;height:30px;flex:none;display:grid;place-items:center;}
   .sb-logo svg{width:30px;height:30px;}
-  .sb-name{font-weight:600;font-size:16px;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sb-name{font-weight:600;font-size:14px;letter-spacing:-0.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .sb-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 8px;}
   .sb-group{height:30px;display:flex;align-items:center;font-size:12px;letter-spacing:0;color:var(--faint);font-weight:500;margin:10px 2px 2px;padding:0 8px;white-space:nowrap;}
   .sb-group:first-child{margin-top:2px;}
@@ -490,9 +490,6 @@
   .set-grid .u-card{margin:0;display:flex;flex-direction:column;}
   .set-grid .u-card>.u-card-c{flex:1;display:flex;flex-direction:column;gap:12px;}
   .u-card-t .u-tile-ic{display:inline-grid;vertical-align:-2px;margin-right:7px;color:var(--muted);} .u-card-t .u-tile-ic svg{width:15px;height:15px;}
-  .set-ref{font-size:10.5px;font-weight:500;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:3px 10px 3px 8px;display:inline-flex;align-items:center;gap:6px;margin-top:2px;}
-  .set-ref::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--warn);flex:none;}
-  .set-inert{opacity:.55;pointer-events:none;}
   .sk-pane{overflow-y:auto;padding:20px 24px;min-width:0;}
   .sk-ov .sk-ov-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,180px));gap:12px;}
   @media(max-width:720px){ .sk-ov .sk-ov-metrics{grid-template-columns:repeat(2,minmax(0,180px));} }
@@ -899,7 +896,7 @@
     <div class="sb-head">
       <a class="sb-brand" id="sb-brand" href="#" onclick="return false">
         <span class="sb-logo" id="sb-logo"></span>
-        <span class="sb-name">K1nzr3c0n</span>
+        <span class="sb-name">ARE Android Reversing</span>
       </a>
     </div>
     <nav class="sb-nav" id="sb-nav"></nav>
@@ -945,7 +942,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-57";
+var AFV_BUILD="artex-58";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -1097,7 +1094,6 @@ Object.assign(I18N.en,{
   "fp.sub":"Confirmed findings across all tasks.","fp.empty":"No findings yet. Run a task to collect findings.","fp.task":"Task",
   "set.root":"Projects root","set.root.sub":"Folder scanned for projects.","set.appearance":"Appearance","set.theme":"Theme","set.language":"Language",
   "set.about":"About","set.build":"Build","set.save":"Save","set.engine":"Claude executable","set.sub":"Appearance and application preferences.",
-  "set.ref":"Reference only — needs the ARTEX pentest backend","set.ops":"Pentest operations (ARTEX reference)",
   "dlg.cancel":"Cancel","dlg.confirm":"Confirm",
   "proj.trash.title":"Move “{0}” to trash?","proj.trash.body":"The project folder is moved to .afv-trash and removed from the list. You can undo this right away.","proj.trash.ok":"Move to trash",
   "proj.trashed":"“{0}” moved to trash","proj.undo":"Undo","proj.restored":"“{0}” restored","proj.created":"Project “{0}” created",
@@ -1181,7 +1177,6 @@ Object.assign(I18N.vi,{
   "fp.sub":"Các lỗ hổng đã xác nhận qua mọi nhiệm vụ.","fp.empty":"Chưa có lỗ hổng. Chạy một nhiệm vụ để thu thập.","fp.task":"Nhiệm vụ",
   "set.root":"Thư mục gốc dự án","set.root.sub":"Thư mục được quét để tìm dự án.","set.appearance":"Giao diện","set.theme":"Chủ đề","set.language":"Ngôn ngữ",
   "set.about":"Giới thiệu","set.build":"Phiên bản","set.save":"Lưu","set.engine":"Claude executable","set.sub":"Giao diện và tùy chọn ứng dụng.",
-  "set.ref":"Chỉ tham khảo — cần backend pentest của ARTEX","set.ops":"Pentest operations (tham khảo ARTEX)",
   "dlg.cancel":"Hủy","dlg.confirm":"Xác nhận",
   "proj.trash.title":"Chuyển “{0}” vào thùng rác?","proj.trash.body":"Thư mục dự án sẽ được chuyển vào .afv-trash và ẩn khỏi danh sách. Bạn có thể hoàn tác ngay.","proj.trash.ok":"Chuyển vào thùng rác",
   "proj.trashed":"Đã chuyển “{0}” vào thùng rác","proj.undo":"Hoàn tác","proj.restored":"Đã khôi phục “{0}”","proj.created":"Đã tạo dự án “{0}”",
@@ -1498,7 +1493,7 @@ function renderNav(){
 function setPage(id){
   S.page=id; try{ localStorage.setItem("afv-page",id); }catch(e){}
   document.getElementById("app").dataset.page=id;
-  try{ document.title=navTitle(id)+" · K1nzr3c0n"; }catch(e){}
+  try{ document.title=navTitle(id)+" · ARE Android Reversing"; }catch(e){}
   renderNav(); renderAll();
 }
 /* sidebar collapse + topbar trigger */
@@ -1514,7 +1509,7 @@ document.getElementById("sb-trig").addEventListener("click",toggleSidebar);
 /* coerce a stored/unknown page (e.g. a removed one like "brains") to a valid nav id */
 (function(){ var ok=false; for(var i=0;i<NAV.length;i++) for(var j=0;j<NAV[i].items.length;j++) if(NAV[i].items[j].id===S.page) ok=true; if(!ok){ S.page="dashboard"; try{ localStorage.setItem("afv-page","dashboard"); }catch(e){} } })();
 document.getElementById("app").dataset.page=S.page;
-try{ document.title=navTitle(S.page)+" · K1nzr3c0n"; }catch(e){}
+try{ document.title=navTitle(S.page)+" · ARE Android Reversing"; }catch(e){}
 renderNav();
 renderLlmLimit();
 applyLangStatic();
@@ -2216,7 +2211,6 @@ function renderMHeader(p,ms,g){
   ctl.appendChild(el("button",{class:"u-ic",title:t("tl.back"),onclick:function(){ S.taskView="list"; renderMission(); }},icon("arrowleft")));
   ctl.appendChild(el("span",{class:"m-ti",title:ms.name||ms.task||p.name,text:mTaskTitle(ms,p)}));
   ctl.appendChild(el("code",{class:"m-id",text:p.name}));
-  ctl.appendChild(projectPicker());
   if(ms.plannerModel) ctl.appendChild(el("span",{class:"u-badge out tiny",style:"flex:none",text:ms.plannerModel}));
   ctl.appendChild(el("span",{class:"grow"}));
   ctl.appendChild(engineBadge(st));
@@ -3885,18 +3879,6 @@ function renderTool(){
 }
 
 function setCardT(iconName,title){ return el("div",{class:"u-card-t"},el("span",{class:"u-tile-ic"},icon(iconName)),el("span",{text:title})); }
-/* ARTEX pentest-ops card (reference shell — no backend here) */
-function setRefCard(iconName,title,desc,controls){
-  return el("div",{class:"u-card"},
-    el("div",{class:"u-card-h"},setCardT(iconName,title),el("div",{class:"u-card-d",text:desc})),
-    el("div",{class:"u-card-c",style:"display:flex;flex-direction:column;gap:12px"},
-      el("div",{class:"set-inert"},controls),
-      el("span",{class:"set-ref",text:t("set.ref")})));
-}
-function setToggle(label,on){ return el("label",{class:"u-row",style:"gap:9px;align-items:center"},el("input",{type:"checkbox",disabled:"1",checked:on?"1":undefined}),el("span",{class:"u-label",text:label})); }
-function setInput(label,ph){ return el("div",{class:"u-field"},el("div",{class:"u-label",text:label}),el("input",{class:"u-in",disabled:"1",placeholder:ph||""})); }
-function setNum(label,ph){ return el("div",{class:"u-field"},el("div",{class:"u-label",text:label}),el("input",{class:"u-in u-mono",type:"number",disabled:"1",placeholder:ph||"",style:"width:120px"})); }
-function setSel(label,opts){ var s=el("select",{class:"u-sel",disabled:"1"}); opts.forEach(function(o){ var op=el("option"); op.textContent=o; s.appendChild(op); }); return el("div",{class:"u-field"},el("div",{class:"u-label",text:label}),s); }
 function renderSettings(){
   var root=document.getElementById("settings"); if(!root) return; clr(root); root.className="u-page";
   root.appendChild(el("div",{class:"u-head"},el("div",{},el("div",{class:"u-h1"},t("nav.settings")),el("div",{class:"u-sub",text:t("set.sub")}))));
@@ -3915,11 +3897,7 @@ function renderSettings(){
     el("div",{class:"u-card-h"},setCardT("history",t("set.about"))),
     el("div",{class:"u-card-c",style:"display:flex;flex-direction:column;gap:8px"},
       el("div",{class:"u-row",style:"justify-content:space-between"},el("span",{class:"u-card-d",text:t("set.build")}),el("b",{class:"u-mono",style:"font-size:13px",text:AFV_BUILD})),
-      el("div",{class:"u-row",style:"justify-content:space-between"},el("span",{class:"u-card-d",text:"K1nzr3c0n · agent-fleet-viewer"}),el("b",{class:"u-mono",style:"font-size:13px",text:"vanilla · 0 deps"})))));
-  /* ARTEX pentest-ops reference shells — only the cards the user keeps */
-  grid.appendChild(setRefCard("search","Web search","Enable web_search for agents and pick a search backend.",el("div",{class:"u-row",style:"flex-direction:column;gap:9px;align-items:stretch"},setToggle("Web search enabled",false),setSel("Backend",["ddgs (DuckDuckGo)","brave-free","tavily","deepseek"]))));
-  grid.appendChild(setRefCard("wrench","Python interpreter","Path to the Python interpreter used by script tools.",el("div",{class:"u-row",style:"flex-direction:column;gap:9px;align-items:stretch"},setInput("Interpreter path","/usr/bin/python3"),el("div",{class:"u-row",style:"gap:8px"},el("button",{class:"u-btn out sm",disabled:"1"},"Detect"),el("button",{class:"u-btn sm",disabled:"1"},t("set.save"))))));
-  grid.appendChild(setRefCard("cpu","Worker pool size","How many worker agents run concurrently per mission.",setNum("Workers","3")));
+      el("div",{class:"u-row",style:"justify-content:space-between"},el("span",{class:"u-card-d",text:"ARE Android Reversing · agent-fleet-viewer"}),el("b",{class:"u-mono",style:"font-size:13px",text:"vanilla · 0 deps"})))));
   root.appendChild(grid);
 }
 
