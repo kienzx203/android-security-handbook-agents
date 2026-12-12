@@ -81,6 +81,7 @@ export function saveOverride(key, patch) {
   if (patch.description != null) cur.description = String(patch.description);
   if (patch.agents != null) cur.agents = Array.isArray(patch.agents) ? patch.agents.map(String) : [];
   if (patch.enabled != null) cur.enabled = !!patch.enabled;
+  if (patch.schema != null && typeof patch.schema === "object") cur.schema = patch.schema;
   o[key] = cur;
   writeJson(OVR_FILE, o);
   return { ok: true };

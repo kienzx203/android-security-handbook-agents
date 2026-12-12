@@ -56,8 +56,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // graph / task loop), which this app does not have — these are shown in the Tool page as
 // the ARTEX catalog; the Claude built-ins above are the ones actually executable here.
 function loadArtexTools() {
-  try { const a = JSON.parse(fs.readFileSync(path.join(__dirname, "artex-tools.json"), "utf8")); return Array.isArray(a) ? a : []; }
-  catch { return []; }
+  let tools = [], schemas = {};
+  try { const a = JSON.parse(fs.readFileSync(path.join(__dirname, "artex-tools.json"), "utf8")); if (Array.isArray(a)) tools = a; } catch {}
+  try { const s = JSON.parse(fs.readFileSync(path.join(__dirname, "artex-tool-schemas.json"), "utf8")); if (s && typeof s === "object") schemas = s; } catch {}
+  return tools.map((t) => ({ ...t, schema: (t.schema && typeof t.schema === "object") ? t.schema : (schemas[t.key] || { type: "object", properties: {} }) }));
 }
 const ARTEX_TOOLS = loadArtexTools();
 
@@ -66,12 +68,12 @@ customtools.setSystemKeys(SYSTEM_KEYS);
 
 export function catalog() {
   const ovr = customtools.overrides();
-  const sysDef = SYSTEM.map((t) => ({ key: t.key, desc: t.desc, agents: [], deferred: false, origin: "builtin" }))
-    .concat(ARTEX_TOOLS.map((t) => ({ key: t.key, desc: t.description || "", agents: Array.isArray(t.agents) ? t.agents : [], deferred: !!t.deferred, origin: "artex" })));
+  const sysDef = SYSTEM.map((t) => ({ key: t.key, desc: t.desc, agents: [], deferred: false, origin: "builtin", schema: { type: "object", properties: {} } }))
+    .concat(ARTEX_TOOLS.map((t) => ({ key: t.key, desc: t.description || "", agents: Array.isArray(t.agents) ? t.agents : [], deferred: !!t.deferred, origin: "artex", schema: t.schema || { type: "object", properties: {} } })));
   const system = sysDef.map((t) => {
     const o = ovr[t.key] || {};
     const desc = o.description != null ? o.description : t.desc;
-    return { key: t.key, system: true, kind: "system", origin: t.origin, desc, description: desc, agents: Array.isArray(o.agents) ? o.agents : t.agents, enabled: o.enabled !== false, deferred: t.deferred, calls: 0 };
+    return { key: t.key, system: true, kind: "system", origin: t.origin, desc, description: desc, schema: (o.schema && typeof o.schema === "object") ? o.schema : t.schema, agents: Array.isArray(o.agents) ? o.agents : t.agents, enabled: o.enabled !== false, deferred: t.deferred, calls: 0 };
   });
   const mcp = MCP.map((t) => ({ ...t, kind: "mcp", server: "mission", loggedAs: "mcp__mission__" + t.key }));
   const custom = customtools.list().map((t) => ({ ...t, system: false, desc: t.description, calls: 0 }));

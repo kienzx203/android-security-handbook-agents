@@ -1,0 +1,2006 @@
+{
+ "knowledge_lookup": {
+  "type": "object",
+  "properties": {
+   "source": {
+    "type": "string",
+    "description": "taxonomy to search: attack, wstg or cwe"
+   },
+   "query": {
+    "type": "string",
+    "description": "entry id (for example T1190, WSTG-ATHN-01, CWE-79) or keywords"
+   },
+   "limit": {
+    "type": "integer",
+    "description": "maximum matches, default 5, max 20"
+   }
+  },
+  "required": [
+   "source",
+   "query"
+  ]
+ },
+ "mark_endpoint_probe": {
+  "type": "object",
+  "properties": {
+   "asset_id": {
+    "type": "integer",
+    "description": "endpoint asset id (preferred). If omitted, url is used to resolve it."
+   },
+   "url": {
+    "type": "string",
+    "description": "endpoint URL (used for display, and to resolve asset_id when asset_id is omitted)"
+   },
+   "method": {
+    "type": "string",
+    "description": "HTTP method, e.g. GET/POST (optional; improves resolution and display)"
+   },
+   "param": {
+    "type": "string",
+    "description": "the parameter probed; '' or omitted means the whole endpoint"
+   },
+   "vulnclass": {
+    "type": "string",
+    "description": "vuln class probed, e.g. sqli, xss, idor, ssrf, access-control, auth, logic"
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "pending",
+     "tested_safe",
+     "vulnerable",
+     "na"
+    ],
+    "description": "tested_safe = probed, no issue; vulnerable = issue found (give finding_id); na = not applicable"
+   },
+   "finding_id": {
+    "type": "integer",
+    "description": "the finding id proving a 'vulnerable' result (optional)"
+   },
+   "traffic_snapshot_id": {
+    "type": "string",
+    "description": "a bound traffic snapshot id as evidence (optional)"
+   },
+   "note": {
+    "type": "string",
+    "description": "short note (optional)"
+   }
+  },
+  "required": [
+   "vulnclass"
+  ]
+ },
+ "list_credentials": {
+  "type": "object",
+  "properties": {}
+ },
+ "expand_digest": {
+  "type": "object",
+  "properties": {
+   "id": {
+    "type": "integer",
+    "description": "Digest node ID from overview cold_digests"
+   }
+  },
+  "required": [
+   "id"
+  ]
+ },
+ "graph_overview": {
+  "type": "object",
+  "properties": {}
+ },
+ "list_findings": {
+  "type": "object",
+  "properties": {}
+ },
+ "list_facts": {
+  "type": "object",
+  "properties": {
+   "limit": {
+    "type": "integer",
+    "description": "Result count, default 20, maximum 100"
+   },
+   "before": {
+    "type": "integer",
+    "description": "Pagination cursor: return facts with smaller IDs; omitted/0 means newest page"
+   },
+   "q": {
+    "type": "string",
+    "description": "Case-insensitive summary keyword filter; omitted means no filter"
+   }
+  }
+ },
+ "node_detail": {
+  "type": "object",
+  "properties": {
+   "id": {
+    "type": "integer",
+    "description": "Exploration node ID, not an asset ID"
+   }
+  },
+  "required": [
+   "id"
+  ]
+ },
+ "list_goals": {
+  "type": "object",
+  "properties": {}
+ },
+ "get_worker_output": {
+  "type": "object",
+  "properties": {
+   "intent_id": {
+    "type": "integer",
+    "description": "Intent ID (worker handle)"
+   }
+  },
+  "required": [
+   "intent_id"
+  ]
+ },
+ "get_worker_trace": {
+  "type": "object",
+  "properties": {
+   "intent_id": {
+    "type": "integer",
+    "description": "Intent ID (worker handle)"
+   },
+   "q": {
+    "type": "string",
+    "description": "Optional keyword matching summary/full output; mutually exclusive with step_ids"
+   },
+   "step_ids": {
+    "type": "array",
+    "items": {
+     "type": "integer"
+    },
+    "description": "step_ids from summary/search to retrieve in full, at most 5; extra IDs appear in omitted_step_ids"
+   },
+   "limit": {
+    "type": "integer",
+    "description": "Optional result limit for summary/search"
+   }
+  },
+  "required": [
+   "intent_id"
+  ]
+ },
+ "search_all_worker_traces": {
+  "type": "object",
+  "properties": {
+   "q": {
+    "type": "string",
+    "description": "Keyword searched in all workers' step summaries and full output"
+   },
+   "limit": {
+    "type": "integer",
+    "description": "Optional result limit, default 100"
+   }
+  },
+  "required": [
+   "q"
+  ]
+ },
+ "add_intent": {
+  "type": "object",
+  "properties": {
+   "intents": {
+    "type": "array",
+    "description": "Preferred: new directions processed in order. Each item uses summary/asset_ids/parent_ids/priority. Returned ids match input length/order.",
+    "items": {
+     "type": "object"
+    }
+   },
+   "summary": {
+    "type": "string",
+    "description": "Single item: one sentence describing what to do and why. A clear direction does not require an asset ID."
+   },
+   "asset_ids": {
+    "type": "array",
+    "items": {
+     "type": "integer"
+    },
+    "description": "Target asset IDs from list_assets, not exploration node IDs (zero/one/many). Include IDs whenever the direction targets concrete sites/endpoints/parameters/hosts: they identify targets, support coverage deduplication, and connect asset lineage. Leave empty only for global reconnaissance with no concrete asset."
+   },
+   "parent_ids": {
+    "type": "array",
+    "items": {
+     "type": "integer"
+    },
+    "description": "Optional upstream anchors (zero/one/many): existing confirmed fact/finding node IDs supporting this direction. Never use intent/goal/hint IDs. Include all combined facts. Leave empty for new top-level reconnaissance; it attaches automatically to the task's origin fact."
+   },
+   "priority": {
+    "type": "integer",
+    "description": "Priority 0-10, default 5"
+   },
+   "hypothesis_id": {
+    "type": "integer",
+    "description": "optional: the hypothesis node id this intent tests (from upsert_hypothesis / closed_hypotheses in graph_overview)"
+   },
+   "new_evidence": {
+    "type": "string",
+    "description": "required when re-dispatching an intent against a CLOSED hypothesis: the new evidence that justifies reopening it"
+   },
+   "reopen_reason": {
+    "type": "string",
+    "description": "required when re-dispatching an intent against a CLOSED hypothesis: why the earlier ruling no longer holds"
+   }
+  }
+ },
+ "prove_goal": {
+  "type": "object",
+  "properties": {
+   "goal_id": {
+    "type": "integer",
+    "description": "Goal node ID"
+   },
+   "evidence_id": {
+    "type": "integer",
+    "description": "Finding/fact node ID proving the goal"
+   },
+   "reason": {
+    "type": "string",
+    "description": "Why this evidence satisfies the objective"
+   }
+  },
+  "required": [
+   "goal_id",
+   "evidence_id"
+  ]
+ },
+ "record_fact": {
+  "type": "object",
+  "properties": {
+   "facts": {
+    "type": "array",
+    "description": "Use for multiple distinct conclusions. Each fact has summary/detail/evidence/confidence/intent_id/asset_ids; omitted intent_id uses the top-level value. Returned ids match input length/order.",
+    "items": {
+     "type": "object"
+    }
+   },
+   "summary": {
+    "type": "string",
+    "description": "One-sentence conclusion summarizing detail"
+   },
+   "intent_id": {
+    "type": "integer",
+    "description": "Producing intent ID: your assigned intent, used as the default for batch items"
+   },
+   "detail": {
+    "type": "string",
+    "description": "Related details: consolidate this exploration's observations here"
+   },
+   "evidence": {
+    "type": "string",
+    "description": "ONE concise evidence line: command plus the one or two strongest output lines. Put large output/details in detail."
+   },
+   "confidence": {
+    "type": "string",
+    "description": "observed means directly seen in output; inferred means deduced. Label negative conclusions honestly."
+   },
+   "asset_ids": {
+    "type": "array",
+    "items": {
+     "type": "integer"
+    },
+    "description": "Optional related asset IDs (zero/one/many)"
+   }
+  }
+ },
+ "record_capability": {
+  "type": "object",
+  "properties": {
+   "name": {
+    "type": "string",
+    "description": "short stable capability label, e.g. 'admin session' or 'RCE on web-01'"
+   },
+   "status": {
+    "type": "string",
+    "description": "held (established+verified) or closed (ruled out, do not re-attempt)"
+   },
+   "detail": {
+    "type": "string",
+    "description": "how it was obtained, or why it is closed"
+   },
+   "evidence_ref": {
+    "type": "string",
+    "description": "optional: proving finding/fact id or traffic ref"
+   }
+  },
+  "required": [
+   "name",
+   "status"
+  ]
+ },
+ "add_hint": {
+  "type": "object",
+  "properties": {
+   "hints": {
+    "type": "array",
+    "description": "[Prefer this] Array of hints to add, processed in order. Each element's fields match the top-level fields below (text/asset_ids/traffic_refs). Returned ids match this array's length and order.",
+    "items": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string",
+       "description": "Hint text"
+      },
+      "asset_ids": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "traffic_refs": {
+       "type": "array",
+       "description": "Optional: traffic references that have been verified and correspond to the specific vulnerability in this prompt, in order; after handoff, report_finding can pass evidence_hint_id to carry these references.",
+       "items": {
+        "type": "object",
+        "properties": {
+         "traffic_id": {
+          "type": "string",
+          "description": "Real traffic ID"
+         },
+         "role": {
+          "type": "string",
+          "description": "baseline / proof / verification / supporting"
+         },
+         "note": {
+          "type": "string",
+          "description": "What conclusion this traffic supports"
+         }
+        },
+        "required": [
+         "traffic_id"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "text": {
+    "type": "string",
+    "description": "Single hint, for example focus on authenticated interfaces"
+   },
+   "traffic_refs": {
+    "type": "array",
+    "description": "Optional: traffic references that have been verified and correspond to the specific vulnerability in this prompt, in order; after handoff, report_finding can pass evidence_hint_id to carry these references.",
+    "items": {
+     "type": "object",
+     "properties": {
+      "traffic_id": {
+       "type": "string",
+       "description": "Real traffic ID"
+      },
+      "role": {
+       "type": "string",
+       "description": "baseline / proof / verification / supporting"
+      },
+      "note": {
+       "type": "string",
+       "description": "What conclusion this traffic supports"
+      }
+     },
+     "required": [
+      "traffic_id"
+     ]
+    }
+   },
+   "asset_ids": {
+    "type": "array",
+    "items": {
+     "type": "integer"
+    },
+    "description": "Optional anchored asset IDs (zero/one/many)"
+   }
+  }
+ },
+ "kill_work": {
+  "type": "object",
+  "properties": {
+   "intent_id": {
+    "type": "integer",
+    "description": "Intent ID to terminate (worker handle)"
+   }
+  },
+  "required": [
+   "intent_id"
+  ]
+ },
+ "steer_work": {
+  "type": "object",
+  "properties": {
+   "intent_id": {
+    "type": "integer",
+    "description": "Intent ID to steer (worker handle)"
+   },
+   "message": {
+    "type": "string",
+    "description": "Clear correction specifying what the worker should stop and focus on instead"
+   }
+  },
+  "required": [
+   "intent_id",
+   "message"
+  ]
+ },
+ "goal_met": {
+  "type": "object",
+  "properties": {
+   "reason": {
+    "type": "string",
+    "description": "Evidence that the objective was genuinely achieved, not a reason to end this round such as no new directions"
+   }
+  },
+  "required": [
+   "reason"
+  ]
+ },
+ "report_finding": {
+  "type": "object",
+  "properties": {
+   "vulnclass": {
+    "type": "string",
+    "description": "Vulnerability category — the standard class name (e.g. SQL Injection, IDOR, SSRF, Insecure Deserialization, Stored XSS)."
+   },
+   "name": {
+    "type": "string",
+    "description": "A precise, PROFESSIONAL finding TITLE in the standard form '<Vulnerability> in <component/endpoint> via <parameter/vector>' — e.g. 'SQL Injection in DossierController.search() via the `keyword` parameter', 'IDOR on GET /api/v2/dossier/{id} exposes other users' records'. Specific and self-explanatory; NEVER generic ('SQLi found', 'vuln'). This becomes the title in the report, the findings list and the push notification, so make it clean and standardized."
+   },
+   "severity": {
+    "type": "string",
+    "description": "critical|high|medium|low — judged by real impact + exploitability, aligned with the CVSS score."
+   },
+   "summary": {
+    "type": "string",
+    "description": "A COMPLETE 2–3 sentence summary: WHAT the vulnerability is, exactly WHERE (file:function or the endpoint), the untrusted INPUT it abuses, and the concrete ATTACKER IMPACT. Specific and standalone (it is shown in the report and the notification) — no vague phrasing."
+   },
+   "intent_id": {
+    "type": "integer",
+    "description": "intent id of the current task"
+   },
+   "asset_ids": {
+    "type": "array",
+    "items": {
+     "type": "integer"
+    },
+    "description": "affected asset ids"
+   },
+   "evidence": {
+    "type": "string",
+    "description": "The FULL, self-contained, verifiable evidence — keep it polished and well-structured so the report and notification read professionally. Include, in order: IMPACT (what the attacker achieves); a reproducible PoC (for web/API a Burp-Suite-style RAW HTTP request in a ``` code block — exact METHOD, the FULL real endpoint, required headers Host/Content-Type/Authorization/Cookie/CSRF, and the EXACT parameter carrying a working payload; otherwise the exact command + key output, or the vulnerable code snippet); CWE id; CVSS v3.1 vector string + score; and concrete REMEDIATION with a fixed-code snippet. Use the real reconstructed request — never invent an endpoint/param."
+   },
+   "source": {
+    "type": "string",
+    "description": "STANDARD source→sink (for a source-review finding): the untrusted SOURCE — 'file:line — what enters' (e.g. 'app/ctrl.php:42 — $_GET[\"id\"] HTTP param')."
+   },
+   "sink": {
+    "type": "string",
+    "description": "STANDARD source→sink (for a source-review finding): the dangerous SINK the tainted value reaches — 'file:line — the operation' (e.g. 'app/db.php:88 — mysqli_query() SQL concat')."
+   },
+   "flow": {
+    "type": "string",
+    "description": "Optional ordered data-flow 'file:line → file:line → …' when it crosses functions/files; include the sanitizer that was absent/bypassed."
+   },
+   "poe_level": {
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 4,
+    "description": "Proof-of-evidence STRENGTH (optional, 0..4): 0 none, 1 error/timing side-channel, 2 structural/observable difference, 3 DATA actually extracted / action performed, 4 critical impact demonstrated. Grade honestly by what you actually proved, not by theoretical impact."
+   },
+   "verification_status": {
+    "type": "string",
+    "enum": [
+     "not_assessed",
+     "unverified",
+     "verified",
+     "blocked"
+    ],
+    "description": "Whether the vuln is PROVEN (optional). 'verified' is only kept when you attach a bound traffic proof (traffic_refs with role=proof); otherwise it is auto-downgraded to 'unverified'. Use 'blocked' when it cannot be proven here (non-HTTP / no capture) and you supply other evidence."
+   },
+   "evidence_hint_id": {
+    "type": "integer",
+    "description": "Optional hint node ID in this task for this finding; includes its structured traffic_refs. Do not reference inherited hints or another finding's hint."
+   },
+   "traffic_refs": {
+    "type": "array",
+    "description": "Optional: for HTTP/HTTPS, search and verify each request/response supports the finding before supplying actual IDs in reproduction order. For TCP/non-HTTP, absent capture, or no exact match, omit or pass []; reporting remains allowed. Explain the absence and supply other verifiable evidence. Never guess IDs, infer association from domain/time alone, or repeat probes merely for capture. Roles: baseline normal control, proof vulnerability evidence, verification additional validation, supporting supplementary evidence.",
+    "items": {
+     "type": "object",
+     "properties": {
+      "traffic_id": {
+       "type": "string",
+       "description": "Real traffic ID returned by traffic_search"
+      },
+      "role": {
+       "type": "string",
+       "enum": [
+        "baseline",
+        "proof",
+        "verification",
+        "supporting"
+       ]
+      },
+      "note": {
+       "type": "string",
+       "description": "how this traffic supports the vulnerability conclusion"
+      }
+     },
+     "required": [
+      "traffic_id"
+     ]
+    }
+   }
+  },
+  "required": [
+   "vulnclass",
+   "severity",
+   "summary"
+  ]
+ },
+ "set_goals": {
+  "type": "object",
+  "properties": {
+   "goals": {
+    "type": "array",
+    "description": "Preferred: ordered goals array. Each item has required text (one independent verifiable final objective) and optional vulnclass. Returned ids match length/order.",
+    "items": {
+     "type": "object"
+    }
+   },
+   "text": {
+    "type": "string",
+    "description": "Single item: one independent verifiable final objective"
+   },
+   "vulnclass": {
+    "type": "string",
+    "description": "Single item: specific vulnerability class such as SQLi/IDOR; empty for business-logic goals"
+   }
+  }
+ },
+ "set_constraints": {
+  "type": "object",
+  "properties": {
+   "constraints": {
+    "type": "array",
+    "description": "Preferred: ordered constraints array. Each item has required text and type (allow or deny). Returned ids match length/order.",
+    "items": {
+     "type": "object"
+    }
+   },
+   "text": {
+    "type": "string",
+    "description": "Single item: the operating constraint text"
+   },
+   "type": {
+    "type": "string",
+    "description": "Single item: allow or deny; defaults to deny"
+   }
+  }
+ },
+ "record_lesson": {
+  "type": "object",
+  "properties": {
+   "title": {
+    "type": "string",
+    "description": "Short, specific lesson title (e.g. 'JWT alg=none accepted on /api/v2 auth')."
+   },
+   "body": {
+    "type": "string",
+    "description": "The lesson: what was observed, why it matters, and how to act on it next time."
+   },
+   "vulnclass": {
+    "type": "string",
+    "description": "Optional vuln class this lesson relates to (e.g. 'Auth Bypass')."
+   },
+   "confidence": {
+    "type": "string",
+    "description": "Optional: observed (seen directly) | inferred (deduced)."
+   },
+   "source_finding_id": {
+    "type": "integer",
+    "description": "Optional finding_id this lesson was distilled from."
+   }
+  },
+  "required": [
+   "title"
+  ]
+ },
+ "list_lessons": {
+  "type": "object",
+  "properties": {}
+ },
+ "sast_scan": {
+  "type": "object",
+  "properties": {
+   "path": {
+    "type": "string",
+    "description": "Path to the source-code DIRECTORY to scan (a folder, not a single file). Scan a subdirectory to narrow the result on a large codebase."
+   },
+   "lang": {
+    "type": "string",
+    "description": "Optional language hint (php/python/java/javascript/typescript/go/ruby/perl/csharp/cpp/objc/kotlin/swift/rust/vbnet/plsql/vb6/cobol); omit to auto-detect per file."
+   }
+  },
+  "required": [
+   "path"
+  ]
+ },
+ "sast_add_flow": {
+  "type": "object",
+  "properties": {
+   "root": {
+    "type": "string",
+    "description": "The source ROOT directory being reviewed (the SAME path you passed to sast_scan / review_seed). The finding is attached to this source's SAST graph."
+   },
+   "source": {
+    "type": "string",
+    "description": "The untrusted SOURCE as 'file:line — what enters' (e.g. 'app/ctrl.php:42 — $_GET[\"id\"]')."
+   },
+   "sink": {
+    "type": "string",
+    "description": "The dangerous SINK the tainted value reaches as 'file:line — the operation' (e.g. 'app/db.php:88 — mysqli_query() concat')."
+   },
+   "flow": {
+    "type": "string",
+    "description": "Optional ordered data-flow 'file:line → file:line → …' incl. the missing/bypassed sanitizer."
+   },
+   "vulnclass": {
+    "type": "string",
+    "description": "Vulnerability class (sqli/xss/cmdi/ssrf/path/lfi/xxe/ssti/deserialization/idor/…)."
+   },
+   "severity": {
+    "type": "string",
+    "description": "critical|high|medium|low."
+   },
+   "message": {
+    "type": "string",
+    "description": "One-line description of the confirmed finding."
+   }
+  },
+  "required": [
+   "root",
+   "sink",
+   "vulnclass"
+  ]
+ },
+ "code_refs": {
+  "type": "object",
+  "properties": {
+   "symbol": {
+    "type": "string",
+    "description": "Function / method / variable / route name to locate (whole-word match)."
+   },
+   "path": {
+    "type": "string",
+    "description": "Directory to search (the source root or a subdir)."
+   }
+  },
+  "required": [
+   "symbol",
+   "path"
+  ]
+ },
+ "list_code_units": {
+  "type": "object",
+  "properties": {
+   "path": {
+    "type": "string",
+    "description": "Source-code directory to inventory."
+   },
+   "lang": {
+    "type": "string",
+    "description": "Optional language hint; omit to auto-detect."
+   },
+   "file": {
+    "type": "string",
+    "description": "Optional: only list functions in files whose path contains this substring (narrow a large inventory)."
+   }
+  },
+  "required": [
+   "path"
+  ]
+ },
+ "list_endpoints": {
+  "type": "object",
+  "properties": {
+   "path": {
+    "type": "string",
+    "description": "Source-code directory to enumerate entry points in."
+   }
+  },
+  "required": [
+   "path"
+  ]
+ },
+ "sca_scan": {
+  "type": "object",
+  "properties": {
+   "path": {
+    "type": "string",
+    "description": "Source directory to audit dependencies in (must contain manifests/lockfiles)."
+   }
+  },
+  "required": [
+   "path"
+  ]
+ },
+ "review_report": {
+  "type": "object",
+  "properties": {}
+ },
+ "review_seed": {
+  "type": "object",
+  "properties": {
+   "path": {
+    "type": "string",
+    "description": "Source-code directory to inventory into the review ledger."
+   }
+  },
+  "required": [
+   "path"
+  ]
+ },
+ "review_mark": {
+  "type": "object",
+  "properties": {
+   "unit": {
+    "type": "string",
+    "description": "The function name or endpoint route (or its file:line) just reviewed, as shown by list_code_units / list_endpoints / review_coverage."
+   },
+   "classes": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    },
+    "description": "The vuln classes you actually checked on this unit (injection, access-control, idor, ssrf, deserialization, crypto, race, logic, …)."
+   },
+   "verdict": {
+    "type": "string",
+    "enum": [
+     "reviewed",
+     "vulnerable",
+     "na"
+    ],
+    "description": "reviewed = checked, nothing found; vulnerable = a finding was reported; na = not applicable (test/generated/not reachable)."
+   },
+   "note": {
+    "type": "string",
+    "description": "One-line reason/result (e.g. 'parameterized query, no concat' / 'reported SQLi'). Required for na."
+   }
+  },
+  "required": [
+   "unit",
+   "verdict"
+  ]
+ },
+ "review_coverage": {
+  "type": "object",
+  "properties": {}
+ },
+ "coverage_seed": {
+  "type": "object",
+  "properties": {
+   "units": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    },
+    "description": "The discovered surfaces to seed as coverage units — one per endpoint/host/service you MUST test (e.g. 'GET /api/users', 'POST /login', '10.0.0.5:445 SMB'). Use the full enumerated surface (JS + crawl + swagger/openapi/GraphQL + open ports)."
+   },
+   "kind": {
+    "type": "string",
+    "description": "Unit kind label (default 'endpoint'): endpoint | host | service | surface."
+   }
+  },
+  "required": [
+   "units"
+  ]
+ },
+ "list_untested_assets": {
+  "type": "object",
+  "properties": {
+   "type": {
+    "type": "string",
+    "description": "Optional asset type: root_domain/subdomain/service/app/endpoint/ip"
+   },
+   "page": {
+    "type": "integer",
+    "description": "Page number, starting at 1 (default 1)"
+   },
+   "page_size": {
+    "type": "integer",
+    "description": "Page size, default 10"
+   }
+  }
+ },
+ "list_assets": {
+  "type": "object",
+  "properties": {
+   "dsl": {
+    "type": "string",
+    "description": "DSL query expression (see the tool description for syntax/fields). Must be non-empty when id/ids are not provided."
+   },
+   "type": {
+    "type": "string",
+    "description": "Asset type filter: root_domain, ip, subdomain, app, service, endpoint. Combines with dsl; type alone is insufficient, dsl is still required."
+   },
+   "id": {
+    "type": "integer",
+    "description": "Optional single asset ID; mutually exclusive with dsl/type"
+   },
+   "ids": {
+    "type": "array",
+    "items": {
+     "type": "integer"
+    },
+    "description": "Optional multiple asset IDs; mutually exclusive with dsl/type"
+   },
+   "limit": {
+    "type": "integer",
+    "description": "Optional result limit, default 10"
+   },
+   "offset": {
+    "type": "integer",
+    "description": "Optional pagination offset, default 0"
+   }
+  }
+ },
+ "list_companies": {
+  "type": "object",
+  "properties": {
+   "search": {
+    "type": "string",
+    "description": "Optional case-insensitive company-name filter; empty returns all"
+   }
+  }
+ },
+ "insert_assets": {
+  "type": "object",
+  "properties": {
+   "assets": {
+    "type": "array",
+    "description": "Asset array, one record per element",
+    "items": {
+     "type": "object",
+     "properties": {
+      "type": {
+       "type": "string",
+       "enum": [
+        "root_domain",
+        "ip",
+        "subdomain",
+        "app",
+        "service",
+        "endpoint"
+       ],
+       "description": "Asset type"
+      },
+      "domain": {
+       "type": "string",
+       "description": "Root domain or subdomain; required for root_domain/subdomain"
+      },
+      "icp": {
+       "type": "string",
+       "description": "Optional ICP registration number"
+      },
+      "record_type": {
+       "type": "string",
+       "description": "Optional subdomain DNS record type: A/AAAA/CNAME/MX, etc."
+      },
+      "record_value": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "description": "Optional subdomain DNS values, for example [\"1.2.3.4\",\"2.3.4.5\"]"
+      },
+      "ip": {
+       "type": "string",
+       "description": "IPv4/IPv6 address, never a hostname. For hostnames use type=subdomain with domain. Required for ip assets; optional for service/endpoint IP association."
+      },
+      "bound_domains": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "description": "Optional domains bound to this IP"
+      },
+      "open_ports": {
+       "type": "array",
+       "description": "Optional open ports for an IP asset",
+       "items": {
+        "type": "object",
+        "properties": {
+         "port": {
+          "type": "integer",
+          "description": "Port number"
+         },
+         "service": {
+          "type": "string",
+          "description": "Optional service name, such as http/ssh/mysql"
+         }
+        },
+        "required": [
+         "port"
+        ]
+       }
+      },
+      "app_name": {
+       "type": "string",
+       "description": "Application name; required for app assets"
+      },
+      "bundle_id": {
+       "type": "string",
+       "description": "Optional application bundle ID"
+      },
+      "category": {
+       "type": "string",
+       "description": "Optional application category"
+      },
+      "description": {
+       "type": "string",
+       "description": "Optional application description"
+      },
+      "app_icp": {
+       "type": "string",
+       "description": "Optional application ICP registration"
+      },
+      "company_id": {
+       "type": "integer",
+       "description": "Optional owning company ID for apps. Apps cannot be attributed automatically from scope; explicitly supply an ID returned by add_company_scope."
+      },
+      "url": {
+       "type": "string",
+       "description": "Full URL with scheme and port; required for HTTP services (service_type becomes http)"
+      },
+      "status_code": {
+       "type": "integer",
+       "description": "Optional HTTP response status, such as 200/301/403/404"
+      },
+      "content_length": {
+       "type": "integer",
+       "description": "Optional HTTP response body length in bytes"
+      },
+      "page_title": {
+       "type": "string",
+       "description": "Optional page <title> content"
+      },
+      "favicon_mmh3": {
+       "type": "string",
+       "description": "Optional favicon MMH3 hash"
+      },
+      "technologies": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "description": "Optional fingerprint/technology list, such as [\"Nginx\",\"Vue\",\"Bootstrap\"]"
+      },
+      "auth": {
+       "type": "array",
+       "description": "Optional discovered authentication entries with type/username/password, etc.; appended without overwriting",
+       "items": {
+        "type": "object"
+       }
+      },
+      "service_name": {
+       "type": "string",
+       "description": "Service name such as ssh/mysql/redis; required for non-HTTP services"
+      },
+      "port": {
+       "type": "integer",
+       "description": "Port number; required for non-HTTP services"
+      },
+      "method": {
+       "type": "string",
+       "description": "HTTP method such as GET/POST/PUT/PATCH/DELETE; required for endpoints"
+      },
+      "params": {
+       "type": "array",
+       "description": "Optional request parameters with location(query/body/header/path)/name/value/type; appended without overwriting",
+       "items": {
+        "type": "object"
+       }
+      }
+     },
+     "required": [
+      "type"
+     ]
+    }
+   }
+  },
+  "required": [
+   "assets"
+  ]
+ },
+ "add_company_scope": {
+  "type": "object",
+  "properties": {
+   "company": {
+    "type": "string",
+    "description": "Unique company name: create if missing, reuse if present"
+   },
+   "scope": {
+    "type": "string",
+    "description": "One scope entry per line: domain/URL/IP/CIDR/ICP registration/company keyword"
+   },
+   "reason": {
+    "type": "string",
+    "description": "Required attribution reason with evidence/source"
+   },
+   "logo": {
+    "type": "string",
+    "description": "Optional company icon URL; applies only when creating a company"
+   }
+  },
+  "required": [
+   "company",
+   "scope"
+  ]
+ },
+ "add_task_scope": {
+  "type": "object",
+  "properties": {
+   "entries": {
+    "type": "array",
+    "description": "Batch [{kind,value}], with kind company/root_domain/subdomain/ip/cidr/icp/keyword",
+    "items": {
+     "type": "object"
+    }
+   },
+   "kind": {
+    "type": "string",
+    "description": "Single item: company/root_domain/subdomain/ip/cidr/icp/keyword"
+   },
+   "value": {
+    "type": "string",
+    "description": "Single item: company name/ID, domain, IP, CIDR, ICP, or keyword"
+   },
+   "reason": {
+    "type": "string",
+    "description": "Required auditable reason for adding scope"
+   }
+  }
+ },
+ "ingest_scan_output": {
+  "type": "object",
+  "properties": {
+   "format": {
+    "type": "string",
+    "enum": [
+     "nmap-xml",
+     "nuclei-jsonl",
+     "httpx-jsonl",
+     "ffuf-json"
+    ],
+    "description": "scanner output format"
+   },
+   "path": {
+    "type": "string",
+    "description": "path to the scanner output file (relative to the task working dir, or absolute inside it)"
+   }
+  },
+  "required": [
+   "format",
+   "path"
+  ]
+ },
+ "ingest_bbot": {
+  "type": "object",
+  "properties": {
+   "path": {
+    "type": "string",
+    "description": "path to the bbot -json output file (relative to the task working dir, or absolute inside it)"
+   }
+  },
+  "required": [
+   "path"
+  ]
+ },
+ "record_coverage": {
+  "type": "object",
+  "properties": {
+   "surface": {
+    "type": "string",
+    "description": "what was examined: a URL, endpoint, parameter, host or feature"
+   },
+   "risk_area": {
+    "type": "string",
+    "description": "risk class, e.g. sqli, xss, idor"
+   },
+   "outcome": {
+    "type": "string",
+    "enum": [
+     "reported",
+     "no_issue_found",
+     "ruled_out",
+     "not_applicable",
+     "needs_follow_up"
+    ],
+    "description": "result for this surface and risk class"
+   },
+   "evidence": {
+    "type": "string",
+    "description": "required for no_issue_found: a fact id, intent id or traffic id that shows the test"
+   },
+   "reason": {
+    "type": "string",
+    "description": "required for ruled_out and not_applicable: why"
+   },
+   "discovery_artifact": {
+    "type": "object",
+    "description": "required when declaring a route space exhausted: {wordlist_run:{wordlist,entries_tested,discovered}, nested_paths:[...], parameters_tested:[...], method_matrix:[...], static_docs_js_reviewed:[...]}"
+   }
+  },
+  "required": [
+   "surface",
+   "risk_area",
+   "outcome"
+  ]
+ },
+ "upsert_hypothesis": {
+  "type": "object",
+  "properties": {
+   "id": {
+    "type": "integer",
+    "description": "optional: existing hypothesis node ID to update/close/reopen"
+   },
+   "hypothesis": {
+    "type": "string",
+    "description": "concise statement of the hypothesis (required when creating)"
+   },
+   "direction": {
+    "type": "string",
+    "description": "optional: normalized attack direction/endpoint pattern used to match duplicate variants"
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "open",
+     "closed"
+    ],
+    "description": "hypothesis status (default open)"
+   },
+   "close_reason": {
+    "type": "string",
+    "description": "required when status=closed: why this hypothesis is closed (e.g. negative_sweep, 403_cloudflare, state_churned)"
+   },
+   "new_evidence": {
+    "type": "string",
+    "description": "required when reopening a closed hypothesis: new fact/finding summary"
+   },
+   "reopen_reason": {
+    "type": "string",
+    "description": "required when reopening a closed hypothesis: why the close_reason no longer holds"
+   }
+  }
+ },
+ "list_tasks": {
+  "type": "object",
+  "properties": {}
+ },
+ "list_llm_profiles": {
+  "type": "object",
+  "properties": {}
+ },
+ "get_task_graph": {
+  "type": "object",
+  "properties": {
+   "task_id": {
+    "type": "string",
+    "description": "task id"
+   }
+  },
+  "required": [
+   "task_id"
+  ]
+ },
+ "list_task_findings": {
+  "type": "object",
+  "properties": {
+   "task_id": {
+    "type": "string",
+    "description": "task id"
+   }
+  },
+  "required": [
+   "task_id"
+  ]
+ },
+ "get_task_worker_trace": {
+  "type": "object",
+  "properties": {
+   "task_id": {
+    "type": "string",
+    "description": "task id"
+   },
+   "intent_id": {
+    "type": "integer",
+    "description": "intent id (a work within this task)"
+   },
+   "step_ids": {
+    "type": "array",
+    "items": {
+     "type": "integer"
+    },
+    "description": "optional: step ids whose full content to fetch (at most 5 at a time; if more are passed, only the first 5 are returned and the rest are listed in omitted_step_ids)"
+   }
+  },
+  "required": [
+   "task_id",
+   "intent_id"
+  ]
+ },
+ "list_task_worker_traces": {
+  "type": "object",
+  "properties": {
+   "task_id": {
+    "type": "string",
+    "description": "task id"
+   }
+  },
+  "required": [
+   "task_id"
+  ]
+ },
+ "search_task_worker_traces": {
+  "type": "object",
+  "properties": {
+   "task_id": {
+    "type": "string",
+    "description": "task id"
+   },
+   "q": {
+    "type": "string",
+    "description": "search keyword"
+   }
+  },
+  "required": [
+   "task_id",
+   "q"
+  ]
+ },
+ "get_task_node_detail": {
+  "type": "object",
+  "properties": {
+   "task_id": {
+    "type": "string",
+    "description": "task id"
+   },
+   "id": {
+    "type": "integer",
+    "description": "exploration-graph node id (not an asset id)"
+   }
+  },
+  "required": [
+   "task_id",
+   "id"
+  ]
+ },
+ "spawn_task": {
+  "type": "object",
+  "properties": {
+   "description": {
+    "type": "string",
+    "description": "task description (short title)"
+   },
+   "goal": {
+    "type": "string",
+    "description": "task goal (what to achieve)"
+   },
+   "parent_ref": {
+    "type": "string",
+    "description": "optional: parent task id (for a parent-child link)"
+   },
+   "source_task_ids": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    },
+    "description": "optional: list of read-only inherited source task ids (at most 8). The subtask can read-only reference assets/conclusions already established by these tasks as a starting point; unlike parent_ref's pure parent-child pointer, this is content inheritance."
+   },
+   "llm_profile_id": {
+    "type": "integer",
+    "description": "optional: the LLM profile id this subtask's planner/worker should use (see list_llm_profiles); leave empty to inherit the parent task, then fall back to the global active profile"
+   },
+   "timeout_seconds": {
+    "type": "integer",
+    "description": "optional: task-level timeout (seconds). When it elapses, graceful settling is triggered and the task enters the timeout terminal state; empty or 0 = no limit"
+   },
+   "plan_heartbeat_seconds": {
+    "type": "integer",
+    "description": "optional: planner heartbeat trigger interval (seconds). When this long has passed since the last planning round ended / the task started with no trigger in between → trigger a planning round (deadlock backstop + wake to supervise in-flight workers). Empty or 0 = default 600 (10 min);"
+   },
+   "seed_first_intent": {
+    "type": "boolean",
+    "description": "optional: can be enabled for simple tasks; at creation, directly issue a seed intent (content = description + goal) so the worker starts testing immediately without waiting for the first planner round; default false (standard plan-first-then-execute)."
+   }
+  },
+  "required": [
+   "description",
+   "goal"
+  ]
+ },
+ "pause_task": {
+  "type": "object",
+  "properties": {
+   "task_id": {
+    "type": "string",
+    "description": "id of the task to pause"
+   }
+  },
+  "required": [
+   "task_id"
+  ]
+ },
+ "add_task_hint": {
+  "type": "object",
+  "properties": {
+   "task_id": {
+    "type": "string",
+    "description": "task id"
+   },
+   "hints": {
+    "type": "array",
+    "description": "[Prefer this] array of hints; each element has the same fields as the top level (text/asset_ids/traffic_refs).",
+    "items": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string",
+       "description": "hint content"
+      },
+      "asset_ids": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "traffic_refs": {
+       "type": "array",
+       "description": "Optional: traffic references that have been verified and correspond to the specific vulnerability in this prompt, in order; after handoff, report_finding can pass evidence_hint_id to carry these references.",
+       "items": {
+        "type": "object",
+        "properties": {
+         "traffic_id": {
+          "type": "string",
+          "description": "Real traffic ID"
+         },
+         "role": {
+          "type": "string",
+          "description": "baseline / proof / verification / supporting"
+         },
+         "note": {
+          "type": "string",
+          "description": "What conclusion this traffic supports"
+         }
+        },
+        "required": [
+         "traffic_id"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "text": {
+    "type": "string",
+    "description": "[single] hint content"
+   },
+   "traffic_refs": {
+    "type": "array",
+    "description": "Optional: traffic references that have been verified and correspond to the specific vulnerability in this prompt, in order; after handoff, report_finding can pass evidence_hint_id to carry these references.",
+    "items": {
+     "type": "object",
+     "properties": {
+      "traffic_id": {
+       "type": "string",
+       "description": "Real traffic ID"
+      },
+      "role": {
+       "type": "string",
+       "description": "baseline / proof / verification / supporting"
+      },
+      "note": {
+       "type": "string",
+       "description": "What conclusion this traffic supports"
+      }
+     },
+     "required": [
+      "traffic_id"
+     ]
+    }
+   },
+   "asset_ids": {
+    "type": "array",
+    "items": {
+     "type": "integer"
+    },
+    "description": "anchored asset ids (optional, 0/1/many; asset ids within this task)"
+   }
+  },
+  "required": [
+   "task_id"
+  ]
+ },
+ "update_finding_report": {
+  "type": "object",
+  "properties": {
+   "finding_id": {
+    "type": "integer",
+    "description": "target vulnerability id (the id returned by report_finding)"
+   },
+   "report": {
+    "type": "string",
+    "description": "full detailed report, in Markdown"
+   },
+   "evidence_version": {
+    "type": "integer",
+    "description": "the evidence version returned by get_finding_traffic; used to prevent the report from overwriting a newer evidence change"
+   }
+  },
+  "required": [
+   "finding_id",
+   "report"
+  ]
+ },
+ "delete_assets_by_host": {
+  "type": "object",
+  "properties": {
+   "host": {
+    "type": "string",
+    "description": "the host to delete: domain/subdomain/IP. Exact match, e.g. example.com or a.example.com or 1.2.3.4"
+   }
+  },
+  "required": [
+   "host"
+  ]
+ },
+ "create_skill": {
+  "type": "object",
+  "properties": {
+   "name": {
+    "type": "string",
+    "description": "skill name (starts with a lowercase letter; letters/digits/hyphens)"
+   },
+   "description": {
+    "type": "string",
+    "description": "skill description (required; explains what it does / when to use it)"
+   },
+   "instructions": {
+    "type": "string",
+    "description": "Markdown body text (optional)"
+   }
+  },
+  "required": [
+   "name",
+   "description"
+  ]
+ },
+ "update_skill_file": {
+  "type": "object",
+  "properties": {
+   "name": {
+    "type": "string",
+    "description": "skill name"
+   },
+   "file": {
+    "type": "string",
+    "description": "relative path (optional; default SKILL.md, e.g. scripts/run.py)"
+   },
+   "content": {
+    "type": "string",
+    "description": "full file content"
+   }
+  },
+  "required": [
+   "name",
+   "content"
+  ]
+ },
+ "create_custom_tool": {
+  "type": "object",
+  "properties": {
+   "key": {
+    "type": "string",
+    "description": "tool key (starts with a lowercase letter; letters/digits/underscores)"
+   },
+   "description": {
+    "type": "string",
+    "description": "description sent to the model"
+   },
+   "kind": {
+    "type": "string",
+    "description": "shell | command | script (Python only) | http. shell=bash environment declaration (only tells the model the tool can be called directly in bash; no exec/schema needed); the other three require exec"
+   },
+   "exec": {
+    "type": "object",
+    "description": "execution spec (not needed for shell): command→{command}; script→{code}; http→{method,url,headers,body,proxy,use_recording_proxy}"
+   },
+   "schema": {
+    "type": "object",
+    "description": "parameter JSON-Schema (may be empty for shell/command/script; required for http and must include properties)"
+   },
+   "agents": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    },
+    "description": "bound agent keys (optional)"
+   },
+   "deferred": {
+    "type": "boolean",
+    "description": "whether deferred (invalid for shell; enable only for infrequently used command/script/http tools)"
+   },
+   "enabled": {
+    "type": "boolean",
+    "description": "whether enabled (default true)"
+   }
+  },
+  "required": [
+   "key",
+   "kind"
+  ]
+ },
+ "update_custom_tool": {
+  "type": "object",
+  "properties": {
+   "key": {
+    "type": "string",
+    "description": "the custom tool key to update"
+   },
+   "description": {
+    "type": "string",
+    "description": "description sent to the model"
+   },
+   "kind": {
+    "type": "string",
+    "description": "shell | command | script (Python only) | http. shell=bash environment declaration (only tells the model the tool can be called directly in bash; no exec/schema needed); the other three require exec"
+   },
+   "exec": {
+    "type": "object",
+    "description": "execution spec (not needed for shell): command→{command}; script→{code}; http→{method,url,headers,body,proxy,use_recording_proxy}"
+   },
+   "schema": {
+    "type": "object",
+    "description": "parameter JSON-Schema (may be empty for shell/command/script; required for http and must include properties)"
+   },
+   "agents": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    },
+    "description": "bound agent keys (optional)"
+   },
+   "deferred": {
+    "type": "boolean",
+    "description": "whether deferred (invalid for shell; enable only for infrequently used command/script/http tools)"
+   },
+   "enabled": {
+    "type": "boolean",
+    "description": "whether enabled (default true)"
+   }
+  },
+  "required": [
+   "key",
+   "kind"
+  ]
+ },
+ "create_mcp": {
+  "type": "object",
+  "properties": {
+   "name": {
+    "type": "string",
+    "description": "MCP server name"
+   },
+   "transport": {
+    "type": "string",
+    "description": "stdio | http / sse"
+   },
+   "command": {
+    "type": "string",
+    "description": "stdio launch command (e.g. npx)"
+   },
+   "args": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    },
+    "description": "command argument array"
+   },
+   "env": {
+    "type": "object",
+    "description": "environment variables {KEY:VALUE}"
+   },
+   "url": {
+    "type": "string",
+    "description": "URL for http/sse"
+   },
+   "enabled": {
+    "type": "boolean",
+    "description": "whether enabled (default true)"
+   },
+   "insecure": {
+    "type": "boolean",
+    "description": "http: skip TLS certificate verification (set true for self-signed certificates; default false)"
+   }
+  },
+  "required": [
+   "name",
+   "transport"
+  ]
+ },
+ "update_mcp": {
+  "type": "object",
+  "properties": {
+   "name": {
+    "type": "string",
+    "description": "MCP server name"
+   },
+   "transport": {
+    "type": "string",
+    "description": "stdio | http / sse"
+   },
+   "command": {
+    "type": "string",
+    "description": "stdio launch command (e.g. npx)"
+   },
+   "args": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    },
+    "description": "command argument array"
+   },
+   "env": {
+    "type": "object",
+    "description": "environment variables {KEY:VALUE}"
+   },
+   "url": {
+    "type": "string",
+    "description": "URL for http/sse"
+   },
+   "enabled": {
+    "type": "boolean",
+    "description": "whether enabled (default true)"
+   },
+   "insecure": {
+    "type": "boolean",
+    "description": "http: skip TLS certificate verification (set true for self-signed certificates; default false)"
+   },
+   "id": {
+    "type": "integer",
+    "description": "the MCP server id to update"
+   }
+  },
+  "required": [
+   "id",
+   "name",
+   "transport"
+  ]
+ },
+ "get_finding_retest_context": {
+  "type": "object",
+  "properties": {}
+ },
+ "record_finding_retest_result": {
+  "type": "object",
+  "properties": {
+   "verdict": {
+    "type": "string",
+    "enum": [
+     "reproduced",
+     "fixed",
+     "inconclusive"
+    ]
+   },
+   "summary": {
+    "type": "string",
+    "description": "Summary of this retest conclusion"
+   },
+   "evidence": {
+    "type": "string",
+    "description": "Markdown: the actual steps, observations, comparisons, and basis for the conclusion this time; if you cannot confirm, list what was checked and the blocking reason"
+   }
+  },
+  "required": [
+   "verdict",
+   "summary",
+   "evidence"
+  ]
+ },
+ "record_credential": {
+  "type": "object",
+  "properties": {
+   "host": {
+    "type": "string",
+    "description": "the host or URL the credential is for (e.g. https://admin.example.com or admin.example.com)"
+   },
+   "type": {
+    "type": "string",
+    "description": "credential type: basic|token|apikey|cookie|private_key|password|jwt|other"
+   },
+   "username": {
+    "type": "string",
+    "description": "username (optional)"
+   },
+   "password": {
+    "type": "string",
+    "description": "password (optional)"
+   },
+   "token": {
+    "type": "string",
+    "description": "token/key/cookie value (optional)"
+   },
+   "description": {
+    "type": "string",
+    "description": "where/how found + what it unlocks (optional)"
+   }
+  },
+  "required": [
+   "host",
+   "type"
+  ]
+ },
+ "extract_js_endpoints": {
+  "type": "object",
+  "properties": {
+   "js_url": {
+    "type": "string",
+    "description": "absolute URL of a .js file to fetch and parse"
+   }
+  },
+  "required": [
+   "js_url"
+  ]
+ },
+ "replay_endpoint": {
+  "type": "object",
+  "properties": {
+   "url": {
+    "type": "string",
+    "description": "absolute URL to send (http/https, host+path+query)"
+   },
+   "method": {
+    "type": "string",
+    "description": "HTTP method (default GET). POST/PUT/PATCH/DELETE require endpoint_replay_write=on."
+   },
+   "headers": {
+    "type": "object",
+    "description": "optional request headers {Name: Value} (e.g. Content-Type, Authorization, a session cookie)"
+   },
+   "body": {
+    "type": "string",
+    "description": "optional request body (only used for POST/PUT/PATCH/DELETE)"
+   },
+   "timeout_ms": {
+    "type": "integer",
+    "description": "request timeout in ms (default 8000, max 20000)"
+   }
+  },
+  "required": [
+   "url"
+  ]
+ },
+ "upsert_endpoint_asset": {
+  "type": "object",
+  "properties": {
+   "url": {
+    "type": "string",
+    "description": "absolute endpoint URL (host+path; keep path-template markers like /user/{id})"
+   },
+   "method": {
+    "type": "string",
+    "description": "HTTP method (default GET)"
+   },
+   "params": {
+    "type": "array",
+    "description": "reconstructed params",
+    "items": {
+     "type": "object",
+     "properties": {
+      "location": {
+       "type": "string",
+       "description": "query | body | path | header"
+      },
+      "name": {
+       "type": "string",
+       "description": "param name"
+      },
+      "value": {
+       "type": "string",
+       "description": "example/placeholder value (optional)"
+      },
+      "type": {
+       "type": "string",
+       "description": "value type hint, e.g. int/string/bool (optional)"
+      }
+     },
+     "required": [
+      "name"
+     ]
+    }
+   },
+   "status_code": {
+    "type": "integer",
+    "description": "observed HTTP status from replay (optional)"
+   },
+   "content_length": {
+    "type": "integer",
+    "description": "observed response length in bytes (optional)"
+   },
+   "content_type": {
+    "type": "string",
+    "description": "observed Content-Type (optional)"
+   },
+   "source": {
+    "type": "string",
+    "description": "provenance: js | crawl | dir-brute | swagger | param-discovery"
+   },
+   "from_js": {
+    "type": "string",
+    "description": "the JS file the endpoint was extracted from, when known (optional)"
+   },
+   "reconstructed": {
+    "type": "boolean",
+    "description": "true when the request signature was reconstructed/synthesized"
+   },
+   "synthetic": {
+    "type": "boolean",
+    "description": "true when placeholder param values were used"
+   },
+   "appraisal": {
+    "type": "object",
+    "description": "attack-surface value appraisal {score: 0-100, tags: [..], hint: \"..\"}"
+   },
+   "ip": {
+    "type": "string",
+    "description": "resolved IP (optional)"
+   }
+  },
+  "required": [
+   "url"
+  ]
+ },
+ "sync_recon_assets": {
+  "type": "object",
+  "properties": {
+   "target": {
+    "type": "string",
+    "description": "the target host/domain to aggregate, e.g. example.com"
+   },
+   "limit": {
+    "type": "integer",
+    "description": "max findings to scan (default 20000)"
+   }
+  },
+  "required": [
+   "target"
+  ]
+ },
+ "get_finding_traffic": {
+  "type": "object",
+  "properties": {
+   "finding_id": {
+    "type": "string",
+    "description": "standalone vulnerability record ID"
+   },
+   "binding_id": {
+    "type": "string",
+    "description": "binding ID from the list; omit to return the list"
+   },
+   "side": {
+    "type": "string",
+    "description": "request or response, default response"
+   },
+   "offset": {
+    "type": "integer"
+   },
+   "length": {
+    "type": "integer"
+   }
+  },
+  "required": [
+   "finding_id"
+  ]
+ },
+ "bind_finding_traffic": {
+  "type": "object",
+  "properties": {
+   "finding_id": {
+    "type": "string",
+    "description": "standalone vulnerability record ID, read from the finding_id field of list_task_findings / get_task_node_detail"
+   },
+   "traffic_refs": {
+    "type": "array",
+    "description": "Optional: traffic references that have been verified and correspond to the specific vulnerability in this prompt, in order; after handoff, report_finding can pass evidence_hint_id to carry these references.",
+    "items": {
+     "type": "object",
+     "properties": {
+      "traffic_id": {
+       "type": "string",
+       "description": "Real traffic ID"
+      },
+      "role": {
+       "type": "string",
+       "description": "baseline / proof / verification / supporting"
+      },
+      "note": {
+       "type": "string",
+       "description": "What conclusion this traffic supports"
+      }
+     },
+     "required": [
+      "traffic_id"
+     ]
+    }
+   }
+  },
+  "required": [
+   "finding_id",
+   "traffic_refs"
+  ]
+ },
+ "traffic_search": {
+  "type": "object",
+  "properties": {
+   "host": {
+    "type": "string",
+    "description": "Filter by host (required; e.g. '107.172.96.177', '107.172.96.177:8082' or 'http://107.172.96.177:8082/path')"
+   },
+   "contains": {
+    "type": "string",
+    "description": "URL substring filter (optional, e.g. 'api' / 'login')"
+   },
+   "body_contains": {
+    "type": "string",
+    "description": "Body full-text search (optional, at least 3 characters), matching request/response headers and bodies, e.g. 'password' / 'root:x:0' / 'intranet test'"
+   },
+   "limit": {
+    "type": "integer",
+    "description": "Results per page, default 3, max 10"
+   },
+   "page": {
+    "type": "integer",
+    "description": "Page number, starting at 0, default 0 (paged by ts descending)"
+   }
+  },
+  "required": [
+   "host"
+  ]
+ },
+ "traffic_get": {
+  "type": "object",
+  "properties": {
+   "id": {
+    "type": "string",
+    "description": "the id returned by traffic_search"
+   }
+  },
+  "required": [
+   "id"
+  ]
+ },
+ "traffic_blob": {
+  "type": "object",
+  "properties": {
+   "hash": {
+    "type": "string",
+    "description": "the 64-character hex value after @blob sha256: in traffic_get"
+   },
+   "offset": {
+    "type": "integer",
+    "description": "Starting byte offset, default 0"
+   },
+   "length": {
+    "type": "integer",
+    "description": "Number of bytes to read, default and max 8192"
+   }
+  },
+  "required": [
+   "hash"
+  ]
+ }
+}
