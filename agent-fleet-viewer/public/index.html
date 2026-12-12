@@ -237,10 +237,11 @@
     background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:7px 9px;}
   .rootbar .p{flex:1;word-break:break-all;}
   .rootbar .ic{color:var(--faint);flex:none;}
-  input,textarea{background:var(--surface);color:var(--fg);border:1px solid var(--border);border-radius:9px;
+  input:not([type=checkbox]):not([type=radio]),textarea{background:var(--surface);color:var(--fg);border:1px solid var(--border);border-radius:9px;
     padding:8px 10px;font:inherit;width:100%;transition:.15s;}
+  input[type=checkbox],input[type=radio]{width:15px;height:15px;flex:none;margin:0;accent-color:var(--acc);cursor:pointer;}
   input::placeholder,textarea::placeholder{color:var(--faint);}
-  input:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--ring);}
+  input:not([type=checkbox]):not([type=radio]):focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--ring);}
   .newp{display:flex;gap:6px;margin-bottom:8px;}
   .iconbtn{flex:none;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;cursor:pointer;
     border:1px solid var(--border);background:var(--surface);color:var(--muted);transition:.14s ease;}
@@ -907,7 +908,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-42";
+var AFV_BUILD="artex-43";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -3500,9 +3501,9 @@ function ToolGridCard(tl){
 function toolBindBox(selected){
   var agents=(S.library&&S.library.agents)||[];
   var bound={}; (selected||[]).forEach(function(k){ bound[k]=1; });
-  var box=el("div",{style:"display:flex;flex-wrap:wrap;gap:8px 18px"});
+  var box=el("div",{style:"display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:7px 14px"});
   if(!agents.length) box.appendChild(el("div",{class:"u-card-d",text:"(no Agents)"}));
-  agents.forEach(function(a){ var cb=el("input",{type:"checkbox"}); cb.checked=!!bound[a.key]; cb.addEventListener("change",function(){ if(cb.checked) bound[a.key]=1; else delete bound[a.key]; }); box.appendChild(el("label",{style:"display:inline-flex;align-items:center;gap:6px;cursor:pointer"},cb,el("span",{style:"font-weight:500;font-size:12.5px",text:a.name}),el("span",{class:"u-mono",style:"font-size:11.5px;color:var(--muted)",text:a.key}))); });
+  agents.forEach(function(a){ var cb=el("input",{type:"checkbox"}); cb.checked=!!bound[a.key]; cb.addEventListener("change",function(){ if(cb.checked) bound[a.key]=1; else delete bound[a.key]; }); box.appendChild(el("label",{style:"display:flex;align-items:center;gap:7px;cursor:pointer;min-width:0;white-space:nowrap;overflow:hidden"},cb,el("span",{style:"font-weight:500;font-size:12.5px;overflow:hidden;text-overflow:ellipsis",text:a.name}),el("span",{class:"u-mono",style:"font-size:11px;color:var(--muted);flex:none",text:a.key}))); });
   return { box:box, get:function(){ return Object.keys(bound); } };
 }
 // System-tool editor drawer — ARTEX ToolEditor: description + per-param defaults + Agent bindings.
