@@ -892,7 +892,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-30";
+var AFV_BUILD="artex-31";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -1091,7 +1091,7 @@ Object.assign(I18N.en,{
   "llm.rot.title":"LLM rotation · Failover","llm.rot.desc":"When enabled, Agents without a specified model automatically switch to the next profile when the current one is unavailable. This app drives a single Claude Code CLI, so there is one backend and rotation has no effect.",
   "llm.rot.enable":"Enable rotation","llm.rot.note":"Off by default. With one Claude login there is a single profile; add more providers in ARTEX to use failover.",
   "llm.sub.title":"Claude Pro/Max","llm.sub.desc":"Subscription models from this server's Claude Code login — no API key needed. These are the model ids the CLI can run.",
-  "llm.pf.new":"New model profile","llm.pf.edit":"Edit profile","llm.pf.name":"Name","llm.pf.format":"Format","llm.pf.model":"Model","llm.pf.baseurl":"Base URL (optional)","llm.pf.proxy":"Proxy (optional)","llm.pf.key":"API key","llm.pf.rps":"Per-second rate limit","llm.pf.rpm":"Per-minute rate limit","llm.pf.ctx":"Context window (K)","llm.pf.inert":"Provider, key, proxy and rate-limit fields apply to ARTEX multi-provider backends. This app runs one Claude login, so only Model and Reasoning effort take effect.","llm.pf.save":"Save","llm.activated":"Activated: {0}",
+  "llm.pf.new":"New model profile","llm.pf.edit":"Edit profile","llm.pf.name":"Name","llm.pf.format":"Format","llm.pf.model":"Model","llm.pf.baseurl":"Base URL (optional)","llm.pf.proxy":"Proxy (optional)","llm.pf.key":"API key","llm.pf.rps":"Per-second rate limit","llm.pf.rpm":"Per-minute rate limit","llm.pf.ctx":"Context window (K)","llm.pf.inert":"Provider, key, proxy and rate-limit fields apply to ARTEX multi-provider backends. This app runs one Claude login, so only Model and Reasoning effort take effect.","llm.pf.save":"Save","llm.activated":"Activated: {0}","llm.pf.del":"Delete profile","llm.pf.del.body":"Delete profile “{0}”? This cannot be undone.","llm.pf.deleted":"Deleted: {0}","llm.pf.needname":"Enter a name","llm.pf.created":"Created: {0} (choose Set active on the card to enable)","llm.pf.updated":"Saved: {0}","llm.pf.newdesc":"New profiles are not activated automatically. Choose Set active on the card to enable.","llm.pf.editdesc":"Save after editing. Saving the active profile applies to new chats immediately.",
   "llm.planner":"Planner model","llm.planner.s":"Strong model that plans the mission.",
   "llm.worker":"Worker model","llm.worker.s":"Model the worker pool runs on.",
   "llm.chat":"Chat model","llm.chat.s":"Default for new chat sessions.",
@@ -1175,7 +1175,7 @@ Object.assign(I18N.vi,{
   "llm.rot.title":"LLM rotation · Failover","llm.rot.desc":"Khi bật, Agent không chỉ định model sẽ tự chuyển sang profile kế tiếp khi profile hiện tại không khả dụng. App này chạy một Claude Code CLI nên chỉ có một backend, rotation không có tác dụng.",
   "llm.rot.enable":"Bật rotation","llm.rot.note":"Mặc định tắt. Với một Claude login chỉ có một profile; thêm provider khác trong ARTEX để dùng failover.",
   "llm.sub.title":"Claude Pro/Max","llm.sub.desc":"Model gói đăng nhập Claude Code của server này — không cần API key. Đây là các model id mà CLI có thể chạy.",
-  "llm.pf.new":"Profile model mới","llm.pf.edit":"Sửa profile","llm.pf.name":"Tên","llm.pf.format":"Format","llm.pf.model":"Model","llm.pf.baseurl":"Base URL (tùy chọn)","llm.pf.proxy":"Proxy (tùy chọn)","llm.pf.key":"API key","llm.pf.rps":"Giới hạn mỗi giây","llm.pf.rpm":"Giới hạn mỗi phút","llm.pf.ctx":"Context window (K)","llm.pf.inert":"Các trường provider, key, proxy, rate-limit chỉ dùng cho backend đa provider của ARTEX. App này chạy một Claude login, nên chỉ Model và Reasoning effort có hiệu lực.","llm.pf.save":"Lưu","llm.activated":"Đã kích hoạt: {0}",
+  "llm.pf.new":"Profile model mới","llm.pf.edit":"Sửa profile","llm.pf.name":"Tên","llm.pf.format":"Format","llm.pf.model":"Model","llm.pf.baseurl":"Base URL (tùy chọn)","llm.pf.proxy":"Proxy (tùy chọn)","llm.pf.key":"API key","llm.pf.rps":"Giới hạn mỗi giây","llm.pf.rpm":"Giới hạn mỗi phút","llm.pf.ctx":"Context window (K)","llm.pf.inert":"Các trường provider, key, proxy, rate-limit chỉ dùng cho backend đa provider của ARTEX. App này chạy một Claude login, nên chỉ Model và Reasoning effort có hiệu lực.","llm.pf.save":"Lưu","llm.activated":"Đã kích hoạt: {0}","llm.pf.del":"Xóa profile","llm.pf.del.body":"Xóa profile “{0}”? Không thể hoàn tác.","llm.pf.deleted":"Đã xóa: {0}","llm.pf.needname":"Nhập tên","llm.pf.created":"Đã tạo: {0} (chọn Đặt hoạt động trên card để bật)","llm.pf.updated":"Đã lưu: {0}","llm.pf.newdesc":"Profile mới không tự kích hoạt. Chọn Đặt hoạt động trên card để bật.","llm.pf.editdesc":"Lưu sau khi sửa. Lưu profile đang dùng sẽ áp dụng cho chat mới ngay.",
   "llm.planner":"Model Planner","llm.planner.s":"Model mạnh để lập kế hoạch mission.",
   "llm.worker":"Model Worker","llm.worker.s":"Model cho worker pool.",
   "llm.chat":"Model Chat","llm.chat.s":"Mặc định cho phiên chat mới.",
@@ -2948,21 +2948,26 @@ function llmModelSelect(cur,models){
   list.forEach(function(m){ var o=el("option",{value:m.value}); o.textContent=m.label+(m.desc?(" — "+m.desc):""); sel.appendChild(o); });
   sel.value=cur||""; return sel;
 }
-/* profiles synthesized from the Claude models the single CLI can run */
+/* model profiles — real persisted store (name + model + effort) */
 function llmProfiles(){
-  var models=(S.llm&&S.llm.models&&S.llm.models.length)?S.llm.models:MODELS.filter(function(m){return m.value;}).map(function(m){return {value:m.value,label:optLabel(m),desc:optDesc(m)};});
-  var cfg=(S.llm&&S.llm.config)||{};
-  var list=[{value:"",name:t("llm.model.default"),model:t("llm.account.model"),desc:""}];
-  models.forEach(function(m){ list.push({value:m.value,name:m.label,model:m.value,desc:m.desc||""}); });
-  var active=cfg.chatModel||"";
-  list.forEach(function(p){ p.active=(p.value===active); });
-  if(!list.some(function(p){return p.active;})) list[0].active=true;
-  return list;
+  var profs=(S.llm&&Array.isArray(S.llm.profiles))?S.llm.profiles.slice():[];
+  var act=(S.llm&&S.llm.activeProfile)||"";
+  profs.forEach(function(p){ p.active=(p.id===act); });
+  return profs;
 }
-function llmActivate(value){
-  var cfg=(S.llm&&S.llm.config)||{};
-  api("/api/llm",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({plannerModel:cfg.plannerModel||"",workerModel:cfg.workerModel||"",chatModel:value,effort:cfg.effort||""})}).then(function(r){
-    if(r&&r.error){ toast(r.error,"err"); return; } S.llm.config=r; renderLLM(); }).catch(function(){ toast("save failed","err"); });
+function llmReload(cb){ api("/api/llm").then(function(d){ if(d&&!d.error) S.llm=d; if(S.page==="llm") renderLLM(); if(cb) cb(d); }).catch(function(){}); }
+function modelLabelOf(v){ if(!v) return t("llm.account.model"); var ms=(S.llm&&S.llm.models)||[]; for(var i=0;i<ms.length;i++) if(ms[i].value===v) return ms[i].label; return v; }
+function llmActivate(id,name){
+  api("/api/llm/profiles/"+encodeURIComponent(id)+"/activate",{method:"POST"}).then(function(r){
+    if(r&&r.error){ toast(r.error,"err"); return; }
+    if(r){ S.llm.profiles=r.profiles; S.llm.activeProfile=r.activeProfile; S.llm.config=r.config; }
+    toast(t("llm.activated",name||""),"ok"); if(S.page==="llm") renderLLM();
+  }).catch(function(){ toast("activate failed","err"); });
+}
+function llmDeleteProfile(p){
+  confirmDialog({title:t("llm.pf.del"),body:t("llm.pf.del.body",p.name),confirmLabel:t("lib.remove"),cancelLabel:t("dlg.cancel"),danger:true}).then(function(ok){ if(!ok) return;
+    api("/api/llm/profiles/"+encodeURIComponent(p.id),{method:"DELETE"}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); return; } toast(t("llm.pf.deleted",p.name),"ok"); llmReload(); }).catch(function(){ toast("delete failed","err"); });
+  });
 }
 function llmProfileCard(p){
   var card=el("div",{class:"llm-card"+(p.active?" def":""),onclick:function(){ openLlmProfileSheet(p); }},
@@ -2971,11 +2976,12 @@ function llmProfileCard(p){
       el("span",{class:"lc-nm",text:p.name}),
       el("span",{class:"u-badge out tiny",style:"text-transform:uppercase",text:t("llm.fmt.claudesub")}),
       el("span",{class:"u-sb green",style:"margin-left:auto",text:t("llm.healthy")})),
-    el("div",{class:"lc-model",text:p.model}),
-    el("div",{class:"lc-meta"},el("span",{text:t("llm.nokey")}),((S.llm.config&&S.llm.config.effort)?el("span",{text:t("llm.thinking")+" "+S.llm.config.effort}):null)),
+    el("div",{class:"lc-model",text:modelLabelOf(p.model)+(p.model?(" · "+p.model):"")}),
+    el("div",{class:"lc-meta"},el("span",{text:t("llm.nokey")}),(p.effort?el("span",{text:t("llm.thinking")+" "+p.effort}):null)),
     el("div",{class:"lc-act"},
       p.active?el("button",{class:"u-btn sm",disabled:"1",style:"flex:1;opacity:.6",onclick:function(ev){ ev.stopPropagation(); }},t("llm.active"))
-             :el("button",{class:"u-btn out sm",style:"flex:1",onclick:function(ev){ ev.stopPropagation(); llmActivate(p.value); toast(t("llm.activated",p.name),"ok"); }},t("llm.setactive"))));
+             :el("button",{class:"u-btn out sm",style:"flex:1",onclick:function(ev){ ev.stopPropagation(); llmActivate(p.id,p.name); }},t("llm.setactive")),
+      el("button",{class:"u-ic sm del",title:t("llm.pf.del"),onclick:function(ev){ ev.stopPropagation(); llmDeleteProfile(p); }},icon("trash"))));
   return card;
 }
 function openClaudeSub(){
@@ -3009,21 +3015,28 @@ function openClaudeSub(){
 function openLlmProfileSheet(p){
   var ov=el("div",{class:"u-ov",onclick:function(e){ if(e.target===ov) close(); }});
   function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
-  var cfg=(S.llm&&S.llm.config)||{};
   var isNew=!p;
-  var nameIn=el("input",{class:"u-in",placeholder:"For example: OpenAI production"}); nameIn.value=isNew?"":(p.name||"");
+  var nameIn=el("input",{class:"u-in",placeholder:"For example: Opus · deep"}); nameIn.value=isNew?"":(p.name||"");
   var fmt=el("select",{class:"u-sel"}); [["claude-sub","Claude Pro/Max"]].forEach(function(o){ var op=el("option",{value:o[0]}); op.textContent=o[1]; fmt.appendChild(op); });
-  var mdl=llmModelSelect(isNew?"":p.value,S.llm.models);
-  var ef=el("select",{class:"u-sel"}); EFFORTS.forEach(function(o){ var op=el("option",{value:o.value}); op.textContent=optLabel(o); ef.appendChild(op); }); ef.value=cfg.effort||"";
+  var mdl=llmModelSelect(isNew?"":(p.model||""),S.llm.models);
+  var ef=el("select",{class:"u-sel"}); EFFORTS.forEach(function(o){ var op=el("option",{value:o.value}); op.textContent=optLabel(o); ef.appendChild(op); }); ef.value=isNew?"":(p.effort||"");
   function inert(lbl,ph){ var i=el("input",{class:"u-in",placeholder:ph||"",disabled:"1",style:"opacity:.55"}); return el("div",{class:"u-field"},el("div",{class:"u-label",text:lbl}),i); }
   function field(lbl,node){ return el("div",{class:"u-field"},el("div",{class:"u-label",text:lbl}),node); }
   var save=el("button",{class:"u-btn",onclick:function(){
+    var nm=(nameIn.value||"").trim();
+    if(!nm){ toast(t("llm.pf.needname"),"err"); return; }
     save.disabled=true;
-    api("/api/llm",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({plannerModel:cfg.plannerModel||"",workerModel:cfg.workerModel||"",chatModel:mdl.value,effort:ef.value})}).then(function(r){ save.disabled=false; if(r&&r.error){toast(r.error,"err");return;} S.llm.config=r; toast(t("llm.saved"),"ok"); close(); renderLLM(); }).catch(function(){ save.disabled=false; toast("save failed","err"); });
-  }},icon("download"),t("llm.pf.save"));
+    var payload={name:nm,model:mdl.value,effort:ef.value};
+    var req=isNew?api("/api/llm/profiles",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)})
+                 :api("/api/llm/profiles/"+encodeURIComponent(p.id),{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
+    req.then(function(r){ save.disabled=false; if(r&&r.error){toast(r.error,"err");return;} toast(isNew?t("llm.pf.created",nm):t("llm.pf.updated",nm),"ok"); close(); llmReload(); }).catch(function(){ save.disabled=false; toast("save failed","err"); });
+  }},icon("download"),isNew?t("llm.btn.new"):t("llm.pf.save"));
+  var ftKids=[save];
+  if(!isNew) ftKids.unshift(el("button",{class:"u-btn out",style:"color:var(--err);border-color:color-mix(in srgb,var(--err) 40%,var(--border))",onclick:function(){ close(); llmDeleteProfile(p); }},icon("trash"),t("llm.pf.del")));
   var sheet=el("div",{class:"u-sheet w45"},
     el("div",{class:"u-sheet-h"},
       el("div",{class:"u-row",style:"gap:8px"},el("span",{class:"u-tile-ic"},icon("brain")),el("span",{class:"u-card-t",text:isNew?t("llm.pf.new"):(t("llm.pf.edit")+": "+p.name)})),
+      el("div",{class:"u-card-d",style:"margin-top:3px",text:isNew?t("llm.pf.newdesc"):t("llm.pf.editdesc")}),
       el("button",{class:"u-ic u-sheet-x",onclick:close},icon("x"))),
     el("div",{class:"u-sheet-b",style:"display:grid;gap:12px"},
       field(t("llm.pf.name"),nameIn),
@@ -3034,7 +3047,7 @@ function openLlmProfileSheet(p){
       el("div",{class:"sheet-row"},inert(t("llm.pf.baseurl"),"https://api.openai.com/v1"),inert(t("llm.pf.proxy"),"http://127.0.0.1:8080")),
       inert(t("llm.pf.key"),"sk-…"),
       el("div",{class:"sheet-row"},inert(t("llm.pf.rps"),"0"),inert(t("llm.pf.rpm"),"0"),inert(t("llm.pf.ctx"),"200")),
-      el("div",{style:"display:flex;justify-content:flex-end"},save)));
+      el("div",{class:"u-row",style:"justify-content:flex-end;gap:8px"},ftKids)));
   ov.appendChild(sheet); document.body.appendChild(ov);
 }
 function renderLLM(){

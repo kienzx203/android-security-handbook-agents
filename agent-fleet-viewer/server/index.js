@@ -90,9 +90,15 @@ app.get("/api/llm", wrap(async () => {
   let models = null;
   try { models = await chat.probeModels(); } catch {}
   const norm = Array.isArray(models) ? models.filter((m) => m && m.value && m.value !== "default").map((m) => ({ value: m.value, label: m.displayName || m.value, desc: m.description || "" })) : null;
-  return { config: llm.getConfig(), models: norm, claudeBin: chat.claudeBin ? chat.claudeBin() : "" };
+  const st = llm.getState();
+  return { config: st.config, models: norm, claudeBin: chat.claudeBin ? chat.claudeBin() : "", profiles: st.profiles, activeProfile: st.activeProfile };
 }));
 app.post("/api/llm", wrap((req) => llm.setConfig(req.body || {})));
+// Model profiles (named model+effort presets) — full CRUD + activate
+app.post("/api/llm/profiles", wrap((req) => llm.addProfile(req.body || {})));
+app.put("/api/llm/profiles/:id", wrap((req) => llm.updateProfile(req.params.id, req.body || {})));
+app.delete("/api/llm/profiles/:id", wrap((req) => llm.deleteProfile(req.params.id)));
+app.post("/api/llm/profiles/:id/activate", wrap((req) => llm.activateProfile(req.params.id)));
 
 // tool catalog (System built-ins + MCP mission tools) with usage counts
 app.get("/api/tools", wrap(() => toolcat.catalog()));
