@@ -169,6 +169,7 @@ app.get("/api/android/status", wrap(() => android.status()));
 app.post("/api/android/start", wrap((req) => android.start((req.body || {}).avd, (req.body || {}).writable)));
 app.post("/api/android/root-remount", wrap(() => android.rootRemount()));
 app.post("/api/android/frida", wrap(() => android.frida()));
+app.post("/api/android/frida-download", wrap(() => android.fridaDownload()));
 app.post("/api/android/cert", wrap((req) => android.installCert((req.body || {}).path)));
 
 // task templates (named presets that pre-fill the New-task form)

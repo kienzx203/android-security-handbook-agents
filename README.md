@@ -23,6 +23,13 @@ MCP đồng bộ Claude Code**, và **chạy MobSF bằng một nút Docker**.
 
 ## 2. Cài đặt ALL (theo phase)
 
+> ⚡ **Cài TỰ ĐỘNG (Windows) — 1 lệnh:** clone repo rồi chạy script, nó cài hết tools nền + 6 MCP server:
+> ```powershell
+> git clone https://github.com/kienzx203/0xDR0ID_k1nz.git; cd 0xDR0ID_k1nz
+> powershell -ExecutionPolicy Bypass -File .\install-all.ps1
+> ```
+> Xong **mở lại PowerShell** → `cd agent-fleet-viewer; npm start`. frida-server tải bằng nút **"Tải frida mới nhất"** trong app (tự khớp ABI). Các phase dưới là bản thủ công/chi tiết nếu cần tự làm.
+
 ### Phase 0 · Yêu cầu
 
 | Thành phần | Dùng cho |

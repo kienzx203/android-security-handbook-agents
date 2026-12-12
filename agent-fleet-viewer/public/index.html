@@ -944,7 +944,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="0xDR0ID-69";
+var AFV_BUILD="0xDR0ID-70";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -3890,6 +3890,7 @@ function androidFill(w){
   var row2=el("div",{class:"u-row",style:"gap:6px;margin-top:6px;flex-wrap:wrap"});
   row2.appendChild(el("button",{class:"u-btn out sm",onclick:androidRoot},icon("shield"),"Root + remount"));
   row2.appendChild(el("button",{class:"u-btn out sm",onclick:androidFrida},icon("play"),"Start frida-server"));
+  row2.appendChild(el("button",{class:"u-btn ghost sm",onclick:androidFridaDl},icon("refresh"),"Tải frida mới nhất"));
   w.appendChild(row2);
   var row3=el("div",{class:"u-row",style:"gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center"});
   row3.appendChild(el("input",{class:"u-in",id:"android-cert",placeholder:"C:\\path\\to\\cert.pem",style:"min-width:200px;flex:1"}));
@@ -3904,6 +3905,7 @@ function androidPost(u,b){ return api(u,{method:"POST",headers:{"content-type":"
 function androidStart(){ var s=document.getElementById("android-avd"); var avd=s?s.value:""; androidMsg("Starting emulator…"); androidPost("/api/android/start",{avd:avd,writable:true}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); androidMsg(r.error); return;} toast(r.detail||"emulator starting","ok"); androidMsg(r.detail||""); setTimeout(loadAndroid,5000);}).catch(function(){ toast("start failed","err"); androidMsg("start failed"); }); }
 function androidRoot(){ androidMsg("adb root + remount…"); androidPost("/api/android/root-remount",{}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); androidMsg(r.error); return;} toast(r.detail||"ok","ok"); androidMsg((r.detail||"")+(r.steps?("  — "+r.steps.join(" | ")):"")); setTimeout(loadAndroid,r.needReboot?7000:1200);}).catch(function(){ toast("failed","err"); androidMsg("failed"); }); }
 function androidFrida(){ androidMsg("frida-server…"); androidPost("/api/android/frida",{}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); androidMsg(r.error); return;} if(r&&r.ok===false){ androidMsg(r.detail||"cần frida-server"); toast("cần frida-server","err"); return;} toast(r.detail||"frida started","ok"); androidMsg(r.detail||"");}).catch(function(){ toast("failed","err"); androidMsg("failed"); }); }
+function androidFridaDl(){ androidMsg("Tải frida-server mới nhất…"); androidPost("/api/android/frida-download",{}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); androidMsg(r.error); return;} if(r&&r.ok===false){ androidMsg(r.detail||"tải lỗi"); toast("tải frida lỗi","err"); return;} toast(r.detail||"frida downloaded","ok"); androidMsg(r.detail||"");}).catch(function(){ toast("tải thất bại","err"); androidMsg("tải thất bại"); }); }
 function androidCert(){ var i=document.getElementById("android-cert"); var p=i?i.value.trim():""; if(!p){ toast("Nhập đường dẫn cert","err"); return;} androidMsg("Cài cert…"); androidPost("/api/android/cert",{path:p}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); androidMsg(r.error); return;} toast(r.detail||"cert installed","ok"); androidMsg(r.detail||"");}).catch(function(){ toast("failed","err"); androidMsg("failed"); }); }
 function loadMcp(){ return api("/api/mcp/servers").then(function(d){ S.mcp=(d&&d.servers)||[]; if(S.page==="mcp") renderMcp(); }).catch(function(){ S.mcp=[]; if(S.page==="mcp") renderMcp(); }); }
 function mcpScopeBadge(s){

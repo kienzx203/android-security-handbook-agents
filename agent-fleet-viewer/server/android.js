@@ -155,3 +155,36 @@ export function installCert(certPath) {
   }
   return { ok: true, hash, detail: "Đã cài cert " + hash + ".0 vào /system. Reboot để có hiệu lực: adb reboot." };
 }
+
+// Auto-download the LATEST frida-server for the connected device's ABI into data/frida/.
+// Public GitHub release download; generic User-Agent, no user data sent. Extract via python's
+// stdlib lzma (Node has no .xz). Then the "Start frida-server" button can push & run it.
+export async function fridaDownload() {
+  if (!hasAdb()) throw new Error("adb không thấy trên PATH.");
+  const serial = onlineSerial();
+  if (!serial) throw new Error("Không có thiết bị online (cần ABI để chọn đúng bản).");
+  const abi = (adb(["-s", serial, "shell", "getprop", "ro.product.cpu.abi"]).stdout || "").trim();
+  if (!abi) throw new Error("Không đọc được ABI thiết bị.");
+  const ua = { "User-Agent": "0xDR0ID-afv" };
+  const rel = await fetch("https://api.github.com/repos/frida/frida/releases/latest", { headers: { ...ua, Accept: "application/vnd.github+json" } });
+  if (!rel.ok) throw new Error("GitHub API lỗi HTTP " + rel.status + (rel.status === 403 ? " (rate limit — thử lại sau)" : ""));
+  const j = await rel.json();
+  const ver = String(j.tag_name || "").replace(/^v/, "");
+  if (!ver) throw new Error("Không lấy được phiên bản frida mới nhất.");
+  const want = "frida-server-" + ver + "-android-" + abi + ".xz";
+  const asset = (j.assets || []).find((a) => a.name === want);
+  if (!asset) throw new Error("Release " + ver + " không có asset " + want + ".");
+  fs.mkdirSync(FRIDA_DIR, { recursive: true });
+  const xz = path.join(FRIDA_DIR, want);
+  const out = path.join(FRIDA_DIR, want.replace(/\.xz$/, ""));
+  const dl = await fetch(asset.browser_download_url, { headers: ua });
+  if (!dl.ok) throw new Error("Tải lỗi HTTP " + dl.status);
+  fs.writeFileSync(xz, Buffer.from(await dl.arrayBuffer()));
+  const py = process.platform === "win32" ? "python" : "python3";
+  const r = spawnSync(py, ["-I", "-c", "import lzma,sys;open(sys.argv[2],'wb').write(lzma.open(sys.argv[1]).read())", xz, out], { encoding: "utf8", timeout: 60000 });
+  if (r.status !== 0) {
+    return { ok: false, detail: "Đã tải " + want + " nhưng giải nén .xz lỗi (cần python). Giải nén tay vào " + FRIDA_DIR + ". " + ((r.stderr || "").trim().slice(0, 140)) };
+  }
+  try { fs.unlinkSync(xz); } catch {}
+  return { ok: true, version: ver, abi, file: path.basename(out), detail: "Đã tải & giải nén frida-server " + ver + " (" + abi + "). Bấm 'Start frida-server' để chạy." };
+}
