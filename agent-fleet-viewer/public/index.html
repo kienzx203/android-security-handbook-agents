@@ -486,11 +486,9 @@
   .llm-chain-row{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:12.5px;}
   .llm-chain-row .no{width:18px;text-align:center;color:var(--faint);font-family:ui-monospace,monospace;flex:none;}
   /* Settings grid (ARTEX) — balanced columns, equal-height rows, capped width */
-  .set-grid{columns:3;column-gap:16px;max-width:1160px;}
-  @media(max-width:1080px){ .set-grid{columns:2;} }
-  @media(max-width:720px){ .set-grid{columns:1;} }
-  .set-grid .u-card{break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 16px;width:100%;}
-  .set-grid .u-card>.u-card-c{display:flex;flex-direction:column;gap:12px;}
+  .set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(288px,1fr));gap:16px;align-items:stretch;}
+  .set-grid .u-card{margin:0;display:flex;flex-direction:column;}
+  .set-grid .u-card>.u-card-c{flex:1;display:flex;flex-direction:column;gap:12px;}
   .u-card-t .u-tile-ic{display:inline-grid;vertical-align:-2px;margin-right:7px;color:var(--muted);} .u-card-t .u-tile-ic svg{width:15px;height:15px;}
   .set-ref{font-size:10.5px;font-weight:500;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:3px 10px 3px 8px;display:inline-flex;align-items:center;gap:6px;margin-top:2px;}
   .set-ref::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--warn);flex:none;}
@@ -947,7 +945,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-53";
+var AFV_BUILD="artex-54";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
