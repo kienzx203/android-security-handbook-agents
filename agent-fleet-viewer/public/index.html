@@ -908,7 +908,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-43";
+var AFV_BUILD="artex-44";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -3520,7 +3520,6 @@ function openToolEditor(tl){
   var req={}; (Array.isArray(sch.required)?sch.required:[]).forEach(function(k){ req[k]=1; });
   var pkeys=Object.keys(sch.properties);
   var paramsBox=el("div",{style:"display:grid;gap:10px"});
-  if(!pkeys.length) paramsBox.appendChild(el("div",{class:"u-card-d",text:"(no parameters)"}));
   pkeys.forEach(function(name){
     var p=sch.properties[name]||{}; sch.properties[name]=p;
     var scalar=["string","integer","number","boolean"].indexOf(p.type)>=0;
@@ -3548,7 +3547,7 @@ function openToolEditor(tl){
       field("Bind Agents (which Agents receive this tool)",bind.box),
       el("label",{class:"u-row",style:"gap:9px;align-items:center"},enCb,el("span",{class:"u-label",text:"Enabled"})),
       field("Tool description (sent to the model)",descIn),
-      el("div",{class:"u-field"},el("div",{class:"u-label",text:"Parameters (name, type, and required flag are read-only; descriptions and defaults are editable)"}),paramsBox),
+      pkeys.length?el("div",{class:"u-field"},el("div",{class:"u-label",text:"Parameters (name, type, and required flag are read-only; descriptions and defaults are editable)"}),paramsBox):null,
       el("div",{class:"u-row",style:"gap:8px;justify-content:flex-end"},
         el("button",{class:"u-btn out sm",onclick:function(){ api("/api/tools/"+encodeURIComponent(tl.key)+"/reset",{method:"POST"}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); return; } toast('Restored “'+tl.key+'” to code defaults',"ok"); close(); loadTools(); }).catch(function(){ toast("request failed","err"); }); }},icon("refresh"),"Restore defaults"),
         el("button",{class:"u-btn sm",onclick:function(){ api("/api/tools/"+encodeURIComponent(tl.key),{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({description:descIn.value,agents:bind.get(),enabled:enCb.checked,schema:sch})}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); return; } toast('Saved tool “'+tl.key+'”',"ok"); close(); loadTools(); }).catch(function(){ toast("request failed","err"); }); }},icon("check"),"Save"))));
