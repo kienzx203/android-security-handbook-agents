@@ -272,6 +272,8 @@ export function installSkillZip(base64, overwrite) {
   return { name: id, files: wrote };
 }
 export function skillVisibility(name) { const v = readVis(); return { agents: Array.isArray(v[name]) ? v[name] : [] }; }
+// Inverse view: which skills a given Agent is granted (for the Agent drawer Skill tab).
+export function agentSkills(agentId) { const v = readVis(); const out = []; for (const name of Object.keys(v)) { if (Array.isArray(v[name]) && v[name].indexOf(agentId) >= 0) out.push(name); } return { skills: out }; }
 export function toggleSkillVisibility(agentId, name, visible) {
   const v = readVis();
   const set = new Set(Array.isArray(v[name]) ? v[name] : []);

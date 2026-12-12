@@ -78,6 +78,7 @@ app.post("/api/library/skill/:id/dir", wrap((req) => { const r = library.createS
 app.post("/api/library/skill/upload", wrap((req) => { const r = library.installSkillZip(req.body?.data, !!req.body?.overwrite); syncLibraryToAll(); return r; }));
 app.put("/api/library/skill/:id/meta", wrap((req) => { const r = library.updateSkillMeta(req.params.id, req.body || {}); syncLibraryToAll(); return r; }));
 app.get("/api/library/skill/:id/visibility", wrap((req) => library.skillVisibility(req.params.id)));
+app.get("/api/agents/:key/skills", wrap((req) => library.agentSkills(req.params.key)));
 app.post("/api/skill-visibility/toggle", wrap((req) => library.toggleSkillVisibility(req.body?.agent_id, req.body?.skill_name, !!req.body?.visible)));
 
 // ---- Agent detail drawer (config / prompt versions / mission brains / wrap-up / visibility) ----

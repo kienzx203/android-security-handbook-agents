@@ -906,7 +906,7 @@
 
 <script>
 "use strict";
-var AFV_BUILD="artex-38";
+var AFV_BUILD="artex-39";
 /* ---------- global error surface (so a render bug never shows a blank screen) ---------- */
 function afvShowError(where,err){
   try{
@@ -3025,6 +3025,7 @@ function openAgentDetail(a){
     D=d; render();
   }).catch(function(){ clr(bodyWrap); bodyWrap.appendChild(el("div",{class:"u-empty",text:t("lib.import.fail")})); });
 
+  function jget(url){ return api(url); }
   function jput(url,obj){ return api(url,{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(obj)}); }
   function jpost(url,obj){ return api(url,{method:"POST",headers:{"content-type":"application/json"},body:obj?JSON.stringify(obj):undefined}); }
   function reload(cb){ api("/api/agents/"+encodeURIComponent(key)).then(function(d){ if(d&&!d.error&&d.agent) D=d; if(cb) cb(); }); }
@@ -3162,41 +3163,56 @@ function openAgentDetail(a){
   function saveVis(partial){ jput("/api/agents/"+encodeURIComponent(key)+"/visibility",partial).then(function(r){ if(r&&r.error) toast(r.error,"err"); }).catch(function(){}); }
 
   function visTab(kind){
-    var help=kind==="mcp"?"Select MCP servers visible to this Agent.":"Select skills visible to this Agent.";
-    bodyWrap.appendChild(el("div",{class:"u-card-d",text:help}));
-    bodyWrap.appendChild(el("div",{class:"llm-sheet-note",text:"Stored for ARTEX parity; this app applies all skills/MCP globally, so per-Agent visibility has no runtime effect here."}));
-    var cur=(D.visibility&&D.visibility[kind])?D.visibility[kind].slice():[];
     var wrap=el("div",{style:"display:grid;gap:2px;max-height:48vh;overflow:auto"});
     if(kind==="mcp"){
+      bodyWrap.appendChild(el("div",{class:"u-card-d",text:"Select MCP servers visible to this Agent."}));
+      bodyWrap.appendChild(el("div",{class:"llm-sheet-note",text:"This app runs a single in-process MCP server (mission); it is shared by every Agent."}));
+      var cur=(D.visibility&&D.visibility.mcp)?D.visibility.mcp.slice():[];
       var servers={}; ((S.tools&&S.tools.mcp)||[]).forEach(function(tl){ servers[tl.server||"mission"]=true; });
       var names=Object.keys(servers); if(!names.length) names=["mission"];
-      names.forEach(function(sv){ wrap.appendChild(chkRow("mcp",sv,sv,cur.indexOf(sv)>=0,"")); });
-      if(!names.length) wrap.appendChild(el("div",{class:"u-card-d",text:"(no MCP servers)"}));
-    } else {
-      if(!S.library) loadLibrary();
-      var skills=(S.library&&S.library.skills)||[];
-      if(!skills.length) wrap.appendChild(el("div",{class:"u-card-d",text:"(no skills)"}));
-      skills.forEach(function(sk){ var v=sk.name||sk.id; wrap.appendChild(chkRow("skill",v,v,cur.indexOf(v)>=0,sk.description||"")); });
+      names.forEach(function(sv){
+        var inp=el("input",{type:"checkbox"}); if(cur.indexOf(sv)>=0) inp.checked=true;
+        inp.addEventListener("change",function(){ var i=cur.indexOf(sv); if(inp.checked&&i<0) cur.push(sv); else if(!inp.checked&&i>=0) cur.splice(i,1); if(D.visibility) D.visibility.mcp=cur.slice(); saveVis({mcp:cur.slice()}); });
+        wrap.appendChild(el("label",{class:"ag-chk"},inp,el("span",{class:"u-mono",text:sv}),el("span",{class:"u-badge sec tiny",style:"margin-left:auto",text:"stdio"})));
+      });
+      bodyWrap.appendChild(wrap);
+      return;
     }
+    // skill tab — functional, backed by the per-Agent skill-visibility store (same as the Skill page)
+    bodyWrap.appendChild(el("div",{class:"u-card-d",text:"Select skills visible to this Agent."}));
+    if(!S.library) loadLibrary();
+    if(D._agSkills===undefined){ D._agSkills=null; jget("/api/agents/"+encodeURIComponent(key)+"/skills").then(function(d){ D._agSkills=(d&&d.skills)||[]; render(); }); }
+    if(D._agSkills===null){ bodyWrap.appendChild(el("div",{class:"u-empty",text:t("lib.loading")})); return; }
+    var granted=D._agSkills;
+    var skills=(S.library&&S.library.skills)||[];
+    if(!skills.length) wrap.appendChild(el("div",{class:"u-card-d",text:"(no skills)"}));
+    skills.forEach(function(sk){
+      var inp=el("input",{type:"checkbox"}); if(granted.indexOf(sk.id)>=0) inp.checked=true;
+      inp.addEventListener("change",function(){ var want=inp.checked;
+        jpost("/api/skill-visibility/toggle",{agent_id:key,skill_name:sk.id,visible:want}).then(function(r){ if(r&&r.error){ toast(r.error,"err"); inp.checked=!want; return; } var i=granted.indexOf(sk.id); if(want&&i<0) granted.push(sk.id); else if(!want&&i>=0) granted.splice(i,1); if(S.skVis) delete S.skVis[sk.id]; }).catch(function(){ inp.checked=!want; toast("request failed","err"); });
+      });
+      wrap.appendChild(el("label",{class:"ag-chk"},inp,el("span",{class:"u-mono",text:sk.name||sk.id}),sk.description?el("span",{class:"u-card-d one",style:"flex:1",text:sk.description}):null));
+    });
     bodyWrap.appendChild(wrap);
-    function chkRow(k,val,label,checked,desc){
-      var inp=el("input",{type:"checkbox"}); if(checked) inp.checked=true;
-      inp.addEventListener("change",function(){ var i=cur.indexOf(val); if(inp.checked&&i<0) cur.push(val); else if(!inp.checked&&i>=0) cur.splice(i,1); if(D.visibility) D.visibility[k]=cur.slice(); var p={}; p[k]=cur.slice(); saveVis(p); });
-      return el("label",{class:"ag-chk"},inp,el("span",{class:"u-mono",text:label}),desc?el("span",{class:"u-card-d one",style:"flex:1",text:desc}):null);
-    }
   }
 
   function toolsTab(){
-    bodyWrap.appendChild(el("div",{class:"u-card-d",text:"Select built-in tools bound to this Agent."}));
-    bodyWrap.appendChild(el("div",{class:"llm-sheet-note",text:"Stored for ARTEX parity; tool access in this app is global, so per-Agent tool binding has no runtime effect here."}));
-    var cur=(D.visibility&&D.visibility.tools)?D.visibility.tools.slice():[];
+    // functional — toggles the tool's Agent binding (same store as the Tool page)
+    bodyWrap.appendChild(el("div",{class:"u-card-d",text:"Select built-in and custom tools bound to this Agent."}));
+    if(!S.tools){ loadTools(); bodyWrap.appendChild(el("div",{class:"u-empty",text:t("lib.loading")})); return; }
+    var akey=a.key||key;
     var wrap=el("div",{style:"display:grid;gap:2px;max-height:48vh;overflow:auto"});
-    var tools=(S.tools&&S.tools.system)||[];
+    var tools=((S.tools&&S.tools.system)||[]).concat((S.tools&&S.tools.custom)||[]);
     if(!tools.length) wrap.appendChild(el("div",{class:"u-card-d",text:"(no tools)"}));
     tools.forEach(function(tl){
-      var inp=el("input",{type:"checkbox"}); if(cur.indexOf(tl.key)>=0) inp.checked=true;
-      inp.addEventListener("change",function(){ var i=cur.indexOf(tl.key); if(inp.checked&&i<0) cur.push(tl.key); else if(!inp.checked&&i>=0) cur.splice(i,1); if(D.visibility) D.visibility.tools=cur.slice(); saveVis({tools:cur.slice()}); });
-      wrap.appendChild(el("label",{class:"ag-chk"},inp,el("span",{class:"u-mono",text:tl.key}),(tl.enabled===false)?el("span",{class:"u-badge out tiny",style:"color:var(--err)",text:t("tool.badge.disabled")}):null,tl.desc?el("span",{class:"u-card-d one",style:"flex:1",text:tl.desc}):null));
+      var isSys=tl.system!==false && tl.kind==="system";
+      var inp=el("input",{type:"checkbox"}); if((tl.agents||[]).indexOf(akey)>=0) inp.checked=true;
+      inp.addEventListener("change",function(){ var want=inp.checked;
+        var next=(tl.agents||[]).slice(); var i=next.indexOf(akey); if(want&&i<0) next.push(akey); else if(!want&&i>=0) next.splice(i,1);
+        var url,payload; if(isSys){ url="/api/tools/"+encodeURIComponent(tl.key); payload={agents:next}; } else { url="/api/tools/custom/"+encodeURIComponent(tl.key); payload={description:tl.description,schema:tl.schema||{},agents:next,enabled:tl.enabled!==false,kind:tl.kind,exec:tl.exec||{},deferred:!!tl.deferred}; }
+        jput(url,payload).then(function(r){ if(r&&r.error){ toast(r.error,"err"); inp.checked=!want; return; } tl.agents=next; }).catch(function(){ inp.checked=!want; toast("request failed","err"); });
+      });
+      wrap.appendChild(el("label",{class:"ag-chk"},inp,el("span",{class:"u-mono",text:tl.key}),isSys?null:el("span",{class:"u-badge out tiny",text:"Custom ·"+tl.kind}),(tl.enabled===false)?el("span",{class:"u-badge out tiny",style:"color:var(--err)",text:"Disabled"}):null,(tl.description||tl.desc)?el("span",{class:"u-card-d one",style:"flex:1",text:tl.description||tl.desc}):null));
     });
     bodyWrap.appendChild(wrap);
   }
